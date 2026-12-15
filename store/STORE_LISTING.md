@@ -1,26 +1,26 @@
 # SNAPPIO — Google Play listing copy
 
-Package (proposed): `com.snappio.game` · Version: 1.0.0 (1) · Category: Puzzle
+Package: `com.snappio.game` · Version: 1.0.0 (1) · Category: Puzzle
 
 ## Title (30 chars max)
 ```
-SNAPPIO: Cozy 3D Organizing
+SNAPPIO: Cozy Organizing
 ```
 
 ## Short description (80 chars max)
 ```
-Tidy cozy 3D rooms: drag, snap and relax. 30 satisfying organizing puzzles.
+Tidy cozy trays: drag, snap and relax. 30 satisfying organizing puzzles.
 ```
 
 ## Full description (4000 chars max)
 ```
-SNAPPIO is a calm, colorful 3D organizing puzzle. Every level is a messy little room —
+SNAPPIO is a calm, colorful tidy-up puzzle. Every level is a themed organizer tray —
 a study desk, a kitchen counter, a travel bag — filled with cute objects scattered around.
-Pick one up, drag it to its matching glowing spot and watch it snap into place with a
+Pick one up, drag it to its matching slot and watch it snap into place with a
 satisfying bounce, sparkles and a gentle chime.
 
 • 30 hand-crafted levels across 10 themed rooms
-• Real interactive 3D objects you can pick up, drag and snap
+• Cute illustrated objects you can pick up, drag and snap
 • One-finger, one-hand friendly controls
 • Gentle star scoring — no timers, no pressure
 • Helpful hints that show you the right spot

@@ -9,7 +9,7 @@
 | Item | Value | Status |
 | --- | --- | --- |
 | App name | SNAPPIO | ✅ `app.json` |
-| Android package | `com.snappio.game` | ⚠️ **PROPOSED** — must be confirmed by the user before first upload; changing after release is impossible |
+| Android package | `com.snappio.game` | ✅ confirmed by the user — changing after release is impossible |
 | Version name | `1.0.0` | ✅ |
 | Version code | `1` | ✅ |
 | Orientation | portrait, locked | ✅ |
@@ -100,24 +100,24 @@ keytool -genkeypair -v -storetype PKCS12 -keystore snappio-upload.keystore \
 | Full description (≤4000 chars) | ✅ see below |
 | Release notes | ✅ see below |
 | Category | Puzzle / Casual |
-| Tags | puzzle, organizing, relaxing, 3D, casual |
+| Tags | puzzle, organizing, relaxing, tidy-up, casual |
 | Contact email / website | ⚠️ **USER ACTION** required |
 | Privacy policy URL | ⚠️ **USER ACTION** — not hosted; policy text available in `PRIVACY.md` to publish on any static host |
 
 ### Short description
 ```
-Tidy cozy 3D rooms: drag, snap and relax. 30 satisfying organizing puzzles.
+Tidy cozy trays: drag, snap and relax. 30 satisfying organizing puzzles.
 ```
 
 ### Full description (draft)
 ```
-SNAPPIO is a calm, colorful 3D organizing puzzle. Every level is a messy little room —
+SNAPPIO is a calm, colorful tidy-up puzzle. Every level is a themed organizer tray —
 a study desk, a kitchen counter, a travel bag — filled with cute objects scattered around.
-Pick one up, drag it to its matching glowing spot and watch it snap into place with a
+Pick one up, drag it to its matching slot and watch it snap into place with a
 satisfying bounce, sparkles and a gentle chime.
 
 • 30 hand-crafted levels across 10 themed rooms
-• Real interactive 3D objects you can pick up, drag and snap
+• Cute illustrated objects you can pick up, drag and snap
 • One-finger, one-hand friendly controls
 • Gentle star scoring — no timers, no pressure
 • Helpful hints that show you the right spot
@@ -169,7 +169,7 @@ hosted at a public URL for Play submission.
 - [ ] Verify audio, haptics, pause, background/foreground, kill+relaunch persistence.
 - [ ] Verify no permissions prompt appears (none needed).
 - [ ] Check `adb logcat` for zero crashes/JS exceptions during a 10-minute session.
-- [ ] Confirm package name `com.snappio.game` with the user.
+- [x] Confirm package name `com.snappio.game` with the user.
 - [ ] Confirm version code/name; bump versionCode for every upload.
 - [ ] Upload store icon, feature graphic, ≥2 phone screenshots, descriptions, privacy URL.
 - [ ] Complete Data safety (no collection/sharing) and content rating questionnaire.
@@ -178,8 +178,7 @@ hosted at a public URL for Play submission.
 
 ## 9. Known release blockers (as of this workspace)
 
-1. Package name is a proposal — needs user confirmation.
-2. Upload keystore / EAS credentials not configured (user action).
-3. Privacy policy is not hosted (user action).
-4. No physical-device validation performed.
-5. AAB intentionally not built (user instruction); signed AAB still required for upload.
+1. Upload keystore / EAS credentials not configured (user action).
+2. Privacy policy is not hosted (user action).
+3. No physical-device validation performed.
+4. AAB intentionally not built (user instruction); signed AAB still required for upload.
