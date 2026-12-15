@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Image, PanResponder, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import { Animated, Easing, Image, PanResponder, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Radius, Shadows } from '@/constants/theme';
@@ -72,6 +72,26 @@ export function FlatBoard({
   const slotW = SLOT_W * project.sx;
   const slotH = SLOT_H * project.sy;
 
+  // Sparkle burst whenever an item snaps into its slot.
+  const [bursts, setBursts] = useState<{ id: number; x: number; y: number }[]>([]);
+  const burstId = useRef(0);
+  const prevPlaced = useRef<Record<string, true>>({});
+  useEffect(() => {
+    const fresh = Object.keys(placed).filter((id) => !prevPlaced.current[id]);
+    prevPlaced.current = placed;
+    if (fresh.length === 0) return;
+    const added = fresh.map((id) => {
+      const index = Number(id.replace('obj-', ''));
+      const target = layout.targets[index];
+      return { id: ++burstId.current, x: project.x(target.x), y: project.y(target.z) };
+    });
+    setBursts((prev) => [...prev, ...added]);
+    const timer = setTimeout(() => {
+      setBursts((prev) => prev.filter((b) => !added.some((a) => a.id === b.id)));
+    }, 750);
+    return () => clearTimeout(timer);
+  }, [placed, layout.targets, project]);
+
   return (
     <View style={styles.root} onLayout={onLayout}>
       {/* organizer tray */}
@@ -125,6 +145,10 @@ export function FlatBoard({
         );
       })}
 
+      {bursts.map((b) => (
+        <SnapBurst key={b.id} x={b.x} y={b.y} color={theme.accent} />
+      ))}
+
       {level.items.map((item, index) => (
         <BoardItem
           key={objectIdForIndex(index)}
@@ -142,6 +166,60 @@ export function FlatBoard({
   );
 }
 
+/** Ring pulse + flying sparkles shown when an item lands in its slot. */
+function SnapBurst({ x, y, color }: { x: number; y: number; color: string }) {
+  const t = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(t, {
+      toValue: 1,
+      duration: 650,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: false,
+    }).start();
+  }, [t]);
+
+  const ringScale = t.interpolate({ inputRange: [0, 1], outputRange: [0.72, 1.32] });
+  const ringOpacity = t.interpolate({ inputRange: [0, 0.45, 1], outputRange: [0.9, 0.55, 0] });
+  const dots = [0, 45, 90, 135, 180, 225, 270, 315];
+  const dotColors = [color, '#FFC94D', '#A98BFF', '#4FD1B0'];
+
+  return (
+    <View pointerEvents="none" style={[styles.burst, { left: x, top: y }]}>
+      <Animated.View
+        style={[
+          styles.burstRing,
+          { borderColor: color, opacity: ringOpacity, transform: [{ scale: ringScale }] },
+        ]}
+      />
+      {dots.map((deg, i) => {
+        const rad = (deg * Math.PI) / 180;
+        const dist = t.interpolate({ inputRange: [0, 1], outputRange: [10, 58] });
+        const dotOpacity = t.interpolate({ inputRange: [0, 0.25, 1], outputRange: [0, 1, 0] });
+        const scale = t.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0.4, 1.1, 0.5] });
+        // Interpolated translate values for the fixed radial direction.
+        const [dx, dy] = [Math.cos(rad), Math.sin(rad)];
+        return (
+          <Animated.View
+            key={deg}
+            style={[
+              styles.spark,
+              {
+                backgroundColor: dotColors[i % dotColors.length],
+                opacity: dotOpacity,
+                transform: [
+                  { translateX: dist.interpolate({ inputRange: [0, 58], outputRange: [0, 58 * dx] }) },
+                  { translateY: dist.interpolate({ inputRange: [0, 58], outputRange: [0, 58 * dy] }) },
+                  { scale },
+                ],
+              },
+            ]}
+          />
+        );
+      })}
+    </View>
+  );
+}
+
 interface BoardItemProps {
   objectId: string;
   asset: number;
@@ -155,7 +233,15 @@ interface BoardItemProps {
 function BoardItem({ objectId, asset, home, target, project, onDrop, onSelect }: BoardItemProps) {
   const rest = useRef(new Animated.ValueXY({ x: project.x(home.x), y: project.y(home.z) })).current;
   const pan = useRef(new Animated.ValueXY()).current;
+  const pop = useRef(new Animated.Value(1)).current;
   const [lifted, setLifted] = useState(false);
+
+  // Bouncy landing when the engine accepts the drop.
+  useEffect(() => {
+    if (!target) return;
+    pop.setValue(0.72);
+    Animated.spring(pop, { toValue: 1, useNativeDriver: false, friction: 4, tension: 180 }).start();
+  }, [pop, target]);
 
   // Rest position follows the engine: scattered spot, or the target slot once snapped.
   useEffect(() => {
@@ -200,7 +286,7 @@ function BoardItem({ objectId, asset, home, target, project, onDrop, onSelect }:
           transform: [
             { translateX: Animated.add(rest.x, pan.x) },
             { translateY: Animated.add(rest.y, pan.y) },
-            { scale: lifted ? 1.15 : 1 },
+            { scale: lifted ? 1.15 : pop },
           ],
         },
       ]}
@@ -237,4 +323,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   itemImage: { width: ITEM_SIZE, height: ITEM_SIZE },
+  burst: { position: 'absolute', width: 0, height: 0, alignItems: 'center', justifyContent: 'center' },
+  burstRing: {
+    position: 'absolute',
+    width: 78,
+    height: 78,
+    borderRadius: 39,
+    borderWidth: 4,
+  },
+  spark: { position: 'absolute', width: 9, height: 9, borderRadius: 4.5 },
 });
