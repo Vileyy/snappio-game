@@ -1,0 +1,104 @@
+import { PROGRESS_VERSION, SETTINGS_VERSION, TOTAL_LEVELS } from '@/game/constants';
+import { createDefaultProgress } from '@/game/engine/progression';
+import type { LevelProgress, ProgressData, SettingsData } from '@/types/game';
+
+export const DEFAULT_SETTINGS: SettingsData = {
+  version: SETTINGS_VERSION,
+  musicEnabled: true,
+  sfxEnabled: true,
+  musicVolume: 0.6,
+  sfxVolume: 0.85,
+  hapticsEnabled: true,
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function finiteNumber(value: unknown, fallback: number): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, value));
+}
+
+function parseLevelProgress(raw: unknown): LevelProgress | null {
+  if (!isRecord(raw)) return null;
+  const completed = raw.completed === true;
+  const stars = clamp(Math.round(finiteNumber(raw.stars, 0)), 0, 3);
+  if (!completed) return null;
+  return {
+    completed: true,
+    stars: Math.max(1, stars),
+    bestScore: Math.max(0, Math.round(finiteNumber(raw.bestScore, 0))),
+    bestMoves: Math.max(0, Math.round(finiteNumber(raw.bestMoves, 0))),
+    bestTimeMs: Math.max(0, Math.round(finiteNumber(raw.bestTimeMs, 0))),
+    timesPlayed: Math.max(1, Math.round(finiteNumber(raw.timesPlayed, 1))),
+  };
+}
+
+/**
+ * Defensive progress decoder: corrupted JSON, wrong versions, NaN values and
+ * out-of-range level ids all fall back safely instead of crashing.
+ */
+export function parseProgress(raw: string | null | undefined, totalLevels: number = TOTAL_LEVELS): ProgressData {
+  const fallback = createDefaultProgress();
+  if (!raw) return fallback;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return fallback;
+  }
+  if (!isRecord(parsed)) return fallback;
+  // Unsupported future version -> ignore rather than misread.
+  if (parsed.version !== PROGRESS_VERSION) return fallback;
+  const levelsRaw = parsed.levels;
+  if (!isRecord(levelsRaw)) return fallback;
+
+  const levels: Record<string, LevelProgress> = {};
+  for (let id = 1; id <= totalLevels; id++) {
+    const entry = levelsRaw[String(id)];
+    const parsedLevel = parseLevelProgress(entry);
+    if (parsedLevel) levels[String(id)] = parsedLevel;
+  }
+
+  // Enforce sequential unlocking even if the saved data claims impossible gaps:
+  // keep only levels reachable from level 1.
+  const sanitized: Record<string, LevelProgress> = {};
+  for (let id = 1; id <= totalLevels; id++) {
+    const entry = levels[String(id)];
+    if (!entry) break;
+    sanitized[String(id)] = entry;
+  }
+  return { version: PROGRESS_VERSION, levels: sanitized };
+}
+
+export function serializeProgress(progress: ProgressData): string {
+  return JSON.stringify(progress);
+}
+
+export function parseSettings(raw: string | null | undefined): SettingsData {
+  if (!raw) return { ...DEFAULT_SETTINGS };
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return { ...DEFAULT_SETTINGS };
+  }
+  if (!isRecord(parsed) || parsed.version !== SETTINGS_VERSION) return { ...DEFAULT_SETTINGS };
+  return {
+    version: SETTINGS_VERSION,
+    musicEnabled: typeof parsed.musicEnabled === 'boolean' ? parsed.musicEnabled : DEFAULT_SETTINGS.musicEnabled,
+    sfxEnabled: typeof parsed.sfxEnabled === 'boolean' ? parsed.sfxEnabled : DEFAULT_SETTINGS.sfxEnabled,
+    musicVolume: clamp(finiteNumber(parsed.musicVolume, DEFAULT_SETTINGS.musicVolume), 0, 1),
+    sfxVolume: clamp(finiteNumber(parsed.sfxVolume, DEFAULT_SETTINGS.sfxVolume), 0, 1),
+    hapticsEnabled:
+      typeof parsed.hapticsEnabled === 'boolean' ? parsed.hapticsEnabled : DEFAULT_SETTINGS.hapticsEnabled,
+  };
+}
+
+export function serializeSettings(settings: SettingsData): string {
+  return JSON.stringify(settings);
+}

@@ -1,0 +1,422 @@
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AppState, BackHandler, Pressable, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { AppText } from '@/components/common/AppText';
+import { PrimaryButton } from '@/components/common/PrimaryButton';
+import { ProgressBar } from '@/components/common/ProgressBar';
+import { TOTAL_LEVELS } from '@/game/constants';
+import { getNextLevelId, isLevelUnlocked } from '@/game/engine/progression';
+import {
+  applyDrop,
+  computeResult,
+  createSession,
+  objectIndexFromId,
+  requestHint,
+  type GameSessionState,
+} from '@/game/engine/session';
+import { generateLevelLayout } from '@/game/levels/layout';
+import { getLevelById } from '@/game/levels/levels';
+import { getTheme } from '@/game/levels/themes';
+import { FlatBoard } from '@/features/gameplay/FlatBoard';
+import { CompletionModal } from '@/features/gameplay/CompletionModal';
+import { PauseModal } from '@/features/gameplay/PauseModal';
+import { Palette, Radius, Shadows } from '@/constants/theme';
+import { audioManager } from '@/services/audio/audio-manager';
+import { haptics } from '@/services/haptics';
+import { useProgressStore } from '@/stores/progress.store';
+import type { LevelDef, LevelResult } from '@/types/game';
+
+export default function GameScreen() {
+  const params = useLocalSearchParams<{ id: string }>();
+  const levelId = Number(Array.isArray(params.id) ? params.id[0] : params.id);
+  const level = Number.isInteger(levelId) ? getLevelById(levelId) : undefined;
+  const router = useRouter();
+  const progress = useProgressStore((s) => s.progress);
+
+  if (level && !isLevelUnlocked(progress, level.id)) {
+    return (
+      <View style={styles.invalidRoot}>
+        <AppText variant="title">Level locked</AppText>
+        <AppText variant="body" color={Palette.inkSoft} style={{ marginTop: 8, marginBottom: 20, textAlign: 'center' }}>
+          Finish the earlier levels to unlock Level {level.id}.
+        </AppText>
+        <PrimaryButton title="Back to Levels" onPress={() => router.replace('/levels')} variant="coral" size="md" />
+      </View>
+    );
+  }
+
+  if (!level) {
+    return (
+      <View style={styles.invalidRoot}>
+        <AppText variant="title">Level not found</AppText>
+        <AppText variant="body" color={Palette.inkSoft} style={{ marginTop: 8, marginBottom: 20 }}>
+          That level does not exist yet.
+        </AppText>
+        <PrimaryButton title="Back to Levels" onPress={() => router.replace('/levels')} variant="coral" size="md" />
+      </View>
+    );
+  }
+  return <GameLevel key={level.id} level={level} />;
+}
+
+function GameLevel({ level }: { level: LevelDef }) {
+  const theme = getTheme(level.theme);
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const layout = useMemo(() => generateLevelLayout(level), [level]);
+
+  const progress = useProgressStore((s) => s.progress);
+  const nextLevelId = getNextLevelId(progress, level.id, TOTAL_LEVELS);
+
+  const sessionRef = useRef<GameSessionState>(createSession(level, Date.now()));
+  const pausedRef = useRef(false);
+  const completionShownRef = useRef(false);
+  const completionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastSelectedRef = useRef<string | null>(null);
+
+  const [placed, setPlaced] = useState<Record<string, true>>({});
+  const [hud, setHud] = useState({ placed: 0, total: level.items.length });
+  const [paused, setPaused] = useState(false);
+  const [result, setResult] = useState<LevelResult | null>(null);
+  const [completionVisible, setCompletionVisible] = useState(false);
+  const [hintLabel, setHintLabel] = useState<string | null>(null);
+  const [hintObjectId, setHintObjectId] = useState<string | null>(null);
+
+  const clearHintTimer = useCallback(() => {
+    if (hintTimerRef.current) {
+      clearTimeout(hintTimerRef.current);
+      hintTimerRef.current = null;
+    }
+  }, []);
+
+  const showCompletion = useCallback(() => {
+    if (completionShownRef.current) return;
+    completionShownRef.current = true;
+    const res = computeResult(sessionRef.current, level, Date.now());
+    useProgressStore.getState().completeLevel(res);
+    setResult(res);
+    setCompletionVisible(true);
+    audioManager.playSfx('complete');
+    haptics.success();
+  }, [level]);
+
+  const openPause = useCallback(() => {
+    if (pausedRef.current || completionShownRef.current) return;
+    pausedRef.current = true;
+    setPaused(true);
+    audioManager.playSfx('pause');
+  }, []);
+
+  const resume = useCallback(() => {
+    pausedRef.current = false;
+    setPaused(false);
+    audioManager.playSfx('resume');
+  }, []);
+
+  const restart = useCallback(() => {
+    clearHintTimer();
+    if (completionTimerRef.current) clearTimeout(completionTimerRef.current);
+    completionShownRef.current = false;
+    sessionRef.current = createSession(level, Date.now());
+    lastSelectedRef.current = null;
+    setResult(null);
+    setCompletionVisible(false);
+    setHintLabel(null);
+    setHintObjectId(null);
+    setPlaced({});
+    setHud({ placed: 0, total: level.items.length });
+    pausedRef.current = false;
+    setPaused(false);
+    audioManager.playSfx('tap');
+  }, [level, clearHintTimer]);
+
+  const goHome = useCallback(() => {
+    audioManager.playSfx('tap');
+    router.replace('/');
+  }, [router]);
+
+  const goLevels = useCallback(() => {
+    audioManager.playSfx('tap');
+    router.replace('/levels');
+  }, [router]);
+
+  const goNext = useCallback(() => {
+    if (nextLevelId == null) return;
+    audioManager.playSfx('transition');
+    router.replace({ pathname: '/game/[id]', params: { id: String(nextLevelId) } });
+  }, [nextLevelId, router]);
+
+  const onSelect = useCallback((objectId: string) => {
+    lastSelectedRef.current = objectId;
+    audioManager.playSfx('select');
+    haptics.light();
+  }, []);
+
+  const onDrop = useCallback(
+    (objectId: string, x: number, z: number) => {
+      if (pausedRef.current || completionShownRef.current) return;
+      const { state, outcome } = applyDrop(level, layout, sessionRef.current, { objectId, x, z });
+      if (outcome.result === 'ignored') return;
+      sessionRef.current = state;
+      setHud({ placed: state.snappedCount, total: state.totalObjects });
+
+      if (outcome.result === 'snap') {
+        setPlaced((prev) => ({ ...prev, [objectId]: true }));
+        audioManager.playSfx('snap');
+        audioManager.playSfx('correct');
+        haptics.medium();
+        clearHintTimer();
+        setHintLabel(null);
+        setHintObjectId(null);
+        if (state.status === 'completed') {
+          if (completionTimerRef.current) clearTimeout(completionTimerRef.current);
+          completionTimerRef.current = setTimeout(showCompletion, 320);
+        }
+      } else {
+        audioManager.playSfx(outcome.mistake ? 'wrong' : 'select');
+        if (outcome.mistake) haptics.warning();
+      }
+    },
+    [level, layout, clearHintTimer, showCompletion],
+  );
+
+  const onHint = useCallback(() => {
+    if (pausedRef.current || completionShownRef.current) return;
+    const { state, hint } = requestHint(sessionRef.current, lastSelectedRef.current);
+    if (!hint) return;
+    sessionRef.current = state;
+    setHintObjectId(hint.objectId);
+    audioManager.playSfx('hint');
+    haptics.light();
+    const index = objectIndexFromId(hint.objectId);
+    const item = level.items[index];
+    setHintLabel(`Look for the glowing cutout for the ${item.label.toLowerCase()}`);
+    clearHintTimer();
+    hintTimerRef.current = setTimeout(() => {
+      setHintLabel(null);
+      setHintObjectId(null);
+    }, 3800);
+  }, [level, clearHintTimer]);
+
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state !== 'active' && !pausedRef.current && !completionShownRef.current) openPause();
+    });
+    return () => sub.remove();
+  }, [openPause]);
+
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (completionShownRef.current) {
+        goLevels();
+        return true;
+      }
+      if (pausedRef.current) {
+        resume();
+        return true;
+      }
+      openPause();
+      return true;
+    });
+    return () => sub.remove();
+  }, [openPause, resume, goLevels]);
+
+  useEffect(() => {
+    return () => {
+      if (hintTimerRef.current) clearTimeout(hintTimerRef.current);
+      if (completionTimerRef.current) clearTimeout(completionTimerRef.current);
+    };
+  }, []);
+
+  const progressValue = hud.total > 0 ? hud.placed / hud.total : 0;
+
+  return (
+    <View style={[styles.root, { backgroundColor: theme.bgTop }]}>
+      <FlatBoard
+        level={level}
+        layout={layout}
+        theme={theme}
+        placed={placed}
+        hintObjectId={hintObjectId}
+        themeAccent={theme.accent}
+        onDrop={onDrop}
+        onSelect={onSelect}
+      />
+
+      {/* HUD */}
+      <View
+        pointerEvents="box-none"
+        style={[styles.hud, { paddingTop: insets.top + 10, paddingBottom: insets.bottom + 14 }]}
+      >
+        <View style={styles.topRow}>
+          <Pressable
+            onPress={openPause}
+            style={({ pressed }) => [styles.roundButton, Shadows.soft, pressed && styles.pressed]}
+            accessibilityRole="button"
+            accessibilityLabel="Pause game"
+            hitSlop={8}
+          >
+            <View style={styles.pauseBar} />
+            <View style={styles.pauseBar} />
+          </Pressable>
+
+          <View style={[styles.levelPill, Shadows.soft]}>
+            <AppText variant="label" color={Palette.ink} numberOfLines={1}>
+              Level {level.id}
+            </AppText>
+            <View style={[styles.dot, { backgroundColor: theme.accent }]} />
+            <AppText variant="caption" color={Palette.inkSoft} numberOfLines={1} style={styles.themeName}>
+              {theme.name}
+            </AppText>
+          </View>
+
+          <View style={[styles.countPill, Shadows.soft]}>
+            <AppText variant="label" color={theme.accent}>
+              {hud.placed}/{hud.total}
+            </AppText>
+          </View>
+        </View>
+
+        <View style={styles.progressWrap} pointerEvents="none">
+          <ProgressBar value={progressValue} color={theme.accent} trackColor="rgba(255,255,255,0.72)" height={10} />
+        </View>
+
+        <View style={styles.spacer} pointerEvents="none" />
+
+        {!paused && !completionVisible && (
+          <View style={styles.bottomRow} pointerEvents="box-none">
+            <View
+              style={[styles.tipCard, Shadows.soft, hintLabel ? { borderColor: theme.accent } : null]}
+              pointerEvents="none"
+            >
+              <AppText variant="label" color={hintLabel ? theme.accent : Palette.ink} style={styles.tipText}>
+                {hintLabel ?? 'Drag each item to its matching cutout'}
+              </AppText>
+            </View>
+            <PrimaryButton
+              title="Hint"
+              onPress={onHint}
+              variant="sun"
+              size="md"
+              icon={<AppText variant="button" color="#5A3A12">✦</AppText>}
+              accessibilityLabel="Show a hint"
+            />
+          </View>
+        )}
+      </View>
+
+      <PauseModal
+        visible={paused && !completionVisible}
+        levelTitle={level.name}
+        themeName={theme.name}
+        accent={theme.accent}
+        placed={hud.placed}
+        total={hud.total}
+        onResume={resume}
+        onRestart={restart}
+        onHome={goHome}
+      />
+
+      <CompletionModal
+        visible={completionVisible}
+        result={result}
+        level={level}
+        themeName={theme.name}
+        hasNext={nextLevelId !== null}
+        onReplay={restart}
+        onNext={goNext}
+        onHome={goHome}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+  invalidRoot: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 24,
+    backgroundColor: Palette.cream,
+  },
+  hud: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    paddingHorizontal: 16,
+  },
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  roundButton: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: 'rgba(255,255,255,0.92)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+  },
+  pressed: { opacity: 0.75 },
+  pauseBar: {
+    width: 5,
+    height: 17,
+    borderRadius: 2.5,
+    backgroundColor: Palette.ink,
+  },
+  levelPill: {
+    flex: 1,
+    maxWidth: 230,
+    height: 46,
+    borderRadius: Radius.pill,
+    backgroundColor: 'rgba(255,255,255,0.92)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 14,
+    gap: 7,
+  },
+  dot: { width: 6, height: 6, borderRadius: 3 },
+  themeName: { flexShrink: 1 },
+  countPill: {
+    minWidth: 52,
+    height: 46,
+    borderRadius: Radius.pill,
+    paddingHorizontal: 12,
+    backgroundColor: 'rgba(255,255,255,0.92)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  progressWrap: {
+    marginTop: 10,
+    paddingHorizontal: 6,
+  },
+  spacer: { flex: 1 },
+  bottomRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  tipCard: {
+    flex: 1,
+    minHeight: 48,
+    borderRadius: Radius.md,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    backgroundColor: 'rgba(255,255,255,0.92)',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+  tipText: { lineHeight: 18 },
+});

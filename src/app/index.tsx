@@ -1,98 +1,193 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
+import { useEffect, useRef } from 'react';
+import { Animated, Image, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { AppText } from '@/components/common/AppText';
+import { PrimaryButton } from '@/components/common/PrimaryButton';
+import { ProgressBar } from '@/components/common/ProgressBar';
+import { ScreenBackground } from '@/components/common/ScreenBackground';
+import { TOTAL_LEVELS } from '@/game/constants';
+import { getCompletedCount, getContinueLevelId, getTotalStars } from '@/game/engine/progression';
+import { getLevelById } from '@/game/levels/levels';
+import { getTheme } from '@/game/levels/themes';
+import { Gradients, Palette, Radius, Shadows, Spacing } from '@/constants/theme';
+import { audioManager } from '@/services/audio/audio-manager';
+import { haptics } from '@/services/haptics';
+import { useProgressStore } from '@/stores/progress.store';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+const LOGO = require('../../assets/images/icon.png') as number;
+
+export default function HomeScreen() {
+  const router = useRouter();
+  const progress = useProgressStore((s) => s.progress);
+  const totalStars = getTotalStars(progress);
+  const completed = getCompletedCount(progress);
+  const continueId = getContinueLevelId(progress, TOTAL_LEVELS);
+  const continueLevel = getLevelById(continueId);
+  const theme = getTheme(continueLevel?.theme ?? 'study');
+
+  const intro = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.spring(intro, { toValue: 1, useNativeDriver: true, speed: 9, bounciness: 6 }).start();
+  }, [intro]);
+
+  const translateY = intro.interpolate({ inputRange: [0, 1], outputRange: [20, 0] });
+
+  const goPlay = () => {
+    audioManager.playSfx('tap');
+    haptics.light();
+    router.push({ pathname: '/game/[id]', params: { id: String(continueId) } });
+  };
+  const goLevels = () => {
+    audioManager.playSfx('tap');
+    router.push('/levels');
+  };
+  const goSettings = () => {
+    audioManager.playSfx('tap');
+    router.push('/settings');
+  };
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
+    <ScreenBackground colors={Gradients.home}>
+      <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+        <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false} bounces={false}>
+          <View style={styles.topRow}>
+            <View style={[styles.starPill, Shadows.soft]}>
+              <AppText style={styles.starGlyph}>★</AppText>
+              <AppText variant="label" color={Palette.ink}>
+                {totalStars}
+                <AppText variant="caption" color={Palette.inkSoft}>
+                  /{TOTAL_LEVELS * 3}
+                </AppText>
+              </AppText>
+            </View>
+            <PrimaryButton title="Settings" onPress={goSettings} variant="ghost" size="sm" />
+          </View>
+
+          <Animated.View style={[styles.hero, { opacity: intro, transform: [{ translateY }] }]}>
+            <View style={styles.logoHalo}>
+              <Image source={LOGO} style={styles.logo} resizeMode="contain" />
+            </View>
+            <AppText variant="hero" color={Palette.coralDark} style={styles.logoText}>
+              SNAPPIO
+            </AppText>
+            <AppText variant="tiny" color={Palette.inkSoft} style={styles.tagline}>
+              Tidy up · Snap · Relax
+            </AppText>
+          </Animated.View>
+
+          <View style={[styles.progressCard, Shadows.soft]}>
+            <View style={styles.progressHeader}>
+              <AppText variant="label" color={Palette.ink}>
+                Your tidy progress
+              </AppText>
+              <AppText variant="label" color={Palette.inkSoft}>
+                {completed}/{TOTAL_LEVELS}
+              </AppText>
+            </View>
+            <ProgressBar value={completed / TOTAL_LEVELS} color={theme.accent} trackColor={Palette.creamDeep} height={12} />
+            <View style={styles.nextRow}>
+              <View style={[styles.themeDot, { backgroundColor: theme.accent }]} />
+              <AppText variant="caption" color={Palette.inkSoft} style={{ flex: 1 }} numberOfLines={1}>
+                {completed >= TOTAL_LEVELS ? 'All levels complete — replay for 3 stars!' : `Up next · ${theme.name}: ${continueLevel?.name ?? ''}`}
+              </AppText>
+            </View>
+          </View>
+
+          <View style={styles.actions}>
+            <PrimaryButton
+              title={completed >= TOTAL_LEVELS ? 'Play Again' : `Play · Level ${continueId}`}
+              onPress={goPlay}
+              variant="coral"
+              size="lg"
+              icon={<PlayTriangle />}
+              style={styles.playButton}
+            />
+            <PrimaryButton title="All Levels" onPress={goLevels} variant="ghost" size="md" />
+          </View>
+
+          <AppText variant="caption" color={Palette.inkFaint} style={styles.footer}>
+            {TOTAL_LEVELS} cozy puzzles · 10 themed rooms · works offline
+          </AppText>
+        </ScrollView>
+      </SafeAreaView>
+    </ScreenBackground>
   );
 }
 
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
-  );
+function PlayTriangle() {
+  return <View style={styles.playTriangle} />;
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
+  safe: { flex: 1 },
+  scroll: {
+    flexGrow: 1,
+    paddingHorizontal: Spacing.xl,
+    paddingTop: Spacing.md,
+    paddingBottom: Spacing.lg,
+  },
+  topRow: {
     flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
     alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+    justifyContent: 'space-between',
   },
-  heroSection: {
+  starPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(255,255,255,0.9)',
+    borderRadius: Radius.pill,
+    paddingHorizontal: 14,
+    height: 42,
+  },
+  starGlyph: { color: Palette.sun, fontSize: 17, lineHeight: 21, fontWeight: '900' },
+  hero: {
+    alignItems: 'center',
+    marginTop: Spacing.lg,
+    marginBottom: Spacing.xl,
+  },
+  logoHalo: {
+    width: 136,
+    height: 136,
+    borderRadius: 40,
+    backgroundColor: 'rgba(255,255,255,0.7)',
     alignItems: 'center',
     justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+    borderWidth: 4,
+    borderColor: 'rgba(255,255,255,0.9)',
+    ...Shadows.card,
   },
-  title: {
-    textAlign: 'center',
+  logo: { width: 128, height: 128, borderRadius: 36 },
+  logoText: {
+    marginTop: 10,
+    textShadowColor: 'rgba(255,255,255,0.85)',
+    textShadowOffset: { width: 0, height: 3 },
+    textShadowRadius: 0,
   },
-  code: {
-    textTransform: 'uppercase',
+  tagline: { marginTop: 4, letterSpacing: 2.2 },
+  progressCard: {
+    backgroundColor: 'rgba(255,255,255,0.92)',
+    borderRadius: Radius.lg,
+    padding: Spacing.lg,
+    gap: 10,
   },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  progressHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  nextRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  themeDot: { width: 9, height: 9, borderRadius: 5 },
+  actions: { marginTop: Spacing.xl, gap: Spacing.md },
+  playButton: { marginBottom: 2 },
+  playTriangle: {
+    width: 0,
+    height: 0,
+    borderTopWidth: 8,
+    borderBottomWidth: 8,
+    borderLeftWidth: 13,
+    borderTopColor: 'transparent',
+    borderBottomColor: 'transparent',
+    borderLeftColor: '#FFFFFF',
+    marginRight: 2,
   },
+  footer: { textAlign: 'center', marginTop: 'auto', paddingTop: Spacing.xl },
 });

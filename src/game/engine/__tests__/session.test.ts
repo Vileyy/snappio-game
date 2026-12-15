@@ -1,0 +1,207 @@
+import { describe, expect, test } from 'bun:test';
+
+import { getLevelById } from '@/game/levels/levels';
+import { generateLevelLayout } from '@/game/levels/layout';
+import type { LevelDef } from '@/types/game';
+
+import {
+  applyDrop,
+  computeResult,
+  createSession,
+  evaluateDrop,
+  objectIdForIndex,
+  remainingCount,
+  requestHint,
+  targetIdForIndex,
+  type GameSessionState,
+} from '../session';
+
+const level = getLevelById(1) as LevelDef;
+const layout = generateLevelLayout(level);
+const T0 = 1_700_000_000_000;
+
+function fresh(): GameSessionState {
+  return createSession(level, T0);
+}
+
+describe('placement validation', () => {
+  test('snaps when dropped within tolerance of the object own target', () => {
+    const state = fresh();
+    const target = layout.targets[0];
+    const evaluation = evaluateDrop(level, layout, state, {
+      objectId: objectIdForIndex(0),
+      x: target.x + 0.1,
+      z: target.z - 0.1,
+    });
+    expect(evaluation.result).toBe('snap');
+    if (evaluation.result === 'snap') {
+      expect(evaluation.targetId).toBe(targetIdForIndex(0));
+      expect(evaluation.accuracy).toBeGreaterThan(0.5);
+      expect(evaluation.accuracy).toBeLessThanOrEqual(1);
+    }
+  });
+
+  test('rejects a drop outside tolerance', () => {
+    const evaluation = evaluateDrop(level, layout, fresh(), {
+      objectId: objectIdForIndex(0),
+      x: -3,
+      z: 0,
+    });
+    expect(evaluation.result).toBe('reject');
+    if (evaluation.result === 'reject') {
+      expect(evaluation.mistake).toBe(false);
+      expect(evaluation.wrongTargetId).toBeNull();
+    }
+  });
+
+  test('flags dropping on another item target as a mistake', () => {
+    const other = layout.targets[3];
+    const evaluation = evaluateDrop(level, layout, fresh(), {
+      objectId: objectIdForIndex(0),
+      x: other.x,
+      z: other.z,
+    });
+    expect(evaluation.result).toBe('reject');
+    if (evaluation.result === 'reject') {
+      expect(evaluation.mistake).toBe(true);
+      expect(evaluation.wrongTargetId).toBe(targetIdForIndex(3));
+    }
+  });
+
+  test('ignores already placed objects and unknown ids', () => {
+    const state = { ...fresh(), placed: { [objectIdForIndex(0)]: true as const } };
+    expect(
+      evaluateDrop(level, layout, state, { objectId: objectIdForIndex(0), x: 0, z: 0 }).result,
+    ).toBe('ignored');
+    expect(evaluateDrop(level, layout, fresh(), { objectId: 'nope', x: 0, z: 0 }).result).toBe('ignored');
+  });
+
+  test('tolerance is inclusive at the boundary', () => {
+    const tolerance = level.tolerance ?? 0.62;
+    const target = layout.targets[1];
+    const evaluation = evaluateDrop(level, layout, fresh(), {
+      objectId: objectIdForIndex(1),
+      x: target.x + tolerance - 0.001,
+      z: target.z,
+    });
+    expect(evaluation.result).toBe('snap');
+  });
+});
+
+describe('drop application', () => {
+  test('counts moves, accuracy and completion exactly once', () => {
+    let state = fresh();
+    for (let i = 0; i < level.items.length; i++) {
+      const target = layout.targets[i];
+      const resolution = applyDrop(
+        level,
+        layout,
+        state,
+        { objectId: objectIdForIndex(i), x: target.x, z: target.z },
+        T0 + 5000,
+      );
+      state = resolution.state;
+      expect(resolution.outcome.result).toBe('snap');
+    }
+    expect(state.snappedCount).toBe(level.items.length);
+    expect(state.moves).toBe(level.items.length);
+    expect(state.status).toBe('completed');
+    expect(state.completedAt).toBe(T0 + 5000);
+    expect(remainingCount(state)).toBe(0);
+
+    // Dropping again after completion is ignored and cannot double-complete.
+    const again = applyDrop(level, layout, state, {
+      objectId: objectIdForIndex(0),
+      x: layout.targets[0].x,
+      z: layout.targets[0].z,
+    });
+    expect(again.outcome.result).toBe('ignored');
+    expect(again.state).toBe(state);
+  });
+
+  test('wrong target increments mistakes, random release does not', () => {
+    let state = fresh();
+    const wrong = applyDrop(level, layout, state, {
+      objectId: objectIdForIndex(0),
+      x: layout.targets[1].x,
+      z: layout.targets[1].z,
+    });
+    state = wrong.state;
+    expect(state.mistakes).toBe(1);
+    expect(state.moves).toBe(1);
+
+    const random = applyDrop(level, layout, state, {
+      objectId: objectIdForIndex(0),
+      x: 0,
+      z: 2.9,
+    });
+    expect(random.state.mistakes).toBe(1);
+    expect(random.state.moves).toBe(2);
+  });
+
+  test('snap clears the active hint for that object', () => {
+    let state = fresh();
+    state = requestHint(state).state;
+    expect(state.activeHintObjectId).toBe(objectIdForIndex(0));
+    state = applyDrop(level, layout, state, {
+      objectId: objectIdForIndex(0),
+      x: layout.targets[0].x,
+      z: layout.targets[0].z,
+    }).state;
+    expect(state.activeHintObjectId).toBeNull();
+  });
+});
+
+describe('hints', () => {
+  test('prefers the selected object, skips placed ones and counts usage', () => {
+    let state = fresh();
+    state = { ...state, placed: { [objectIdForIndex(0)]: true as const } };
+    const first = requestHint(state, objectIdForIndex(0));
+    expect(first.hint?.objectId).toBe(objectIdForIndex(1));
+    expect(first.state.hintsUsed).toBe(1);
+
+    const preferred = requestHint(first.state, objectIdForIndex(3));
+    expect(preferred.hint?.objectId).toBe(objectIdForIndex(3));
+    expect(preferred.state.hintsUsed).toBe(2);
+  });
+
+  test('returns no hint once completed', () => {
+    const completed: GameSessionState = { ...fresh(), status: 'completed' };
+    const res = requestHint(completed);
+    expect(res.hint).toBeNull();
+    expect(res.state).toBe(completed);
+  });
+});
+
+describe('scoring', () => {
+  function completedState(overrides: Partial<GameSessionState> = {}): GameSessionState {
+    return {
+      ...fresh(),
+      placed: Object.fromEntries(level.items.map((_, i) => [objectIdForIndex(i), true as const])),
+      snappedCount: level.items.length,
+      accuracySum: level.items.length,
+      status: 'completed',
+      completedAt: T0 + 12_000,
+      ...overrides,
+    };
+  }
+
+  test('perfect run earns 3 stars and a strong score', () => {
+    const result = computeResult(completedState(), level, T0 + 12_000);
+    expect(result.stars).toBe(3);
+    expect(result.perfect).toBe(true);
+    expect(result.timeMs).toBe(12_000);
+    expect(result.score).toBe(level.items.length * 100 + 60);
+  });
+
+  test('a hint or a mistake reduces stars', () => {
+    expect(computeResult(completedState({ hintsUsed: 1 }), level).stars).toBe(2);
+    expect(computeResult(completedState({ mistakes: 1 }), level).stars).toBe(2);
+    expect(computeResult(completedState({ hintsUsed: 3, mistakes: 5 }), level).stars).toBe(1);
+  });
+
+  test('score has a floor and never becomes negative', () => {
+    const result = computeResult(completedState({ hintsUsed: 50, mistakes: 50, accuracySum: 0 }), level);
+    expect(result.score).toBe(level.items.length * 50);
+  });
+});

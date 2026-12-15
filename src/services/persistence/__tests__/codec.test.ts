@@ -1,0 +1,81 @@
+import { describe, expect, test } from 'bun:test';
+
+import { PROGRESS_VERSION } from '@/game/constants';
+import { createDefaultProgress } from '@/game/engine/progression';
+
+import { DEFAULT_SETTINGS, parseProgress, parseSettings, serializeProgress, serializeSettings } from '../codec';
+
+const validLevel = {
+  completed: true,
+  stars: 2,
+  bestScore: 640,
+  bestMoves: 5,
+  bestTimeMs: 42_000,
+  timesPlayed: 3,
+};
+
+describe('progress codec', () => {
+  test('round-trips valid progress', () => {
+    const progress = {
+      version: PROGRESS_VERSION,
+      levels: { '1': validLevel },
+    };
+    const parsed = parseProgress(serializeProgress(progress));
+    expect(parsed).toEqual(progress);
+  });
+
+  test('falls back safely for corrupted or missing data', () => {
+    for (const raw of [null, undefined, '', '{oops', '[]', '"string"', JSON.stringify({ version: 99, levels: {} })]) {
+      expect(parseProgress(raw)).toEqual(createDefaultProgress());
+    }
+  });
+
+  test('clamps invalid values and drops impossible gaps', () => {
+    const raw = JSON.stringify({
+      version: PROGRESS_VERSION,
+      levels: {
+        '1': { ...validLevel, stars: 99, bestScore: -50 },
+        '2': { ...validLevel, completed: false },
+        '3': { ...validLevel, bestScore: Number.NaN },
+        '8': validLevel,
+      },
+    });
+    const parsed = parseProgress(raw);
+    expect(parsed.levels['1'].stars).toBe(3);
+    expect(parsed.levels['1'].bestScore).toBe(0);
+    expect(parsed.levels['2']).toBeUndefined();
+    // Level 8 is unreachable (gap at 2/3), so it must be removed.
+    expect(parsed.levels['8']).toBeUndefined();
+    expect(parsed.levels['3']).toBeUndefined();
+  });
+
+  test('respects the total level count', () => {
+    const raw = JSON.stringify({ version: PROGRESS_VERSION, levels: { '1': validLevel, '2': validLevel } });
+    const parsed = parseProgress(raw, 1);
+    expect(Object.keys(parsed.levels)).toEqual(['1']);
+  });
+});
+
+describe('settings codec', () => {
+  test('round-trips valid settings', () => {
+    const settings = {
+      ...DEFAULT_SETTINGS,
+      musicEnabled: false,
+      musicVolume: 0.35,
+      sfxVolume: 0.7,
+      hapticsEnabled: false,
+    };
+    expect(parseSettings(serializeSettings(settings))).toEqual(settings);
+  });
+
+  test('falls back for corrupt data and clamps volumes', () => {
+    expect(parseSettings('{bad')).toEqual(DEFAULT_SETTINGS);
+    expect(parseSettings(JSON.stringify({ version: 77 }))).toEqual(DEFAULT_SETTINGS);
+    const parsed = parseSettings(
+      JSON.stringify({ ...DEFAULT_SETTINGS, musicVolume: 4, sfxVolume: -2, hapticsEnabled: 'yes' }),
+    );
+    expect(parsed.musicVolume).toBe(1);
+    expect(parsed.sfxVolume).toBe(0);
+    expect(parsed.hapticsEnabled).toBe(DEFAULT_SETTINGS.hapticsEnabled);
+  });
+});

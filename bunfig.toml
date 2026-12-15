@@ -1,0 +1,5 @@
+# SNAPPIO only uses the native packages listed in package.json. Expo packages
+# declare optional peer dependencies (reanimated, worklets, gesture-handler,
+# react-dom...); skipping peers avoids linking unused native modules into the APK.
+[install]
+peer = false

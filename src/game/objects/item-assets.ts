@@ -1,0 +1,67 @@
+import type { ItemId } from './item-ids';
+
+/**
+ * Flat 2D item art for the board (Kenney "Generic Items", CC0 1.0).
+ * One require per item so Metro bundles exactly the PNGs the levels use.
+ */
+export const ITEM_ASSETS: Record<ItemId, number> = {
+  pencil: require('../../../assets/items/pencil.png'),
+  pen: require('../../../assets/items/pen.png'),
+  paintbrush: require('../../../assets/items/paintbrush.png'),
+  openBook: require('../../../assets/items/openBook.png'),
+  book: require('../../../assets/items/book.png'),
+  notepad: require('../../../assets/items/notepad.png'),
+  clipboard: require('../../../assets/items/clipboard.png'),
+  laptop: require('../../../assets/items/laptop.png'),
+  monitor: require('../../../assets/items/monitor.png'),
+  keyboard: require('../../../assets/items/keyboard.png'),
+  phone: require('../../../assets/items/phone.png'),
+  walkman: require('../../../assets/items/walkman.png'),
+  clock: require('../../../assets/items/clock.png'),
+  gamepad: require('../../../assets/items/gamepad.png'),
+  headphones: require('../../../assets/items/headphones.png'),
+  mic: require('../../../assets/items/mic.png'),
+  mug: require('../../../assets/items/mug.png'),
+  glass: require('../../../assets/items/glass.png'),
+  wine: require('../../../assets/items/wine.png'),
+  bottle: require('../../../assets/items/bottle.png'),
+  pot: require('../../../assets/items/pot.png'),
+  pan: require('../../../assets/items/pan.png'),
+  coffeePot: require('../../../assets/items/coffeePot.png'),
+  teapot: require('../../../assets/items/teapot.png'),
+  fork: require('../../../assets/items/fork.png'),
+  knife: require('../../../assets/items/knife.png'),
+  spatula: require('../../../assets/items/spatula.png'),
+  cuttingBoard: require('../../../assets/items/cuttingBoard.png'),
+  blender: require('../../../assets/items/blender.png'),
+  firstAid: require('../../../assets/items/firstAid.png'),
+  bandage: require('../../../assets/items/bandage.png'),
+  pills: require('../../../assets/items/pills.png'),
+  syringe: require('../../../assets/items/syringe.png'),
+  medicine1: require('../../../assets/items/medicine1.png'),
+  medicine2: require('../../../assets/items/medicine2.png'),
+  shoppingBag: require('../../../assets/items/shoppingBag.png'),
+  tote: require('../../../assets/items/tote.png'),
+  handbag: require('../../../assets/items/handbag.png'),
+  briefcase: require('../../../assets/items/briefcase.png'),
+  duffel: require('../../../assets/items/duffel.png'),
+  passport: require('../../../assets/items/passport.png'),
+  key: require('../../../assets/items/key.png'),
+  wallet: require('../../../assets/items/wallet.png'),
+  money: require('../../../assets/items/money.png'),
+  hammer: require('../../../assets/items/hammer.png'),
+  wrench: require('../../../assets/items/wrench.png'),
+  drill: require('../../../assets/items/drill.png'),
+  pliers: require('../../../assets/items/pliers.png'),
+  saw: require('../../../assets/items/saw.png'),
+  brush2: require('../../../assets/items/brush2.png'),
+  palette: require('../../../assets/items/palette.png'),
+  camera: require('../../../assets/items/camera.png'),
+  cd: require('../../../assets/items/cd.png'),
+  microscope: require('../../../assets/items/microscope.png'),
+  flask: require('../../../assets/items/flask.png'),
+};
+
+export function getItemAsset(id: ItemId): number {
+  return ITEM_ASSETS[id];
+}

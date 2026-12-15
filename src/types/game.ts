@@ -1,0 +1,99 @@
+/** Shared game types (pure data, no renderer or React Native imports). */
+import type { ItemId } from '@/game/objects/item-ids';
+
+export type ThemeId =
+  | 'study'
+  | 'bedroom'
+  | 'kitchen'
+  | 'bathroom'
+  | 'beauty'
+  | 'travel'
+  | 'workspace'
+  | 'living'
+  | 'toys'
+  | 'picnic';
+
+/** Flat 2D item art keys (Kenney Generic Items, CC0). */
+export type ModelId = ItemId;
+
+export interface LevelItemDef {
+  /** Item art key from the bundled 2D item set. */
+  model: ModelId;
+  /** Friendly name shown in hints. */
+  label: string;
+}
+
+export interface LevelDef {
+  /** Stable 1-based level number, also used as route param. */
+  id: number;
+  name: string;
+  theme: ThemeId;
+  difficulty: 1 | 2 | 3;
+  items: LevelItemDef[];
+  /** Optional custom drop tolerance in world units (default 0.62). */
+  tolerance?: number;
+}
+
+export interface Vec2 {
+  x: number;
+  z: number;
+}
+
+export interface ObjectPose extends Vec2 {
+  rotY: number;
+}
+
+export interface LevelLayout {
+  /** Target slot pose per item index. */
+  targets: ObjectPose[];
+  /** Initial scattered pose per item index. */
+  scatter: ObjectPose[];
+}
+
+export interface LevelProgress {
+  completed: boolean;
+  stars: number;
+  bestScore: number;
+  bestMoves: number;
+  bestTimeMs: number;
+  timesPlayed: number;
+}
+
+export interface ProgressData {
+  version: number;
+  levels: Record<string, LevelProgress>;
+}
+
+export interface SettingsData {
+  version: number;
+  musicEnabled: boolean;
+  sfxEnabled: boolean;
+  musicVolume: number;
+  sfxVolume: number;
+  hapticsEnabled: boolean;
+}
+
+export interface LevelResult {
+  levelId: number;
+  score: number;
+  stars: number;
+  moves: number;
+  mistakes: number;
+  hintsUsed: number;
+  timeMs: number;
+  perfect: boolean;
+}
+
+export type SfxName =
+  | 'tap'
+  | 'select'
+  | 'pick'
+  | 'snap'
+  | 'correct'
+  | 'wrong'
+  | 'complete'
+  | 'star'
+  | 'transition'
+  | 'hint'
+  | 'pause'
+  | 'resume';

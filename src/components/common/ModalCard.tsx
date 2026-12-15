@@ -1,0 +1,65 @@
+import { useEffect, useRef, type ReactNode } from 'react';
+import { Animated, Modal, Pressable, StyleSheet, View } from 'react-native';
+
+import { Palette, Radius, Shadows } from '@/constants/theme';
+
+export interface ModalCardProps {
+  visible: boolean;
+  onRequestClose: () => void;
+  children: ReactNode;
+  /** When false, tapping the dim backdrop does nothing. */
+  dismissOnBackdrop?: boolean;
+}
+
+export function ModalCard({ visible, onRequestClose, children, dismissOnBackdrop = true }: ModalCardProps) {
+  const progress = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (visible) {
+      progress.setValue(0);
+      Animated.spring(progress, { toValue: 1, useNativeDriver: true, speed: 16, bounciness: 8 }).start();
+    }
+  }, [visible, progress]);
+
+  const scale = progress.interpolate({ inputRange: [0, 1], outputRange: [0.86, 1] });
+  const opacity = progress.interpolate({ inputRange: [0, 1], outputRange: [0, 1] });
+
+  return (
+    <Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={onRequestClose}>
+      <View style={styles.root}>
+        <Pressable
+          style={styles.backdrop}
+          onPress={dismissOnBackdrop ? onRequestClose : undefined}
+          accessibilityLabel="Close dialog"
+          accessibilityRole="button"
+        />
+        <Animated.View style={[styles.card, { opacity, transform: [{ scale }] }]}>{children}</Animated.View>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 22,
+  },
+  backdrop: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: Palette.overlay,
+  },
+  card: {
+    width: '100%',
+    maxWidth: 420,
+    backgroundColor: Palette.paper,
+    borderRadius: Radius.xl,
+    padding: 24,
+    ...Shadows.card,
+  },
+});

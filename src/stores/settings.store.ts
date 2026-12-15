@@ -1,0 +1,61 @@
+import { create } from 'zustand';
+
+import { DEFAULT_SETTINGS } from '@/services/persistence/codec';
+import { saveSettings } from '@/services/persistence/storage';
+import { audioManager } from '@/services/audio/audio-manager';
+import type { SettingsData } from '@/types/game';
+
+interface SettingsState extends SettingsData {
+  hydrated: boolean;
+  hydrate: (settings: SettingsData) => void;
+  setMusicEnabled: (value: boolean) => void;
+  setSfxEnabled: (value: boolean) => void;
+  setMusicVolume: (value: number) => void;
+  setSfxVolume: (value: number) => void;
+  setHapticsEnabled: (value: boolean) => void;
+  resetSettings: () => void;
+}
+
+function clamp01(value: number): number {
+  return Math.max(0, Math.min(1, Math.round(value * 100) / 100));
+}
+
+function pickData(state: SettingsState): SettingsData {
+  return {
+    version: state.version,
+    musicEnabled: state.musicEnabled,
+    sfxEnabled: state.sfxEnabled,
+    musicVolume: state.musicVolume,
+    sfxVolume: state.sfxVolume,
+    hapticsEnabled: state.hapticsEnabled,
+  };
+}
+
+function commit(
+  set: (partial: Partial<SettingsState>) => void,
+  get: () => SettingsState,
+  patch: Partial<SettingsData>,
+): void {
+  set(patch);
+  const next = pickData(get());
+  audioManager.applySettings(next);
+  void saveSettings(next);
+}
+
+export const useSettingsStore = create<SettingsState>((set, get) => ({
+  ...DEFAULT_SETTINGS,
+  hydrated: false,
+
+  hydrate: (settings) => {
+    set({ ...settings, hydrated: true });
+    audioManager.applySettings(settings);
+  },
+  setMusicEnabled: (value) => commit(set, get, { musicEnabled: value }),
+  setSfxEnabled: (value) => commit(set, get, { sfxEnabled: value }),
+  setMusicVolume: (value) => commit(set, get, { musicVolume: clamp01(value) }),
+  setSfxVolume: (value) => commit(set, get, { sfxVolume: clamp01(value) }),
+  setHapticsEnabled: (value) => commit(set, get, { hapticsEnabled: value }),
+  resetSettings: () => {
+    commit(set, get, { ...DEFAULT_SETTINGS });
+  },
+}));

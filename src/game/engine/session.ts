@@ -1,0 +1,224 @@
+import { DEFAULT_TOLERANCE } from '@/game/levels/layout';
+import type { LevelDef, LevelLayout, LevelResult, ObjectPose } from '@/types/game';
+
+export interface GameSessionState {
+  levelId: number;
+  totalObjects: number;
+  /** objectId -> true once snapped into its target. */
+  placed: Record<string, true>;
+  moves: number;
+  mistakes: number;
+  hintsUsed: number;
+  /** Sum of snap accuracy (0..1) for scoring. */
+  accuracySum: number;
+  snappedCount: number;
+  status: 'playing' | 'completed';
+  activeHintObjectId: string | null;
+  startedAt: number;
+  completedAt: number | null;
+}
+
+export interface DropInput {
+  objectId: string;
+  x: number;
+  z: number;
+}
+
+export type DropEvaluation =
+  | { result: 'snap'; objectId: string; targetId: string; accuracy: number }
+  | { result: 'reject'; objectId: string; wrongTargetId: string | null; mistake: boolean }
+  | { result: 'ignored' };
+
+export type DropOutcome = DropEvaluation;
+
+export function objectIdForIndex(index: number): string {
+  return `obj-${index}`;
+}
+
+export function targetIdForIndex(index: number): string {
+  return `slot-${index}`;
+}
+
+export function objectIndexFromId(objectId: string): number {
+  const match = /^obj-(\d+)$/.exec(objectId);
+  return match ? Number(match[1]) : -1;
+}
+
+export function createSession(level: Pick<LevelDef, 'id' | 'items'>, now: number = Date.now()): GameSessionState {
+  return {
+    levelId: level.id,
+    totalObjects: level.items.length,
+    placed: {},
+    moves: 0,
+    mistakes: 0,
+    hintsUsed: 0,
+    accuracySum: 0,
+    snappedCount: 0,
+    status: 'playing',
+    activeHintObjectId: null,
+    startedAt: now,
+    completedAt: null,
+  };
+}
+
+/**
+ * Pure placement validation. Correct placement requires the object's OWN target
+ * within tolerance. Landing on someone else's target reports a mistake.
+ */
+export function evaluateDrop(
+  level: LevelDef,
+  layout: LevelLayout,
+  state: GameSessionState,
+  input: DropInput,
+): DropEvaluation {
+  const index = objectIndexFromId(input.objectId);
+  if (index < 0 || index >= level.items.length) return { result: 'ignored' };
+  if (state.placed[input.objectId] || state.status !== 'playing') return { result: 'ignored' };
+
+  const tolerance = level.tolerance ?? DEFAULT_TOLERANCE;
+  const own: ObjectPose = layout.targets[index];
+  const ownDist = Math.hypot(own.x - input.x, own.z - input.z);
+  if (ownDist <= tolerance) {
+    const accuracy = Math.max(0, Math.min(1, 1 - ownDist / tolerance));
+    return {
+      result: 'snap',
+      objectId: input.objectId,
+      targetId: targetIdForIndex(index),
+      accuracy,
+    };
+  }
+
+  // Did the player drop it onto (or very near) another item's target?
+  let wrongTargetId: string | null = null;
+  let wrongDist = Infinity;
+  for (let i = 0; i < layout.targets.length; i++) {
+    if (i === index) continue;
+    const t = layout.targets[i];
+    const d = Math.hypot(t.x - input.x, t.z - input.z);
+    if (d <= tolerance * 0.95 && d < wrongDist) {
+      wrongDist = d;
+      wrongTargetId = targetIdForIndex(i);
+    }
+  }
+
+  return {
+    result: 'reject',
+    objectId: input.objectId,
+    wrongTargetId,
+    mistake: wrongTargetId !== null,
+  };
+}
+
+export interface DropResolution {
+  state: GameSessionState;
+  outcome: DropOutcome;
+}
+
+/** Applies a drop transactionally: state changes exactly once per release. */
+export function applyDrop(
+  level: LevelDef,
+  layout: LevelLayout,
+  state: GameSessionState,
+  input: DropInput,
+  now: number = Date.now(),
+): DropResolution {
+  const evaluation = evaluateDrop(level, layout, state, input);
+  if (evaluation.result === 'ignored') {
+    return { state, outcome: evaluation };
+  }
+
+  if (evaluation.result === 'snap') {
+    const placed = { ...state.placed, [evaluation.objectId]: true as const };
+    const snappedCount = state.snappedCount + 1;
+    const completed = snappedCount >= state.totalObjects;
+    const next: GameSessionState = {
+      ...state,
+      placed,
+      moves: state.moves + 1,
+      accuracySum: state.accuracySum + evaluation.accuracy,
+      snappedCount,
+      status: completed ? 'completed' : 'playing',
+      completedAt: completed ? now : null,
+      activeHintObjectId:
+        state.activeHintObjectId === evaluation.objectId ? null : state.activeHintObjectId,
+    };
+    return { state: next, outcome: evaluation };
+  }
+
+  const next: GameSessionState = {
+    ...state,
+    moves: state.moves + 1,
+    mistakes: state.mistakes + (evaluation.mistake ? 1 : 0),
+  };
+  return { state: next, outcome: evaluation };
+}
+
+export interface HintRequest {
+  state: GameSessionState;
+  hint: { objectId: string; targetId: string } | null;
+}
+
+/** Returns the target highlight for one unplaced object and counts the hint. */
+export function requestHint(
+  state: GameSessionState,
+  preferredObjectId: string | null = null,
+): HintRequest {
+  if (state.status !== 'playing') return { state, hint: null };
+  let objectId: string | null = null;
+  if (
+    preferredObjectId &&
+    !state.placed[preferredObjectId] &&
+    objectIndexFromId(preferredObjectId) >= 0 &&
+    objectIndexFromId(preferredObjectId) < state.totalObjects
+  ) {
+    objectId = preferredObjectId;
+  } else {
+    for (let i = 0; i < state.totalObjects; i++) {
+      const candidate = objectIdForIndex(i);
+      if (!state.placed[candidate]) {
+        objectId = candidate;
+        break;
+      }
+    }
+  }
+  if (!objectId) return { state, hint: null };
+  return {
+    state: {
+      ...state,
+      hintsUsed: state.hintsUsed + 1,
+      activeHintObjectId: objectId,
+    },
+    hint: { objectId, targetId: targetIdForIndex(objectIndexFromId(objectId)) },
+  };
+}
+
+export function remainingCount(state: GameSessionState): number {
+  return state.totalObjects - state.snappedCount;
+}
+
+/** Final 1–3 star scoring. Relaxing: no time pressure. */
+export function computeResult(
+  state: GameSessionState,
+  level: Pick<LevelDef, 'id' | 'items'>,
+  now: number = Date.now(),
+): LevelResult {
+  const n = level.items.length;
+  const avgAccuracy = state.snappedCount > 0 ? state.accuracySum / state.snappedCount : 0;
+  const raw = n * 100 + avgAccuracy * 60 - state.hintsUsed * 25 - state.mistakes * 10;
+  const score = Math.max(n * 50, Math.round(raw));
+  let stars: number;
+  if (state.hintsUsed === 0 && state.mistakes === 0) stars = 3;
+  else if (state.hintsUsed <= 1 && state.mistakes <= 2) stars = 2;
+  else stars = 1;
+  const end = state.completedAt ?? now;
+  return {
+    levelId: level.id,
+    score,
+    stars,
+    moves: state.moves,
+    mistakes: state.mistakes,
+    hintsUsed: state.hintsUsed,
+    timeMs: Math.max(0, end - state.startedAt),
+    perfect: stars === 3,
+  };
+}

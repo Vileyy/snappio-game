@@ -41,3 +41,6 @@ example
 # generated native folders
 /ios
 /android
+
+# model pack build cache (downloaded Kenney sources)
+scripts/.cache/

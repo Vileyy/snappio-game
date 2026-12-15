@@ -1,41 +1,107 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+# SNAPPIO — Engineering Guide
 
-## Expo has changed — do not trust your training data
+SNAPPIO is an Android-first casual tidy-up puzzle built with **Expo SDK 58 +
+React Native 0.88 + TypeScript**. The board is flat 2D item art with drag & snap.
+Package manager is **Bun**
+only. The game is offline-first, has no backend, no ads and no analytics.
 
-Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
-
-1. Read the major version of the `expo` package in `package.json`.
-2. Fetch the matching versioned docs: `https://docs.expo.dev/versions/v<major>.0.0/`
-3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
-
-## Commands
-
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
+## Commands (Bun only — never npm / npx / yarn / pnpm)
 
 ```bash
-npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
-npx expo lint               # lint
-npx tsc --noEmit            # typecheck
-npx expo-doctor             # diagnose dependency and config issues
-npx expo install --fix      # fix incompatible package versions
+bun install                     # install dependencies
+bunx expo install <pkg>         # add an SDK-compatible native package (never bun add for Expo modules)
+bun run start                   # Metro dev server
+bun run android                 # dev build on connected Android device/emulator
+bun run typecheck               # tsc --noEmit (must pass)
+bun run lint                    # expo lint (must pass)
+bun test                        # unit tests (bun:test, pure logic + model checks)
+bunx expo prebuild -p android   # (re)generate android/ from app.json — never hand-edit android/
+bun run android:release         # local release build + install on device/emulator
 ```
 
-Run lint and typecheck before declaring any task done.
+Native folders (`android/`, `ios/`) are Continuous Native Generation output. Change
+native behaviour in `app.json` / config plugins, then re-run `expo prebuild`.
 
-## Navigation & Routing
+## Repository layout
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
+```
+src/
+  app/                    Expo Router routes (index = home, levels, settings, game/[id])
+  components/common/      Design-system primitives (buttons, stars, modal, slider, confetti…)
+  features/gameplay/      FlatBoard (2D drag & snap), pause + completion modals
+  game/
+    constants.ts          progress/settings versions, total level count, storage keys
+    engine/               PURE gameplay logic (session, scoring, hints, progression) — no RN
+    levels/               Data-driven level definitions, themes, deterministic layout generator
+    interaction/          Pointer → NDC, ray/plane math
+    objects/              Model pack parser/loader + model builder + ResourcePool
+    objects/              item-assets.ts (PNG requires) + item-ids.ts (pure keys)
+  services/
+    audio/                audioManager (expo-audio): music, SFX, lifecycle, settings
+    persistence/          pure codec (defensive parse) + AsyncStorage adapter
+    haptics.ts            expo-haptics wrapper respecting the setting
+  stores/                 Zustand stores (progress, settings) — persisted on change
+  types/game.ts           Shared data types
+scripts/
+  generate-audio.py       Synthesizes original music + SFX (stdlib + ffmpeg)
+  generate-icons.py       Generates original brand icons (Pillow)
+  generate-store-assets.py Builds Play listing graphics from real screenshots
+  e2e-smoke.ts / stress-fast.ts  adb-driven release E2E + stress tests
+```
 
-## Building with EAS
+## Architecture rules
 
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
-Docs: https://docs.expo.dev/eas/index.md
+- **Engine stays pure.** Placement validation, state transitions, hints, scoring and
+  progression live in `src/game/engine/*` and are unit tested without React. Never
+  import React Native or Expo there.
+- **React never re-renders per drag frame.** `FlatBoard` drags use `Animated` values in
+  a `PanResponder`; React state only changes on discrete events (snap, reject, pause,
+  completion).
+- **Data-driven content.** New levels = new entries in `src/game/levels/levels.ts`.
+  New items = drop a CC0 PNG in `assets/items/`, add it to `item-ids.ts` and
+  `item-assets.ts`, then reference the id in a level. No screen code changes.
+- **Board budget.** The board is plain Views + Images (one node per item/slot); keep
+  it that way — no SVG/canvas/physics engines for 8 items.
+- **Audio is centralized.** Only `audioManager` touches expo-audio. It reads settings,
+  is muted/paused on background and never throws into gameplay.
+- **Persistence is defensive.** All saved JSON goes through `codec.ts` (pure, tested):
+  corrupt data, wrong versions, NaN and impossible unlock gaps fall back safely.
+- **Design tokens** live in `src/constants/theme.ts`. Use `AppText`, `PrimaryButton`
+  and shared components instead of ad-hoc styles.
+- **React Compiler is intentionally disabled** (`app.json` experiments). The game uses
+  imperative refs/Animated patterns that conflict with compiler assumptions.
+  `eslint.config.js` documents the corresponding relaxed compiler-lint rules.
 
-## Rules
+## Android-only MVP rules
 
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
-- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+- Do not build or configure iOS releases. Keep code portable but Android is the target.
+- Do not add backend, ads, analytics or extra native dependencies without a concrete need.
+- Do not ship placeholder audio/art: audio is synthesized by `scripts/generate-audio.py`
+  (original), icons by `scripts/generate-icons.py`, item art is Kenney "Generic
+  Items" (CC0) copied into `assets/items` (see `CREDITS.md`).
+- Do not commit keystores or passwords. Local release tests use the generated debug
+  signing config; see `RELEASE_CHECKLIST.md` for Play signing steps.
+- Complete tasks leave changes **uncommitted** unless the user asks to commit/push.
+
+## Expo SDK 58 specifics (verified, not from memory)
+
+- `expo-audio`: `createAudioPlayer(source)` + `player.play()/pause()/seekTo()/remove()`;
+  `setAudioModeAsync({ playsInSilentMode, shouldPlayInBackground: false, interruptionMode, allowsRecording })`.
+  The config plugin disables background playback and microphone/RECORD_AUDIO.
+- `StyleSheet.absoluteFillObject` was removed from RN 0.88 types — use explicit
+  absolute position objects or `StyleSheet.absoluteFill`.
+- `expo-status-bar` no longer accepts `translucent`/`backgroundColor`; edge-to-edge is
+  the default, so always respect `useSafeAreaInsets()` for HUD/menus.
+- `expo prebuild` defaults: compileSdk/targetSdk 36, Gradle 9.4.1, AGP/Kotlin from the
+  Expo template; release builds enable R8 minify and PNG crunching.
+- ESLint must stay on `eslint@^9` (v10 breaks `eslint-plugin-react` inside
+  `eslint-config-expo@58`).
+- `bunfig.toml` sets `[install] peer = false`: Expo packages declare optional peers
+  (Reanimated, Worklets, Gesture Handler, react-dom…), and leaving them out keeps their
+  native libraries out of the APK. If a future feature genuinely needs one, add it as a
+  normal dependency in `package.json` and re-run `expo prebuild`.
+
+## Docs
+
+`README.md` (run/build) · `ARCHITECTURE.md` · `GAME_DESIGN.md` · `PERFORMANCE.md` ·
+`ASSET_GUIDE.md` · `AUDIO_GUIDE.md` · `TESTING.md` · `RELEASE_CHECKLIST.md`.

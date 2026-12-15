@@ -1,0 +1,119 @@
+import { LinearGradient } from 'expo-linear-gradient';
+import { useRef, type ReactNode } from 'react';
+import { Animated, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+
+import { AppText } from '@/components/common/AppText';
+import { Gradients, Palette, Radius, Shadows } from '@/constants/theme';
+
+type Variant = 'coral' | 'mint' | 'sun' | 'lavender' | 'ghost';
+
+const GRADIENTS: Record<Variant, readonly [string, string]> = {
+  coral: Gradients.coral,
+  mint: Gradients.mint,
+  sun: Gradients.sun,
+  lavender: ['#C3ABFF', '#9070F0'],
+  ghost: ['#FFFFFF', '#FFF6EE'],
+};
+
+const TEXT_COLOR: Record<Variant, string> = {
+  coral: '#FFFFFF',
+  mint: '#FFFFFF',
+  sun: '#5A3A12',
+  lavender: '#FFFFFF',
+  ghost: Palette.ink,
+};
+
+export interface PrimaryButtonProps {
+  title: string;
+  onPress: () => void;
+  variant?: Variant;
+  size?: 'lg' | 'md' | 'sm';
+  disabled?: boolean;
+  icon?: ReactNode;
+  style?: StyleProp<ViewStyle>;
+  accessibilityLabel?: string;
+}
+
+export function PrimaryButton({
+  title,
+  onPress,
+  variant = 'coral',
+  size = 'lg',
+  disabled = false,
+  icon,
+  style,
+  accessibilityLabel,
+}: PrimaryButtonProps) {
+  const scale = useRef(new Animated.Value(1)).current;
+
+  const pressIn = () => {
+    Animated.spring(scale, { toValue: 0.955, useNativeDriver: true, speed: 40, bounciness: 0 }).start();
+  };
+  const pressOut = () => {
+    Animated.spring(scale, { toValue: 1, useNativeDriver: true, speed: 22, bounciness: 10 }).start();
+  };
+
+  const height = size === 'lg' ? 62 : size === 'md' ? 52 : 42;
+  const paddingH = size === 'lg' ? 28 : size === 'md' ? 22 : 16;
+  const fontSizeStyle = size === 'lg' ? styles.textLg : size === 'md' ? styles.textMd : styles.textSm;
+
+  return (
+    <Animated.View style={[{ transform: [{ scale }] }, disabled && styles.disabled, style]}>
+      <Pressable
+        onPress={onPress}
+        onPressIn={pressIn}
+        onPressOut={pressOut}
+        disabled={disabled}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel ?? title}
+        accessibilityState={{ disabled }}
+        style={({ pressed }) => [styles.pressable, pressed && styles.pressed]}
+      >
+        <LinearGradient
+          colors={GRADIENTS[variant]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 0, y: 1 }}
+          style={[styles.gradient, { height, paddingHorizontal: paddingH }, variant !== 'ghost' && Shadows.button]}
+        >
+          {variant === 'ghost' && <View style={styles.ghostBorder} pointerEvents="none" />}
+          {icon}
+          <AppText variant="button" color={TEXT_COLOR[variant]} style={fontSizeStyle} numberOfLines={1}>
+            {title}
+          </AppText>
+        </LinearGradient>
+      </Pressable>
+    </Animated.View>
+  );
+}
+
+const styles = StyleSheet.create({
+  pressable: {
+    borderRadius: Radius.pill,
+  },
+  gradient: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    borderRadius: Radius.pill,
+  },
+  pressed: {
+    opacity: 0.92,
+  },
+  disabled: {
+    opacity: 0.45,
+  },
+  ghostBorder: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderRadius: Radius.pill,
+    borderWidth: 2,
+    borderColor: Palette.creamDeep,
+  },
+  textLg: { fontSize: 20, lineHeight: 25 },
+  textMd: { fontSize: 17, lineHeight: 22 },
+  textSm: { fontSize: 14, lineHeight: 18 },
+});

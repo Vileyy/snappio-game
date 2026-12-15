@@ -1,0 +1,210 @@
+import { useRouter } from 'expo-router';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { AppText } from '@/components/common/AppText';
+import { RoundButton } from '@/components/common/RoundButton';
+import { ScreenBackground } from '@/components/common/ScreenBackground';
+import { StarRating } from '@/components/common/StarRating';
+import { Gradients, Palette, Radius, Shadows, Spacing } from '@/constants/theme';
+import { TOTAL_LEVELS } from '@/game/constants';
+import { getCompletedCount, getContinueLevelId, getTotalStars, isLevelUnlocked } from '@/game/engine/progression';
+import { LEVELS } from '@/game/levels/levels';
+import { getTheme } from '@/game/levels/themes';
+import { audioManager } from '@/services/audio/audio-manager';
+import { haptics } from '@/services/haptics';
+import { useProgressStore } from '@/stores/progress.store';
+import type { LevelDef, LevelProgress } from '@/types/game';
+
+export default function LevelsScreen() {
+  const router = useRouter();
+  const progress = useProgressStore((s) => s.progress);
+  const totalStars = getTotalStars(progress);
+  const completed = getCompletedCount(progress);
+  const continueId = getContinueLevelId(progress, TOTAL_LEVELS);
+
+  const openLevel = (level: LevelDef, unlocked: boolean) => {
+    if (!unlocked) {
+      haptics.light();
+      return;
+    }
+    audioManager.playSfx('tap');
+    haptics.light();
+    router.push({ pathname: '/game/[id]', params: { id: String(level.id) } });
+  };
+
+  return (
+    <ScreenBackground colors={Gradients.levels}>
+      <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+        <View style={styles.header}>
+          <RoundButton glyph="‹" onPress={() => router.back()} accessibilityLabel="Go back" />
+          <View style={styles.headerText}>
+            <AppText variant="title">Levels</AppText>
+            <AppText variant="caption" color={Palette.inkSoft}>
+              {completed} of {TOTAL_LEVELS} completed
+            </AppText>
+          </View>
+          <View style={[styles.starPill, Shadows.soft]}>
+            <AppText style={styles.starGlyph}>★</AppText>
+            <AppText variant="label" color={Palette.ink}>
+              {totalStars}
+            </AppText>
+          </View>
+        </View>
+
+        <FlatList
+          data={LEVELS}
+          keyExtractor={(item) => String(item.id)}
+          numColumns={3}
+          columnWrapperStyle={styles.column}
+          contentContainerStyle={styles.list}
+          showsVerticalScrollIndicator={false}
+          initialNumToRender={15}
+          windowSize={7}
+          removeClippedSubviews
+          renderItem={({ item }) => (
+            <LevelCard
+              level={item}
+              saved={progress.levels[String(item.id)]}
+              unlocked={isLevelUnlocked(progress, item.id)}
+              isNext={item.id === continueId && !progress.levels[String(item.id)]?.completed}
+              onPress={openLevel}
+            />
+          )}
+        />
+      </SafeAreaView>
+    </ScreenBackground>
+  );
+}
+
+function LevelCard({
+  level,
+  saved,
+  unlocked,
+  isNext,
+  onPress,
+}: {
+  level: LevelDef;
+  saved: LevelProgress | undefined;
+  unlocked: boolean;
+  isNext: boolean;
+  onPress: (level: LevelDef, unlocked: boolean) => void;
+}) {
+  const theme = getTheme(level.theme);
+  return (
+    <Pressable
+      onPress={() => onPress(level, unlocked)}
+      accessibilityRole="button"
+      accessibilityLabel={
+        unlocked ? `Level ${level.id}, ${level.name}, ${saved?.stars ?? 0} stars` : `Level ${level.id}, locked`
+      }
+      style={({ pressed }) => [
+        styles.card,
+        Shadows.soft,
+        { borderColor: isNext ? theme.accent : 'transparent' },
+        !unlocked && styles.cardLocked,
+        pressed && styles.cardPressed,
+      ]}
+    >
+      <View style={[styles.badge, { backgroundColor: unlocked ? theme.accentSoft : '#EFE9F4' }]}>
+        {unlocked ? (
+          <AppText variant="heading" color={theme.accent}>
+            {level.id}
+          </AppText>
+        ) : (
+          <LockIcon />
+        )}
+      </View>
+      <AppText variant="tiny" color={unlocked ? theme.accent : Palette.inkFaint} numberOfLines={1}>
+        {theme.name}
+      </AppText>
+      <AppText variant="caption" color={unlocked ? Palette.ink : Palette.inkFaint} numberOfLines={1} style={styles.name}>
+        {level.name}
+      </AppText>
+      {unlocked ? (
+        <StarRating stars={saved?.stars ?? 0} size={13} />
+      ) : (
+        <AppText variant="tiny" color={Palette.inkFaint}>
+          Locked
+        </AppText>
+      )}
+    </Pressable>
+  );
+}
+
+function LockIcon() {
+  return (
+    <View style={styles.lockWrap}>
+      <View style={styles.lockShackle} />
+      <View style={styles.lockBody} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1 },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: Spacing.lg,
+    paddingTop: Spacing.sm,
+    paddingBottom: Spacing.md,
+    gap: Spacing.md,
+  },
+  headerText: { flex: 1 },
+  starPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: 'rgba(255,255,255,0.92)',
+    borderRadius: Radius.pill,
+    paddingHorizontal: 13,
+    height: 42,
+  },
+  starGlyph: { color: Palette.sun, fontSize: 17, lineHeight: 21, fontWeight: '900' },
+  list: {
+    paddingHorizontal: Spacing.lg,
+    paddingBottom: Spacing.xl,
+    gap: 10,
+  },
+  column: { gap: 10 },
+  card: {
+    flex: 1,
+    minHeight: 118,
+    backgroundColor: 'rgba(255,255,255,0.94)',
+    borderRadius: Radius.md,
+    paddingVertical: 10,
+    paddingHorizontal: 6,
+    alignItems: 'center',
+    borderWidth: 2.5,
+    gap: 3,
+  },
+  cardLocked: { backgroundColor: 'rgba(255,255,255,0.55)' },
+  cardPressed: { opacity: 0.82, transform: [{ scale: 0.97 }] },
+  badge: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 2,
+  },
+  name: { fontWeight: '800', textAlign: 'center' },
+  lockWrap: { width: 22, height: 24, alignItems: 'center', justifyContent: 'flex-end' },
+  lockShackle: {
+    width: 13,
+    height: 12,
+    borderWidth: 2.5,
+    borderBottomWidth: 0,
+    borderColor: Palette.inkFaint,
+    borderTopLeftRadius: 7,
+    borderTopRightRadius: 7,
+    marginBottom: -2,
+  },
+  lockBody: {
+    width: 19,
+    height: 14,
+    borderRadius: 4,
+    backgroundColor: Palette.inkFaint,
+  },
+});
