@@ -16,17 +16,21 @@
    - **Other item's target** → gentle return + wobble, soft "boop" sound, target flashes
      red, counted as a mistake (moves +1).
    - **Empty table area** → quiet return, moves +1, no mistake penalty.
-6. When the last object snaps, the completion modal shows stars (popping in one by one
+6. Each level has a countdown (HUD beside the progress bar): 90 s on Level 1, −1 s per
+   level, floored at 45 s. It turns coral in the final 10 s. Running out of time fails
+   the attempt: the **Time's Up** modal shows organized count with Try Again / Home.
+   Pausing (button, back or backgrounding) freezes the countdown.
+7. When the last object snaps, the completion modal shows stars (popping in one by one
    with chimes), score, moves, time and hints. Choose **Next Level**, **Replay** or
    **Home**.
-7. Pause any time (button or Android back): Resume / Restart / Home. Backgrounding the
-   app auto-pauses, stops rendering and pauses music.
+8. Pause any time (button or Android back): Resume / Restart / Home. Backgrounding the
+   app auto-pauses, stops rendering and pauses music, and freezes the countdown.
 
 ## Controls
 
 - One-finger drag; multi-touch cancels the drag safely.
 - All interactive HUD targets are ≥ 46 dp; bottom Hint button 52 dp tall.
-- No timers or pressure — the game is relaxing. Time is tracked for stats only.
+- Countdown per level (see core loop); pause/background freezes it.
 
 ## Levels & themes
 
@@ -69,8 +73,9 @@ available pack); the other nine themes keep their names.
 | Minimum score | 50 per object |
 
 Stars: ★★★ = 0 hints and 0 mistakes · ★★ = ≤1 hint and ≤2 mistakes · ★ = completed.
-No time component, so players are never rushed. Only the best stars, score, fewest moves
-and fastest time per level are kept; `timesPlayed` increments on every completion.
+Time is a pass/fail deadline rather than a star component. Only the best stars, score,
+fewest moves and fastest time per level are kept; `timesPlayed` increments on every
+completion (a timed-out attempt saves nothing).
 
 ## Hints
 

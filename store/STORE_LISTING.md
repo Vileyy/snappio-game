@@ -22,7 +22,7 @@ satisfying bounce, sparkles and a gentle chime.
 • 30 hand-crafted levels across 10 themed rooms
 • Cute illustrated objects you can pick up, drag and snap
 • One-finger, one-hand friendly controls
-• Gentle star scoring — no timers, no pressure
+• Beat the countdown — 90 seconds on Level 1, tighter every level
 • Helpful hints that show you the right spot
 • Calm original music and satisfying sound effects
 • Save your stars and progress offline

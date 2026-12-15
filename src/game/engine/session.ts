@@ -12,7 +12,7 @@ export interface GameSessionState {
   /** Sum of snap accuracy (0..1) for scoring. */
   accuracySum: number;
   snappedCount: number;
-  status: 'playing' | 'completed';
+  status: 'playing' | 'completed' | 'failed';
   activeHintObjectId: string | null;
   startedAt: number;
   completedAt: number | null;
@@ -42,6 +42,16 @@ export function targetIdForIndex(index: number): string {
 export function objectIndexFromId(objectId: string): number {
   const match = /^obj-(\d+)$/.exec(objectId);
   return match ? Number(match[1]) : -1;
+}
+
+/** Countdown budget: 90 s on level 1, −1 s per level, floored at 45 s. */
+export function timeLimitMs(levelId: number): number {
+  return Math.max(45, 90 - (Math.max(1, levelId) - 1)) * 1000;
+}
+
+export function expireSession(state: GameSessionState): GameSessionState {
+  if (state.status !== 'playing') return state;
+  return { ...state, status: 'failed' };
 }
 
 export function createSession(level: Pick<LevelDef, 'id' | 'items'>, now: number = Date.now()): GameSessionState {
@@ -196,7 +206,7 @@ export function remainingCount(state: GameSessionState): number {
   return state.totalObjects - state.snappedCount;
 }
 
-/** Final 1–3 star scoring. Relaxing: no time pressure. */
+/** Final 1–3 star scoring (completion only; timed-out sessions never score). */
 export function computeResult(
   state: GameSessionState,
   level: Pick<LevelDef, 'id' | 'items'>,

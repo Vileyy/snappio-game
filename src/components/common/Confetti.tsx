@@ -45,6 +45,7 @@ export function Confetti() {
           easing: Easing.linear,
           useNativeDriver: true,
         }),
+        { iterations: 2 },
       ),
     );
     animations.forEach((a) => a.start());
@@ -54,7 +55,12 @@ export function Confetti() {
   }, [pieces]);
 
   return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+    <View
+      pointerEvents="none"
+      style={StyleSheet.absoluteFill}
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
+    >
       {pieces.map((p, i) => {
         const translateY = p.value.interpolate({ inputRange: [0, 1], outputRange: [-40, height + 40] });
         const translateX = p.value.interpolate({ inputRange: [0, 1], outputRange: [0, p.drift] });

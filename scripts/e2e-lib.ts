@@ -77,7 +77,7 @@ export function levelPoints(levelId: number) {
   const sy = (SCREEN.height - padTop - padBottom) / (WORLD.maxZ - WORLD.minZ);
   const project = (x: number, z: number) => ({
     x: Math.round((x - WORLD.minX) * sx),
-    y: Math.round((z - WORLD.minZ) * sy),
+    y: Math.round(padTop + (z - WORLD.minZ) * sy),
   });
   return {
     level,

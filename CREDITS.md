@@ -4,7 +4,8 @@
 All in-game item art comes from **Kenney "Generic Items"** (https://kenney.nl),
 released under **Creative Commons Zero (CC0 1.0)** — no attribution required,
 credited here as a thank-you. The PNGs live in `assets/items/` and are mapped to
-level items in `src/game/objects/item-assets.ts`.
+level items in `src/game/objects/item-assets.ts`. Some originally white/silver icons
+were recoloured by `scripts/recolor-items.py` for contrast on the pastel themes.
 
 ## Audio
 Original music and sound effects synthesized from scratch by

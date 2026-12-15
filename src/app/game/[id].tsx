@@ -12,7 +12,9 @@ import {
   applyDrop,
   computeResult,
   createSession,
+  expireSession,
   objectIndexFromId,
+  timeLimitMs,
   requestHint,
   type GameSessionState,
 } from '@/game/engine/session';
@@ -21,7 +23,9 @@ import { getLevelById } from '@/game/levels/levels';
 import { getTheme } from '@/game/levels/themes';
 import { FlatBoard } from '@/features/gameplay/FlatBoard';
 import { CompletionModal } from '@/features/gameplay/CompletionModal';
+import { CountdownPill } from '@/features/gameplay/CountdownPill';
 import { PauseModal } from '@/features/gameplay/PauseModal';
+import { TimeUpModal } from '@/features/gameplay/TimeUpModal';
 import { Palette, Radius, Shadows } from '@/constants/theme';
 import { audioManager } from '@/services/audio/audio-manager';
 import { haptics } from '@/services/haptics';
@@ -70,9 +74,11 @@ function GameLevel({ level }: { level: LevelDef }) {
   const progress = useProgressStore((s) => s.progress);
   const nextLevelId = getNextLevelId(progress, level.id, TOTAL_LEVELS);
 
+  const limitMs = timeLimitMs(level.id);
   const sessionRef = useRef<GameSessionState>(createSession(level, Date.now()));
   const pausedRef = useRef(false);
   const completionShownRef = useRef(false);
+  const failedRef = useRef(false);
   const completionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSelectedRef = useRef<string | null>(null);
@@ -82,6 +88,8 @@ function GameLevel({ level }: { level: LevelDef }) {
   const [paused, setPaused] = useState(false);
   const [result, setResult] = useState<LevelResult | null>(null);
   const [completionVisible, setCompletionVisible] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [timerKey, setTimerKey] = useState(0);
   const [hintLabel, setHintLabel] = useState<string | null>(null);
   const [hintObjectId, setHintObjectId] = useState<string | null>(null);
 
@@ -104,7 +112,7 @@ function GameLevel({ level }: { level: LevelDef }) {
   }, [level]);
 
   const openPause = useCallback(() => {
-    if (pausedRef.current || completionShownRef.current) return;
+    if (pausedRef.current || completionShownRef.current || failedRef.current) return;
     pausedRef.current = true;
     setPaused(true);
     audioManager.playSfx('pause');
@@ -120,8 +128,11 @@ function GameLevel({ level }: { level: LevelDef }) {
     clearHintTimer();
     if (completionTimerRef.current) clearTimeout(completionTimerRef.current);
     completionShownRef.current = false;
+    failedRef.current = false;
     sessionRef.current = createSession(level, Date.now());
     lastSelectedRef.current = null;
+    setTimerKey((k) => k + 1);
+    setFailed(false);
     setResult(null);
     setCompletionVisible(false);
     setHintLabel(null);
@@ -208,8 +219,31 @@ function GameLevel({ level }: { level: LevelDef }) {
     return () => sub.remove();
   }, [openPause]);
 
+  const handleTimeout = useCallback(() => {
+    if (
+      pausedRef.current ||
+      completionShownRef.current ||
+      failedRef.current ||
+      sessionRef.current.status !== 'playing'
+    ) {
+      return;
+    }
+    failedRef.current = true;
+    sessionRef.current = expireSession(sessionRef.current);
+    clearHintTimer();
+    setHintLabel(null);
+    setHintObjectId(null);
+    setFailed(true);
+    audioManager.playSfx('wrong');
+    haptics.warning();
+  }, [clearHintTimer]);
+
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (failedRef.current) {
+        goHome();
+        return true;
+      }
       if (completionShownRef.current) {
         goLevels();
         return true;
@@ -222,7 +256,7 @@ function GameLevel({ level }: { level: LevelDef }) {
       return true;
     });
     return () => sub.remove();
-  }, [openPause, resume, goLevels]);
+  }, [openPause, resume, goLevels, goHome]);
 
   useEffect(() => {
     return () => {
@@ -281,7 +315,15 @@ function GameLevel({ level }: { level: LevelDef }) {
         </View>
 
         <View style={styles.progressWrap} pointerEvents="none">
-          <ProgressBar value={progressValue} color={theme.accent} trackColor="rgba(255,255,255,0.72)" height={10} />
+          <View style={styles.progressBar}>
+            <ProgressBar value={progressValue} color={theme.accent} trackColor="rgba(255,255,255,0.72)" height={10} />
+          </View>
+          <CountdownPill
+            limitMs={limitMs}
+            resetKey={timerKey}
+            running={!paused && !completionVisible && !failed}
+            onExpire={handleTimeout}
+          />
         </View>
 
         <View style={styles.spacer} pointerEvents="none" />
@@ -328,6 +370,16 @@ function GameLevel({ level }: { level: LevelDef }) {
         hasNext={nextLevelId !== null}
         onReplay={restart}
         onNext={goNext}
+        onHome={goHome}
+      />
+
+      <TimeUpModal
+        visible={failed && !completionVisible}
+        levelId={level.id}
+        levelTitle={level.name}
+        placed={hud.placed}
+        total={hud.total}
+        onRetry={restart}
         onHome={goHome}
       />
     </View>
@@ -400,7 +452,11 @@ const styles = StyleSheet.create({
   progressWrap: {
     marginTop: 10,
     paddingHorizontal: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
   },
+  progressBar: { flex: 1 },
   spacer: { flex: 1 },
   bottomRow: {
     flexDirection: 'row',

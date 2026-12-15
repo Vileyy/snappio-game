@@ -13,6 +13,10 @@ import { adb, drag, findElementBounds, levelPoints, screenshot, sleep, tap, uiDu
 const levelId = Number(process.argv[2] ?? '1');
 const useExpoGo = process.env.E2E_EXPO === '1';
 const pkg = useExpoGo ? 'host.exp.exponent' : 'com.snappio.game';
+// HUD controls tick every second while the countdown runs, so uiautomator dumps
+// cannot go idle mid-level; fixed coordinates cover gameplay taps.
+const PAUSE = { x: 101, y: 230 };
+const HINT = { x: 895, y: 2195 };
 
 async function launchApp() {
   if (useExpoGo) {
@@ -49,10 +53,7 @@ async function main() {
   await waitFor('Levels', 30000);
   const levelCard = await waitFor(`Level ${levelId},`, 30000);
   tap(levelCard.x, levelCard.y);
-  await sleep(1500);
-  await waitFor('Pause game', 60000);
-  // The HUD appears before the GL context on slow software-GL emulators.
-  await sleep(7000);
+  await sleep(4500);
   await screenshot('e2e-01-level-start');
 
   const points = levelPoints(levelId);
@@ -66,13 +67,10 @@ async function main() {
   await screenshot('e2e-02-wrong-target');
 
   // Hint.
-  const hint = findElementBounds(uiDump(), 'Show a hint');
-  if (hint) {
-    console.log('[e2e] hint');
-    tap(hint.x, hint.y);
-    await sleep(1400);
-    await screenshot('e2e-03-hint');
-  }
+  console.log('[e2e] hint');
+  tap(HINT.x, HINT.y);
+  await sleep(1400);
+  await screenshot('e2e-03-hint');
 
   // Complete the level with real drags.
   for (const item of points.items) {
@@ -94,22 +92,19 @@ async function main() {
 
   tap(complete.x, complete.y);
   await sleep(3500);
-  const nextDump = uiDump();
-  console.log(`[e2e] next level has pause: ${!!findElementBounds(nextDump, 'Pause game')}`);
   await screenshot('e2e-05-next-level');
 
-  // Pause -> restart -> resume.
-  const pause = findElementBounds(nextDump, 'Pause game');
-  if (pause) {
-    tap(pause.x, pause.y);
-    await sleep(1200);
-    await screenshot('e2e-06-pause');
-    const restart = findElementBounds(uiDump(), 'Restart');
-    if (restart) {
-      tap(restart.x, restart.y);
-      await sleep(1800);
-      await screenshot('e2e-07-restart');
-    }
+  // Pause -> restart (timer is frozen while paused, so UI dumps work again).
+  tap(PAUSE.x, PAUSE.y);
+  await sleep(1200);
+  await screenshot('e2e-06-pause');
+  const pauseDump = uiDump();
+  console.log(`[e2e] next level pause modal: ${!!findElementBounds(pauseDump, 'Restart')}`);
+  const restart = findElementBounds(pauseDump, 'Restart');
+  if (restart) {
+    tap(restart.x, restart.y);
+    await sleep(1800);
+    await screenshot('e2e-07-restart');
   }
 
   // Background and foreground (auto-pause + audio lifecycle).

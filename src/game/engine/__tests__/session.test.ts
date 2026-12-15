@@ -9,6 +9,8 @@ import {
   computeResult,
   createSession,
   evaluateDrop,
+  expireSession,
+  timeLimitMs,
   objectIdForIndex,
   remainingCount,
   requestHint,
@@ -203,5 +205,32 @@ describe('scoring', () => {
   test('score has a floor and never becomes negative', () => {
     const result = computeResult(completedState({ hintsUsed: 50, mistakes: 50, accuracySum: 0 }), level);
     expect(result.score).toBe(level.items.length * 50);
+  });
+});
+
+describe('time limit', () => {
+  test('countdown shrinks each level and floors at 45 s', () => {
+    expect(timeLimitMs(1)).toBe(90_000);
+    expect(timeLimitMs(2)).toBe(89_000);
+    expect(timeLimitMs(30)).toBe(61_000);
+    expect(timeLimitMs(999)).toBe(45_000);
+    expect(timeLimitMs(0)).toBe(90_000);
+  });
+
+  test('expireSession fails a playing session once and ignores finished ones', () => {
+    const failed = expireSession(fresh());
+    expect(failed.status).toBe('failed');
+    const completed: GameSessionState = { ...fresh(), status: 'completed' };
+    expect(expireSession(completed)).toBe(completed);
+    expect(expireSession(failed)).toBe(failed);
+
+    const target = layout.targets[0];
+    const drop = applyDrop(level, layout, failed, {
+      objectId: objectIdForIndex(0),
+      x: target.x,
+      z: target.z,
+    });
+    expect(drop.outcome.result).toBe('ignored');
+    expect(drop.state).toBe(failed);
   });
 });

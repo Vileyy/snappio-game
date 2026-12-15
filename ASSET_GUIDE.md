@@ -10,6 +10,8 @@ The board uses flat 2D item illustrations from **Kenney "Generic Items"**
 
 - Source PNGs are copied as `assets/items/<itemId>.png` (transparent background,
   ~162×94 px, one icon per item).
+- Icons that Kenney ships as white/silver were colourised for contrast on the pastel
+  themes by `scripts/recolor-items.py` (shapes/alpha untouched; idempotent).
 - `src/game/objects/item-ids.ts` — pure list of item keys + `ItemId` type.
 - `src/game/objects/item-assets.ts` — `Record<ItemId, require(...)>`; typed so a new
   id without art fails `bun run typecheck`.
