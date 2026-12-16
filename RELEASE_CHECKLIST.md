@@ -2,7 +2,8 @@
 
 > Status reflects this workspace. Items marked **USER ACTION** cannot be completed by
 > the agent (credentials, Play Console account, irreversible publishing decisions).
-> The AAB was intentionally **not built** in this session (per user instruction).
+> A debug-signed QA AAB exists locally for build verification only — it must not be
+> uploaded to Play. See §3–§4 and §9.
 
 ## 1. Application identity
 
@@ -15,6 +16,7 @@
 | Orientation | portrait, locked | ✅ |
 | Min SDK | 24 (Android 7.0) | ✅ generated |
 | Target / compile SDK | target 36 (Android 16) / compile 37 | ✅ verified Play requires target ≥36 for new apps since 31 Aug 2026 |
+| 16 KB page size | All 64-bit `.so` LOAD segments 0x4000-aligned; `zipalign -P 16 4` passes | ✅ verified; app runs on 16 KB emulator (`getconf PAGE_SIZE` = 16384) |
 | Adaptive icon | foreground/background/monochrome + `#FFE4CC` | ✅ generated |
 | Splash | `#FFE9DC`, brand mark 200 dp | ✅ |
 | Permissions (merged manifest) | INTERNET, ACCESS_NETWORK_STATE, MODIFY_AUDIO_SETTINGS, VIBRATE, WAKE_LOCK, custom `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | ✅ no runtime/dangerous permissions; storage & SYSTEM_ALERT_WINDOW blocked via `android.blockedPermissions` |
@@ -46,10 +48,11 @@ adb install -r app/build/outputs/apk/release/app-release.apk
 
 
 Measured final QA APK (`-PreactNativeArchitectures=arm64-v8a`, R8, debug cert):
-**29,332,144 bytes (29.33 MB / 27.97 MiB)** — native libs 19.35 MB, dex 3.45 MB,
-Hermes JS bundle 3.10 MB, resources 1.49 MB, resources.arsc 1.44 MB, audio ~0.55 MB.
+**27,794,251 bytes (27.79 MB / 26.51 MiB)**.
 A universal APK across all ABIs would be larger; Play serves per-device splits from the AAB.
 Release APK signing verified as **Android Debug certificate** (`CN=Android Debug`) → QA only.
+All native libraries are 16 KB page-size aligned (verified with ELF program headers and
+`zipalign -c -P 16 4`).
 
 
 ## 3. Signing — **USER ACTION**
@@ -75,8 +78,8 @@ keytool -genkeypair -v -storetype PKCS12 -keystore snappio-upload.keystore \
 
 - Store the keystore + passwords in a password manager / secure backup (losing it blocks
   all future updates unless Play App Signing key reset is approved).
-- Never commit it (`.gitignore` already excludes `*.jks`, `*.keystore`? verify) and never
-  paste passwords into CI logs.
+- Never commit it (`.gitignore` excludes `*.jks`, `*.keystore`, `*.p8`, `*.p12`, `*.key`,
+  `*.pem`) and never paste passwords into CI logs.
 - Configure `android/app/build.gradle` signing via environment variables in a **local,
   uncommitted** file, then `./gradlew bundleRelease`.
 
@@ -84,9 +87,10 @@ keytool -genkeypair -v -storetype PKCS12 -keystore snappio-upload.keystore \
 
 | Artifact | Status |
 | --- | --- |
-| Release APK (arm64, local QA) | ✅ 29.33 MB built, installed, E2E-tested on emulator (debug cert — not for upload) |
+| Release APK (arm64, local QA) | ✅ 27.79 MB built, installed, E2E-tested on emulator (debug cert — not for upload) |
 | Universal APK | ⬜ optional for sideload QA |
-| AAB for Play | ⛔ **not built** (user instruction). Build with `./gradlew bundleRelease` after signing |
+| QA AAB (all ABIs) | ⚠️ 55.87 MB built locally (`android/app/build/outputs/bundle/release/app-release.aab`) for verification only — **debug-signed, do NOT upload** |
+| Signed AAB for Play | ⛔ Build with `./gradlew bundleRelease` after configuring upload key/EAS credentials (§3) |
 | Debug APK | ✅ used for Metro iteration only |
 
 ## 5. Store listing assets
@@ -94,15 +98,15 @@ keytool -genkeypair -v -storetype PKCS12 -keystore snappio-upload.keystore \
 | Asset | Status |
 | --- | --- |
 | App icon 512×512 | ✅ derive from `assets/images/icon.png` (`store/icon-512.png` generated) |
-| Feature graphic 1024×500 | ✅ `store/feature-graphic.png` |
-| Phone screenshots (min 2, 1080×2160) | ✅ 5 real release-build captures in `store/screenshots/` (Home, Levels, Gameplay, Complete, Settings) — recapture on a physical device before publishing if possible |
+| Feature graphic 1024×500 | ✅ `store/feature-graphic.png` (current 2D copy, 24-bit RGB) |
+| Phone screenshots (min 2, 1080×1920 9:16) | ✅ 5 real release-build captures in `store/screenshots/` (Home, Levels, Gameplay with timer, Complete, Settings with Privacy Policy row) — recapture on a physical device before publishing if possible |
 | Short description (≤80 chars) | ✅ see below |
 | Full description (≤4000 chars) | ✅ see below |
 | Release notes | ✅ see below |
 | Category | Puzzle / Casual |
 | Tags | puzzle, organizing, relaxing, tidy-up, casual |
-| Contact email / website | ⚠️ **USER ACTION** required |
-| Privacy policy URL | ⚠️ **USER ACTION** — not hosted; policy text available in `PRIVACY.md` to publish on any static host |
+| Contact email / website | ✅ `doanquochieu2104@gmail.com` |
+| Privacy policy URL | ✅ https://vileyy.github.io/snappio-game/privacy/ (also linked in-app at Settings → Privacy Policy) |
 
 ### Short description
 ```
@@ -150,8 +154,10 @@ First release! 30 cozy puzzles across 10 rooms. Drag, snap, relax.
 | News app | No |
 | Offline | Fully playable offline after install |
 
-Privacy policy text: `PRIVACY.md` (states no data collection, local storage only). Must be
-hosted at a public URL for Play submission.
+Privacy policy text: `PRIVACY.md` (also in-app at Settings → Privacy Policy). It is hosted
+at <https://vileyy.github.io/snappio-game/privacy/> as a public, non-editable HTML page with
+no login/regional restriction. Use the same email (`doanquochieu2104@gmail.com`) in Play
+Console.
 
 ## 7. Testing tracks
 
@@ -164,21 +170,29 @@ hosted at a public URL for Play submission.
 
 ## 8. Pre-upload verification
 
-- [ ] `bun run typecheck`, `bun run lint`, `bun test` green.
-- [ ] Install the **signed AAB/APK** on a physical device; complete at least Level 1–3.
-- [ ] Verify audio, haptics, pause, background/foreground, kill+relaunch persistence.
-- [ ] Verify no permissions prompt appears (none needed).
-- [ ] Check `adb logcat` for zero crashes/JS exceptions during a 10-minute session.
+- [x] `bun run typecheck`, `bun run lint`, `bun test` green (34 tests).
+- [x] Verify targetSdk 36 and 16 KB page-size support (ELF alignment + `zipalign -P 16 4`; ran on 16 KB emulator).
+- [x] Check `adb logcat` for zero crashes/JS exceptions during E2E smoke + stress run.
 - [x] Confirm package name `com.snappio.game` with the user.
-- [ ] Confirm version code/name; bump versionCode for every upload.
-- [ ] Upload store icon, feature graphic, ≥2 phone screenshots, descriptions, privacy URL.
+- [x] Refresh store icon, feature graphic and screenshots to the current 2D release build; privacy policy linked in app.
+- [x] Version code/name `1` / `1.0.0` matches `app.json` / `build.gradle`.
+- [ ] Install the **signed AAB/APK** on a physical device; complete at least Level 1–3.
+- [ ] Verify audio, haptics, pause, background/foreground, kill+relaunch persistence on a physical device.
+- [ ] Verify no permissions prompt appears (none needed).
+- [ ] Upload store icon, feature graphic, ≥2 phone screenshots, descriptions, privacy URL, contact email.
 - [ ] Complete Data safety (no collection/sharing) and content rating questionnaire.
-- [ ] Set up Play App Signing (or upload keystore).
+- [ ] Set up Play App Signing and build/upload the **signed** AAB (not the debug-signed QA file).
+- [ ] Complete Play Console testing requirements if using a new personal developer account (see §9).
 - [ ] **Explicit user approval** before production release.
 
 ## 9. Known release blockers (as of this workspace)
 
-1. Upload keystore / EAS credentials not configured (user action).
-2. Privacy policy is not hosted (user action).
-3. No physical-device validation performed.
-4. AAB intentionally not built (user instruction); signed AAB still required for upload.
+1. Upload keystore / EAS credentials not configured; local QA APK/AAB are **debug-signed**
+   (`CN=Android Debug`) and must NOT be uploaded (user action).
+2. Play Console declarations still to complete: privacy URL, contact email, ads = No, app
+   access = fully available without login, target audience (13+ recommended to avoid Families
+   requirements), content rating questionnaire, Data safety = no collection/sharing (user action).
+3. No physical-device validation performed (emulator only, including 16 KB page-size emulator).
+4. New personal Play developer accounts created after Nov 13, 2023 require a closed test with
+   12 testers opted in continuously for 14 days before applying for production access; org
+   accounts need their own verification/D-U-N-S setup (user action).

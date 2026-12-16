@@ -42,7 +42,7 @@ First release! 30 cozy puzzles across 10 rooms. Drag, snap, relax.
 | --- | --- | --- |
 | App icon | `store/icon-512.png` | 512×512 |
 | Feature graphic | `store/feature-graphic.png` | 1024×500 |
-| Phone screenshots | `store/screenshots/01-home.png` … `05-settings.png` | 1080×2160 (2:1 max) |
+| Phone screenshots | `store/screenshots/01-home.png` … `05-settings.png` | 1080×1920 (9:16 portrait) |
 
 ## Store settings
 
@@ -53,6 +53,6 @@ First release! 30 cozy puzzles across 10 rooms. Drag, snap, relax.
 - Target audience: general/teen+ (no ads, no UGC, no data collection)
 - Content rating: Everyone / PEGI 3 expected
 - App access: no login required
-- Privacy policy: host `PRIVACY.md` at a public URL and paste the URL
-- Contact email: **supply before submission**
+- Privacy policy: https://vileyy.github.io/snappio-game/privacy/ (also linked in the app at Settings → Privacy Policy)
+- Contact email: doanquochieu2104@gmail.com
 - Countries: all (game is offline and localized in English only)

@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="SNAPPIO privacy policy: a cozy offline puzzle game with no accounts, ads, analytics, or data collection.">
+  <meta name="theme-color" content="#FFF6EE">
+  <title>SNAPPIO — Privacy Policy</title>
+  <style>
+    :root {
+      --cream: #fff6ee;
+      --paper: #ffffff;
+      --ink: #33243f;
+      --muted: #6f5e7e;
+      --faint: #a696b2;
+      --coral: #ff7a5c;
+      --coral-dark: #bd3f27;
+      --peach: #ffe1d8;
+      --lavender: #ece3ff;
+      --sky: #dcebff;
+      --mint: #d9f6ee;
+      --line: rgba(88, 62, 108, 0.12);
+      --shadow: 0 24px 70px rgba(73, 43, 92, 0.13);
+      --rounded: ui-rounded, "SF Pro Rounded", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 34px 20px 58px;
+      color: var(--ink);
+      font-family: var(--rounded);
+      background:
+        radial-gradient(680px 520px at 8% -8%, #ffe4d8 0%, transparent 64%),
+        radial-gradient(760px 620px at 96% 4%, #e9dcff 0%, transparent 64%),
+        radial-gradient(700px 640px at 50% 110%, #dcecff 0%, transparent 62%),
+        var(--cream);
+    }
+
+    a { color: var(--coral-dark); text-underline-offset: 3px; }
+    a:hover { text-decoration-thickness: 2px; }
+    a:focus-visible { outline: 3px solid var(--coral); outline-offset: 4px; border-radius: 6px; }
+
+    .shell { width: 100%; max-width: 860px; margin: 0 auto; }
+
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; margin-bottom: 51px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); }
+    .brand-mark {
+      width: 44px; height: 44px; display: grid; place-items: center; flex: none;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #ff9a74, #f2553d);
+      box-shadow: 0 9px 22px rgba(232, 93, 66, 0.28), inset 0 1px 0 rgba(255,255,255,.4);
+    }
+    .brand-mark svg { width: 27px; height: 27px; display: block; }
+    .wordmark { font-size: 21px; font-weight: 850; letter-spacing: .11em; }
+    .wordmark span { color: var(--coral-dark); }
+
+    .tag {
+      border: 1px solid rgba(255, 255, 255, .88);
+      background: rgba(255, 255, 255, .62);
+      box-shadow: 0 6px 22px rgba(73, 43, 92, .07);
+      border-radius: 999px;
+      padding: 8px 14px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .hero { margin-bottom: 27px; }
+
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      margin-bottom: 16px;
+      color: var(--coral-dark);
+      font-size: 12px; font-weight: 850; letter-spacing: .13em; text-transform: uppercase;
+    }
+    .eyebrow::before {
+      content: ""; width: 7px; height: 7px; border-radius: 50%;
+      background: var(--coral); box-shadow: 0 0 0 5px rgba(255, 122, 92, .14);
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      font-size: clamp(42px, 7vw, 74px);
+      line-height: .98;
+      letter-spacing: -.045em;
+      font-weight: 900;
+    }
+
+    .lede {
+      max-width: 650px; margin: 0;
+      color: var(--muted);
+      font-size: clamp(18px, 2.3vw, 22px);
+      line-height: 1.5;
+      font-weight: 500;
+    }
+
+    .meta {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 7px 10px;
+      margin-top: 20px;
+      color: var(--faint);
+      font-size: 13px; font-weight: 650;
+    }
+    .meta span { opacity: .55; }
+
+    .facts {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      margin-top: 24px;
+    }
+    .fact {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 9px 13px;
+      border: 1px solid rgba(255,255,255,.95);
+      border-radius: 999px;
+      background: rgba(255,255,255,.72);
+      color: #574663;
+      font-size: 13px; font-weight: 750;
+      box-shadow: 0 5px 16px rgba(73,43,92,.055);
+    }
+    .fact svg { width: 15px; height: 15px; color: var(--coral-dark); flex: none; }
+
+    .policy {
+      padding: clamp(26px, 5vw, 48px);
+      border: 1px solid rgba(255,255,255,.95);
+      border-radius: 30px;
+      background: rgba(255,255,255,.92);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .summary {
+      margin: 0 0 37px;
+      padding: 20px 22px;
+      border: 1px solid #cfeadd;
+      border-radius: 20px;
+      background: linear-gradient(120deg, #f1fbf6, #e9f8f2);
+      color: #255b47;
+    }
+    .summary strong { display: block; margin-bottom: 4px; font-size: 15px; font-weight: 850; }
+    .summary p { margin: 0; font-size: 15px; line-height: 1.55; }
+
+    section { padding: 30px 0; border-top: 1px solid var(--line); }
+    section:first-of-type { padding-top: 0; border-top: 0; }
+    section:last-of-type { padding-bottom: 0; }
+
+    h2 {
+      display: flex; align-items: baseline; gap: 12px;
+      margin: 0 0 12px;
+      font-size: 19px;
+      line-height: 1.25;
+      letter-spacing: -.015em;
+      font-weight: 850;
+    }
+    h2::before {
+      content: attr(data-num);
+      color: var(--coral-dark);
+      font-size: 12px;
+      font-weight: 850;
+      letter-spacing: .08em;
+    }
+
+    p, li { color: var(--muted); font-size: 16px; line-height: 1.72; }
+    section > p { margin: 0 0 12px; }
+    section > p:last-child { margin-bottom: 0; }
+    p strong, li strong { color: var(--ink); font-weight: 800; }
+    ul { margin: 0 0 12px; padding-left: 21px; }
+    li { margin-bottom: 7px; padding-left: 3px; }
+    li::marker { color: var(--coral); }
+
+    .permissions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 17px 0 14px; }
+    .permission {
+      padding: 11px 13px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #fffaf5;
+      color: #584664;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    .permission code {
+      display: block;
+      margin-bottom: 2px;
+      color: var(--ink);
+      font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .contact {
+      margin-top: 18px;
+      padding: 20px;
+      border: 1px solid #f5d3c8;
+      border-radius: 18px;
+      background: linear-gradient(130deg, #fff5f0, #fffaf6);
+    }
+    .contact p { margin: 0 0 5px; font-size: 14px; }
+    .contact a {
+      display: inline-block;
+      color: var(--ink);
+      font-size: clamp(17px, 2.6vw, 21px);
+      font-weight: 850;
+      overflow-wrap: anywhere;
+    }
+
+    footer {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px;
+      padding: 24px 4px 0;
+      color: var(--faint);
+      font-size: 12px; font-weight: 650;
+    }
+    footer strong { color: var(--muted); font-weight: 800; letter-spacing: .06em; }
+
+    @media (max-width: 620px) {
+      body { padding: 24px 14px 40px; }
+      .topbar { margin-bottom: 40px; }
+      .tag { display: none; }
+      .policy { border-radius: 24px; }
+      .permissions { grid-template-columns: 1fr; }
+      section { padding: 25px 0; }
+      h2 { font-size: 18px; }
+      p, li { font-size: 15px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; color: #000; }
+      .policy { border: 0; box-shadow: none; padding: 0; background: #fff; }
+      .topbar { margin-bottom: 25px; }
+      .facts, .tag, footer { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <a class="brand" href="./" aria-label="SNAPPIO Privacy Policy">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M24 7 39 15.5 24 24 9 15.5 24 7Z" fill="#FFF7EF"/>
+            <path d="M9 15.5 24 24v17L9 32.5v-17Z" fill="#FFD8CB"/>
+            <path d="M39 15.5 24 24v17l15-8.5v-17Z" fill="#FFAC91"/>
+            <path d="m15 19.5 9 5.1 9-5.1" stroke="#F26B4E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="wordmark">SNAP<span>PIO</span></span>
+      </a>
+      <span class="tag">Privacy · Android</span>
+    </div>
+
+    <header class="hero">
+      <div class="eyebrow">Your data stays yours</div>
+      <h1>Privacy<br>Policy</h1>
+      <p class="lede">SNAPPIO is a cozy offline puzzle game. Your progress stays on your device — no accounts, no ads, and no tracking.</p>
+      <div class="meta">
+        <span>Effective 15 December 2026</span>
+        <span>·</span>
+        <span>Package com.snappio.game</span>
+      </div>
+      <div class="facts" aria-label="Privacy highlights">
+        <span class="fact">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 10.5 4 4 8-9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          No data collected
+        </span>
+        <span class="fact">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 10h14M10 3v14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" transform="rotate(45 10 10)"/></svg>
+          No ads or tracking
+        </span>
+        <span class="fact">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5a7.5 7.5 0 1 1 0 15 7.5 7.5 0 0 1 0-15Z" stroke="currentColor" stroke-width="2"/><path d="M6.5 10.5 9 13l4.5-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Works offline
+        </span>
+      </div>
+    </header>
+
+    <main class="policy">
+      <div class="summary">
+        <strong>The short version</strong>
+        <p>SNAPPIO does not collect, sell, or share personal data. Everything the game remembers is stored locally on your device.</p>
+      </div>
+
+      <section>
+        <h2 data-num="01">What we collect</h2>
+        <p><strong>Nothing.</strong> SNAPPIO has no accounts, no analytics, no advertising SDKs, no crash-reporting service, and no server. The game does not transmit personal data.</p>
+      </section>
+
+      <section>
+        <h2 data-num="02">What is stored on your device</h2>
+        <p>SNAPPIO stores the following locally on your device using Android app storage:</p>
+        <ul>
+          <li>your level progress, stars, best scores, best moves, and play time;</li>
+          <li>your audio settings (music and sound-effect toggles and volumes);</li>
+          <li>your haptics preference.</li>
+        </ul>
+        <p>This information is not transmitted off your device and is not readable by other apps. Progress is removed when you uninstall SNAPPIO or use <strong>Settings → Reset Progress</strong>; audio and haptics settings are removed when you uninstall the app.</p>
+      </section>
+
+      <section>
+        <h2 data-num="03">Permissions</h2>
+        <p>SNAPPIO does not request runtime permissions. The app manifest declares normal permissions used by Android/Expo runtime components:</p>
+        <div class="permissions">
+          <div class="permission"><code>VIBRATE</code>Optional haptic feedback</div>
+          <div class="permission"><code>MODIFY_AUDIO_SETTINGS</code>Game audio</div>
+          <div class="permission"><code>WAKE_LOCK</code>Bundled audio playback</div>
+          <div class="permission"><code>INTERNET · ACCESS_NETWORK_STATE</code>Included by the runtime; gameplay makes no network requests</div>
+        </div>
+        <p>No camera, microphone, location, contacts, storage, or advertising identifiers are used. The app does not read files outside its own private storage.</p>
+      </section>
+
+      <section>
+        <h2 data-num="04">Data sharing, ads, and tracking</h2>
+        <p>SNAPPIO contains no advertising or analytics SDKs. We do not sell, rent, or share user data with third parties. There are no user accounts, logins, purchases, or tracking technologies in the game.</p>
+      </section>
+
+      <section>
+        <h2 data-num="05">Children and third parties</h2>
+        <p>SNAPPIO contains no user-generated content, no chat, no external links, and no third-party data collection. It is suitable for a general audience. Because the game collects no personal data, it does not knowingly collect personal information from children or anyone else.</p>
+      </section>
+
+      <section>
+        <h2 data-num="06">Your choices</h2>
+        <p>You can clear your progress at any time with <strong>Settings → Reset Progress</strong>. Uninstalling SNAPPIO removes all locally stored game data from your device. There is no server-side data to delete or request.</p>
+      </section>
+
+      <section>
+        <h2 data-num="07">Changes to this policy</h2>
+        <p>If this policy changes, the updated text will ship with a new app version and list a new effective date. The current version will always be available at this URL.</p>
+      </section>
+
+      <section>
+        <h2 data-num="08">Contact</h2>
+        <p>Questions about SNAPPIO or this policy? Contact the developer:</p>
+        <div class="contact">
+          <p>Email</p>
+          <a href="mailto:doanquochieu2104@gmail.com">doanquochieu2104@gmail.com</a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span><strong>SNAPPIO</strong> · Cozy organizing puzzles</span>
+      <span>Android · com.snappio.game</span>
+    </footer>
+  </div>
+</body>
+</html>
