@@ -1,5 +1,5 @@
 /**
- * Adb-driven E2E smoke test of real 3D drag-and-snap gameplay on a connected
+ * Adb-driven E2E smoke test of real 2D drag-and-snap gameplay on a connected
  * Android device/emulator. Not a unit test: it taps/drags the actual app.
  *
  * Usage:

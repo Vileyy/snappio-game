@@ -8,7 +8,7 @@ Inputs (defaults, override with env):
 Outputs:
   store/icon-512.png
   store/feature-graphic.png        (1024x500)
-  store/screenshots/0X-*.png       (1080x2160, Play's 2:1 max aspect ratio)
+  store/screenshots/0X-*.png       (1080x1920, 9:16 portrait Play screenshots)
 """
 import math
 import os
@@ -66,7 +66,7 @@ def feature_graphic():
     d.text((62, 84), "SNAPPIO", font=font(92), fill=(232, 93, 66, 255))
     d.text((66, 196), "TIDY UP · SNAP · RELAX", font=tag_font(26), fill=(122, 104, 137, 255))
     d.rounded_rectangle([64, 262, 546, 392], radius=34, fill=(255, 255, 255, 215))
-    d.text((94, 288), "30 cozy 3D organizing puzzles", font=font(28), fill=(59, 42, 74, 255))
+    d.text((94, 288), "30 cozy organizing puzzles", font=font(28), fill=(59, 42, 74, 255))
     d.text((94, 332), "Drag it. Snap it. Relax.", font=font(25), fill=(232, 93, 66, 255))
 
     icon = Image.open(os.path.join(IMG, "icon.png")).convert("RGBA").resize((300, 300), Image.LANCZOS)
@@ -90,26 +90,25 @@ def feature_graphic():
 
 
 def screenshot(src: str, dst: str):
+    W, H = 1080, 1920
     im = Image.open(src).convert("RGB")
-    w, h = im.size
-    # Play's max aspect ratio is 2:1. Keep the whole phone frame and extend the
-    # background edges horizontally instead of cropping away HUD content.
-    target_w = (h + 1) // 2
-    if w < target_w:
-        pad_left = (target_w - w) // 2
-        pad_right = target_w - w - pad_left
-        canvas = Image.new("RGB", (target_w, h))
-        if pad_left:
-            canvas.paste(im.crop((0, 0, 1, h)).resize((pad_left, h)), (0, 0))
-        canvas.paste(im, (pad_left, 0))
+    scale = H / im.height
+    resized_w = round(im.width * scale)
+    resized = im.resize((resized_w, H), Image.LANCZOS)
+    # Play recommends 9:16 portrait (1080x1920). Keep the full phone capture and
+    # extend the background edges sideways instead of cropping HUD content.
+    canvas = Image.new("RGB", (W, H))
+    if resized_w < W:
+        pad_left = (W - resized_w) // 2
+        pad_right = W - resized_w - pad_left
+        canvas.paste(resized.crop((0, 0, 1, H)).resize((pad_left, H)), (0, 0))
+        canvas.paste(resized, (pad_left, 0))
         if pad_right:
-            canvas.paste(im.crop((w - 1, 0, w, h)).resize((pad_right, h)), (pad_left + w, 0))
-        im = canvas
-    elif w > target_w:
-        left = (w - target_w) // 2
-        im = im.crop((left, 0, left + target_w, h))
-    im = im.resize((1080, 2160), Image.LANCZOS)
-    im.save(dst, optimize=True)
+            canvas.paste(resized.crop((resized_w - 1, 0, resized_w, H)).resize((pad_right, H)), (pad_left + resized_w, 0))
+    else:
+        left = (resized_w - W) // 2
+        canvas.paste(resized.crop((left, 0, left + W, H)), (0, 0))
+    canvas.save(dst, optimize=True)
 
 
 def main():

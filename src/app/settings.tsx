@@ -182,6 +182,19 @@ export default function SettingsScreen() {
             <AppText variant="caption" color={Palette.inkSoft} style={{ marginTop: 4, lineHeight: 18 }}>
               {'30 cozy organizing puzzles across 10 themed rooms. Works offline. No ads, no accounts, no tracking.'}
             </AppText>
+            <Pressable
+              onPress={() => router.push('/privacy')}
+              accessibilityRole="button"
+              accessibilityLabel="Privacy Policy"
+              style={({ pressed }) => [styles.privacyLink, pressed && { opacity: 0.7 }]}
+            >
+              <AppText variant="label" color={Palette.coralDark}>
+                Privacy Policy
+              </AppText>
+              <AppText variant="body" color={Palette.inkSoft}>
+                ›
+              </AppText>
+            </Pressable>
           </View>
         </ScrollView>
       </SafeAreaView>
@@ -273,6 +286,16 @@ const styles = StyleSheet.create({
     backgroundColor: Palette.roseSoft,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  privacyLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: 44,
+    marginTop: Spacing.md,
+    paddingTop: Spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: Palette.creamDeep,
   },
   modalRow: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.xl, width: '100%' },
 });

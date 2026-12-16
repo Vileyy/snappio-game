@@ -38,8 +38,8 @@ async function main() {
 
   const card = await waitFor(`Level ${levelId},`);
   tap(card.x, card.y);
-  await waitFor('Pause game', 60000);
-  await sleep(7000);
+  // The countdown ticks every second, so uiautomator cannot go idle mid-level.
+  await sleep(4500);
   await screenshot('final-game');
 
   const pts = levelPoints(levelId);
