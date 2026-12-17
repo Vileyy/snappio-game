@@ -314,6 +314,14 @@ buttons because uiautomator dumps are unreliable while the countdown runs):
   frames over 292 frames / 8 gameplay drags (90th 23 ms). Use a release build for real
   feel/perf checks; dev builds are only for iteration.
 
+### Store screenshot recapture (Pixel 9 emulator, QA release APK, 2026-12-17)
+
+- Cleared app data, completed Level 1 via `e2e-smoke.ts 1`, then ran
+  `bun scripts/store-capture.ts 2` and `python3 scripts/generate-store-assets.py` to
+  recapture all five 1080×1920 Play screenshots from the current 69-level build
+  (Home shows Daily Tidy, 1/69, 0/23 stamps, 69 puzzles / 23 rooms; Levels shows
+  1 of 69; Gameplay shows Level 2 with 6 items).
+
 ### TODO-014 new themed pack (Cozy Library 61–63, Garden Shed 64–66, Pantry Shelf 67–69)
 
 - Added 9 late levels (6 → 7 → 8 items, tolerance floor 0.41, order-twist none) with three

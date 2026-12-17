@@ -34,7 +34,7 @@ Store assets still describe the old 30-level / 10-theme build:
 - [x] **AC-2 —** `scripts/generate-store-assets.py` renders "60 cozy organizing
       puzzles"; rerunning it updates `store/feature-graphic.png` (1024×500) and
       `store/icon-512.png` from the current brand art.
-- [ ] **AC-3 —** All five screenshots are recaptured from the current release build
+- [x] **AC-3 —** All five screenshots are recaptured from the current release build
       on the Redmi 12 (Gameplay with 6+ items, Complete, Home showing 60 levels,
       Levels with two-line names, Settings) and converted to 1080×1920 outputs.
 - [x] **AC-4 —** `RELEASE_CHECKLIST.md` copy snippets match `store/STORE_LISTING.md`
