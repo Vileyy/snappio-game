@@ -47,8 +47,8 @@ bun test
 bun run todo check
 ```
 
-CI runs the same gates on pushes and pull requests to `main`
-(`.github/workflows/ci.yml`, Bun 1.4.0 with dependency caching, no Android SDK
+CI runs the same gates on pushes to `main` and `feature/**` and on pull requests to
+`main` (`.github/workflows/ci.yml`, Bun 1.4.0 with dependency caching, no Android SDK
 or secrets required).
 
 ## Android builds

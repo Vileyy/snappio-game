@@ -66,41 +66,42 @@ out of order (even on its own slot) is rejected as a mistake, hints always point
 next required item ("Next up: … goes in slot N"), and scoring, stars, tolerance and
 completion are unchanged. The other 56 levels keep free-order drag & snap.
 
-| # | Theme | Levels | Palette / identity | Items (Kenney Generic Items art) |
+| # | Theme | Levels | Identity | Items (shared across the room's 3 levels) |
 | --- | --- | --- | --- | --- |
-| 1–3 | Study Desk | Desk Rescue, Lamp & Leaves, Study Showdown | warm amber & blue | books, mug, laptop, mouse, keyboard, desk lamp, plant, radio |
-| 4–6 | Bedroom | Sweet Dreams, Cozy Corner, Bedroom Bliss | lavender & rose | teddy bear, cushions, pillows, bedside lamp, books, radio, laptop, plant |
-| 7–9 | Kitchen | Counter Clear-Up, Lunch Prep, Kitchen Conqueror | mint & cream | mug, plate, bowl, apple, banana, sandwich, juice carton, soda bottle |
-| 10–12 | Bathroom | Fresh Start, Sparkle Shelf, Spa Day | aqua & sky | mirror, candle, plants, rinse cup, lotion bottle, lantern, speaker |
-| 13–15 | Dresser Top | Glam Tidy, Vanity Glow, Dresser Dream | pink & peach | vanity mirror, sun hat, sunglasses, gift box, jewelry box, tea cup, candle, succulent |
-| 16–18 | Travel Packing | Pack Light, Carry-On Check, Globe Trotter | sky blue & sand | camera, cap, sunglasses, water bottle, travel bottle, snack carton, guide book, soda |
-| 19–21 | Workspace | Clear Desk, Focus Mode, Flow State | cool slate & green | laptop, mug, mouse, keyboard, desk lamp, books, radio, succulent |
-| 22–24 | Living Room | Cozy Tidy, Shelf Life, Living Harmony | sage & terracotta | teddy bear, cushions, pillows, candle, books, plant, table lamp |
-| 25–27 | Toy Room | Toy Toss, Playtime Pickup, Toy Box Hero | candy yellow & blue | cube pets: panda, bunny, cat, penguin, chick, fox, koala, piggy |
-| 28–30 | Picnic Setup | Picnic Prep, Basket Case, Sunny Feast | grass green & checkered cloth | picnic basket, apple, sandwich, soda, sun hat, sunglasses, cookie, donut |
-| 31–33 | Garage Bench | Garage Glow, Bolt & Bright, Master Mechanic | steel blue & safety orange | hammer, wrench, pliers, saw, drill, paintbrush, brush, clipboard |
-| 34–36 | Art Studio | Fresh Canvas, Palette Party, Gallery Night | lilac & paint-splash violet | palette, paintbrush, flat brush, pencil, pen, notepad, camera, clipboard |
-| 37–39 | Café Counter | Morning Brew, Latte Lane, Barista Boss | cream & roasted brown | mug, glass, wine glass, coffee pot, teapot, fork, knife, blender |
-| 40–42 | Music Room | Sound Check, Vinyl Vibes, Encore! | indigo & neon pink | headphones, walkman, disc, microphone, phone, gamepad, keyboard, laptop |
-| 43–45 | Weekend Market | Stall Setup, Market Rush, Saturday Haul | fresh green & sunny yellow | shopping bag, tote, wallet, cash, key, bottle, cutting board, blender |
-| 46–48 | Science Lab | Lab Prep, Formula Fun, Eureka! | cyan & lab teal | microscope, flask, syringe, reagents, sample tray, first-aid kit, clipboard |
-| 49–51 | Camping Trip | Camp Setup, Trail Mix, Wilderness Win | pine green & canvas tan | water bottle, mug, pot, pan, cutting board, tote, teapot, flask |
-| 52–54 | Beach Vacation | Shoreline Shuffle, Boardwalk Bags, Sunset Pack-Up | sky blue & sand | camera, passport, wallet, tote, handbag, bottle, glass, headphones |
-| 55–57 | Winter Cabin | Fireside Tidy, Cocoa Corner, Snowed In | frost blue & mahogany | mug, book, open book, teapot, clock, headphones, gamepad, disc |
-| 58–60 | Game Night | Player Ready, High Score, Final Boss Tidy | violet & arcade magenta | gamepad, disc, walkman, headphones, phone, microphone, camera, laptop |
+| 1–3 | Study Desk | Desk Rescue, Notes & Nibbles, Study Showdown | Tidy up before class | Pencil, Notepad, Book, Laptop, Mug, Pen, Open Book, Keyboard, Paintbrush, Monitor |
+| 4–6 | Bedroom | Sweet Dreams, Cozy Corner, Bedroom Bliss | A calm corner for sweet dreams | Alarm Clock, Book, Mug, Headphones, Phone, Laptop, Gamepad, Music Disc |
+| 7–9 | Kitchen | Counter Clear-Up, Lunch Prep, Kitchen Conqueror | Fresh and ready for lunch | Mug, Glass, Fork, Knife, Bottle, Cutting Board, Blender, Wine Glass, Pot, Pan, Teapot |
+| 10–12 | Bathroom | Fresh Start, Sparkle Shelf, Spa Day | Spa-fresh and sparkling | Lotion, Tonic, Bandage, Pills, Syringe, First-Aid Kit, Flask, Microscope |
+| 13–15 | Dresser Top | Glam Tidy, Vanity Glow, Dresser Dream | Vanity treats, neatly placed | Palette, Brush, Handbag, Wallet, Key, Flat Brush, Cash, Passport |
+| 16–18 | Travel Packing | Pack Light, Carry-On Check, Globe Trotter | Pack smart, travel light | Passport, Camera, Key, Wallet, Tote Bag, Handbag, Duffel Bag, Cash |
+| 19–21 | Workspace | Clear Desk, Focus Mode, Flow State | Clear desk, clear mind | Laptop, Monitor, Keyboard, Phone, Headphones, Microphone, Music Disc, Gamepad |
+| 22–24 | Living Room | Cozy Tidy, Shelf Life, Living Harmony | Cozy evenings, neat shelves | Mug, Book, Headphones, Music Disc, Walkman, Teapot, Clock, Phone |
+| 25–27 | Toy Room | Toy Toss, Playtime Pickup, Toy Box Hero | Playtime, then tidy time | Gamepad, Walkman, Headphones, Music Disc, Phone, Microphone, Camera, Clock |
+| 28–30 | Picnic Setup | Picnic Prep, Basket Case, Sunny Feast | Sunshine, snacks and smiles | Tote Bag, Bottle, Glass, Fork, Knife, Cutting Board, Wine Glass, Teapot |
+| 31–33 | Garage Bench | Garage Glow, Bolt & Bright, Master Mechanic | Tools back in their slots | Hammer, Wrench, Pliers, Saw, Drill, Clipboard, Paintbrush, Spare Key, Flat Brush |
+| 34–36 | Art Studio | Fresh Canvas, Palette Party, Gallery Night | Paint splashes, tidy trays | Palette, Paintbrush, Flat Brush, Pencil, Notepad, Clipboard, Pen, Camera |
+| 37–39 | Café Counter | Morning Brew, Latte Lane, Barista Boss | Coffee, cake and calm | Mug, Glass, Coffee Pot, Teapot, Fork, Knife, Wine Glass, Blender |
+| 40–42 | Music Room | Sound Check, Vinyl Vibes, Encore! | Turn it up, tidy it down | Headphones, Walkman, Music Disc, Microphone, Phone, Gamepad, Keyboard, Laptop |
+| 43–45 | Weekend Market | Stall Setup, Market Rush, Saturday Haul | Fresh finds, neatly packed | Shopping Bag, Tote Bag, Wallet, Cash, Key, Bottle, Cutting Board, Blender |
+| 46–48 | Science Lab | Lab Prep, Formula Fun, Eureka! | A tidy lab is a happy lab | Microscope, Flask, Syringe, Reagent A, Reagent B, Clipboard, Sample Tray, First-Aid Kit |
+| 49–51 | Camping Trip | Camp Setup, Trail Mix, Wilderness Win | Pack the van, chase the pines | Water Bottle, Camp Mug, Pot, Pan, Cutting Board, Tote Bag, Teapot, Flask |
+| 52–54 | Beach Vacation | Shoreline Shuffle, Boardwalk Bags, Sunset Pack-Up | Sun, sand and tidy bags | Camera, Passport, Wallet, Tote Bag, Bottle, Glass, Handbag, Headphones |
+| 55–57 | Winter Cabin | Fireside Tidy, Cocoa Corner, Snowed In | Firelight and tidy shelves | Mug, Book, Open Book, Teapot, Clock, Headphones, Gamepad, Music Disc |
+| 58–60 | Game Night | Player Ready, High Score, Final Boss Tidy | Power up, tidy up | Gamepad, Music Disc, Walkman, Headphones, Phone, Microphone, Camera, Laptop |
 
-Each level item references a flat art id from `assets/items` (Kenney CC0)
-(`assets/models/snappio_models.bin`, 48 single-mesh models with baked vertex colours).
-Theme id `beauty` is presented as **Dresser Top** (vanity/accessory props from the
-available pack); the other nine themes keep their names.
-
+Each level item references a flat art key from `assets/items` (Kenney "Generic Items",
+CC0; `model` in `LevelDef` is the historical field name for that art key). Themes are
+palette/tray definitions in `src/game/levels/themes.ts`; theme id `beauty` is presented
+as **Dresser Top** (vanity/accessory props from the available pack).
 ### Layout algorithm
 
-- Table world bounds: x ∈ [−1.8, 1.8], z ∈ [−3.6, 3.2].
+- Table world bounds: x ∈ [−1.8, 1.8], z ∈ [−3.6, 3.2] (render box x ∈ [−1.9, 1.9],
+  z ∈ [−3.75, 3.3], inset by safe-area HUD).
 - Targets: 2-column grid (x = ±0.74, Δz = 0.92, start z = −2.95); odd last item centered.
 - Scatter: deterministic 3-column jittered grid in front of the target grid, seeded by
-  `level.id`, with short rows centered so items stay apart on every screen size.
-  Deterministic across devices.
+  `level.id` (`mulberry32`), x ∈ [−1.1, 1.1] (jitter ±0.06), z centered in
+  [0.5, 2.86] for ≤6 items or [1.1, 2.86] for 7–8 items (jitter ±0.02), with short rows
+  centered so items stay apart on every screen size. Deterministic across devices.
 
 ## Scoring & stars
 
@@ -133,9 +134,10 @@ auto-complete objects.
   is sanitized on load.
 - Saved: per-level completed, stars, best score, best moves, best time, times played;
   total stars shown on Home, Levels and Settings.
-- Settings: music on/off + volume, SFX on/off + volume, haptics on/off, Relaxed Mode
-  (v2 payload; v1 saves migrate with `relaxedMode: false`). Reset Progress requires
-  confirmation and keeps settings.
+- Settings: music on/off + volume, SFX on/off + volume, haptics on/off, Relaxed Mode,
+  language (`system` / `en` / `vi`) — v2 payload, v1 saves migrate with
+  `relaxedMode: false` and language `system`. Reset Progress requires confirmation and
+  keeps settings.
 - Per-theme sound/haptics come from `src/game/levels/themeAudio.ts` (4 surface profiles:
   wood, ceramic, fabric, airy; see `AUDIO_GUIDE.md`). Chapters and Tidy Album are pure
   derivations of progress — no new saved fields.

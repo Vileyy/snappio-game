@@ -30,8 +30,11 @@ src/app/game/[id].tsx   GameLevel: HUD, session state, audio, modals
   `Animated.ValueXY`; releases hand the drop point to `applyDrop` (pure engine), and
   the parent marks the item placed. The item's rest position springs to its slot
   (or back to its scatter spot) when React state changes.
-- Only one animation driver (JS) is used on the item node; mixing native and JS
-  drivers on the same node crashes React Native ("moved to native earlier").
+- The item node stays on one animation driver (JS); mixing native and JS drivers on
+  the same node crashes React Native ("moved to native earlier"). Decorative layers
+  are separate: the static tray/ghosts render once into an Android hardware texture
+  (`renderToHardwareTextureAndroid`), and the snap sparkle `SnapBurst` uses a
+  native-driven timing/ring animation so drag frames only move the dragged item.
 
 ## Game engine (pure, tested)
 
@@ -43,15 +46,17 @@ Neither imports React Native/Expo, so `bun test` runs them without a device.
 ## Layout
 
 `generateLevelLayout(level)` is deterministic per level id (seeded PRNG): targets in
-a tidy two-column grid in the upper tray, scatters in a non-overlapping zone below,
-with a jittered-grid fallback. Pure and unit tested.
+a tidy two-column grid in the upper tray, scatters in a centered 3-column jittered
+grid below (short rows centered), keeping item footprints apart on every screen size.
+Pure and unit tested.
 
 ## Persistence
 
 All saved JSON goes through `src/services/persistence/codec.ts`: defensive parsing of
 version numbers, NaN, corrupt values and impossible star counts, then AsyncStorage
 via `storage.ts`. Progress and settings stores hydrate once at boot (1.5 s timeout
-fallback to defaults) and persist on change.
+fallback to defaults) and persist on change. Progress version 1; settings version 2
+(Relaxed Mode + language preference, migrating v1 saves).
 
 ## Audio
 

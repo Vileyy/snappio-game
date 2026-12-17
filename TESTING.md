@@ -66,6 +66,14 @@ Flow: Home → All Levels → requested level → wrong-target drag → hint →
 to its target → completion modal → Next Level → pause → restart → background/foreground.
 Screenshots are saved to `/tmp/e2e-*.png`.
 
+### Flat-2D QA release smoke (Pixel 9 emulator, 2026-12-17)
+After removing the leftover expo-gl config/plugin (`TODO-015`), a clean
+`bunx expo prebuild -p android --no-install` + `SNAPPIO_QA_RELEASE=1 ./gradlew
+assembleRelease -PreactNativeArchitectures=arm64-v8a` (R8, debug cert, QA only)
+installed and passed `bun scripts/e2e-smoke.ts 1` on the 1080×2424 / 420 dpi Pixel 9
+emulator: Level 1 complete with 3★, Next Level, pause/restart, background/foreground,
+zero `FATAL EXCEPTION` or `ReactNativeJS` error lines in logcat.
+
 ### Redmi 12 physical-device QA (2026-12-17, Android 15, 1080×2460, release QA APK)
 
 Tested with a debug-signed release APK (`app-release.apk`). Real device storage
@@ -144,7 +152,10 @@ the app was never run from debug/Metro.
   `qa-twist-wrong-order`, `qa-twist-snapped1`, `qa-twist-hint2`, `qa-twist-pause`,
   `qa-twist-complete`. Final logcat check: no fatal/JS errors.
 
-### Earlier emulator verification (historical, 3D prototype era)
+### Earlier emulator verification (historical — 3D prototype era, superseded by the flat-2D board)
+
+> These notes describe the pre-2D prototype and are kept only as a fix history; current
+> behaviour is the flat-2D board documented above and in `GAME_DESIGN.md`.
 
 > Audio note: the emulator was booted with `-no-audio`, so sounds were verified through
 > Media3 session logs (music session transitions to BUFFERING → PLAYING), asset packaging,
@@ -186,8 +197,9 @@ the app was never run from debug/Metro.
 ## 4. Stress plan / status
 
 Executed on the final release APK with `bun scripts/stress-fast.ts 10`
-(`scripts/stress.ts` is the slower uiautomator variant; `stress-fast.ts` uses fixed
-coordinates because uiautomator dumps are slow/flaky on the software emulator):
+(`scripts/stress.ts` is the slower uiautomator variant; `stress-fast.ts` uses
+device-derived coordinates because uiautomator dumps are slow/flaky on the software
+emulator):
 
 ```
 [stress] fixed-coordinate cycles=10
@@ -205,7 +217,7 @@ coordinates because uiautomator dumps are slow/flaky on the software emulator):
 
 | Test | Result |
 | --- | --- |
-| Scene create/dispose ×10 (pause → Home → Play) | Passed; memory rose to ~135 MB Pss then plateaued |
+| Board session create/dispose ×10 (pause → Home → Play) | Passed; memory rose to ~135 MB Pss then plateaued |
 | In-level Restart ×10 | Passed; memory plateaued at 145.2 MB (restart 5 = restart 10 = 145.3/145.2) |
 | Background/foreground ×10 (auto-pause, render loop stop) | Passed; Pss dropped to 125 MB |
 | Cold start ×10 (force-stop + launch) | Passed; fresh process 105–108 MB Pss / 21 MB native |
@@ -213,7 +225,7 @@ coordinates because uiautomator dumps are slow/flaky on the software emulator):
 | Rapid drags / multi-touch | Multi-touch cancel implemented in code; adb single-touch only |
 | Settings during gameplay | Music toggle hides/shows its slider; Reset Progress confirmation clears stars and re-locks levels (verified with UI dumps) |
 | Responsive layouts | 720×1280 (density 320) and 1440×3200 (density 480) via `adb shell wm size/density`: Home, HUD and the 8-object Level 3 scene render without clipping/overlap; reset afterwards |
-| Level 3 8-object layout | Visually verified in small & large screen tests (4 target rows, 8 scattered objects, no overlaps) |
+| Level 3 8-object board layout | Visually verified in small & large screen tests (4 target rows, 8 scattered objects, no overlaps) |
 | Locked deep link | `snappio://game/30` with an incomplete profile shows "Level locked" (route guard) |
 | Low-memory kill/recovery | Not testable on this emulator |
 
@@ -224,9 +236,9 @@ coordinates because uiautomator dumps are slow/flaky on the software emulator):
 - [x] Level select locked cards are not playable; accessibility labels present.
 - [x] Drag, snap, wrong target, hint, pause/resume/restart, completion/next/replay/home.
 - [x] Progress + settings storage (relaunch preserved).
-- [ ] Music/SFX toggles + volumes during gameplay (release APK).
-- [ ] Reset progress confirmation.
-- [ ] 720×1280 and 1440×3200 window sizes (`adb shell wm size`).
+- [x] Music/SFX toggles + volumes during gameplay (Redmi 12 QA: TODO-019).
+- [x] Reset progress confirmation (verified with UI dumps).
+- [x] 720×1280 and 1440×3200 window sizes (`adb shell wm size`, per stress results table).
 - [ ] Android back on Home exits, in gameplay opens pause, in modal closes modal.
 - [ ] Airplane mode / no network (game is fully offline).
 - [ ] 20+ stress loops with memory dumps.
