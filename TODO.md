@@ -2,15 +2,16 @@
 
 # SNAPPIO roadmap
 
-_Generated 2026-12-17 · 30 tasks: 1 in progress · 13 open · 16 done_
+_Generated 2026-12-17 · 30 tasks: 2 in progress · 12 open · 16 done_
 
-## In progress (1)
+## In progress (2)
 
-| ID       | Prio | Bucket      | Title                                                                     | Agent  | Since      |
-| -------- | ---- | ----------- | ------------------------------------------------------------------------- | ------ | ---------- |
-| TODO-003 | P8   | Correctness | Refresh Play store listing copy and screenshots for 60 levels / 20 themes | Vileyy | 2026-12-17 |
+| ID       | Prio | Bucket       | Title                                                                     | Agent  | Since      |
+| -------- | ---- | ------------ | ------------------------------------------------------------------------- | ------ | ---------- |
+| TODO-003 | P8   | Correctness  | Refresh Play store listing copy and screenshots for 60 levels / 20 themes | Vileyy | 2026-12-17 |
+| TODO-014 | P3   | Architecture | Expand with new themed level packs beyond 60                              | Vileyy | 2026-12-17 |
 
-## Open (13)
+## Open (12)
 
 | ID       | Prio | Bucket       | Area        | Title                                                                               |
 | -------- | ---- | ------------ | ----------- | ----------------------------------------------------------------------------------- |
@@ -24,7 +25,6 @@ _Generated 2026-12-17 · 30 tasks: 1 in progress · 13 open · 16 done_
 | TODO-022 | P4   | Architecture | Gameplay    | Expand twist variety with hidden-silhouette and limited-tray twists                 |
 | TODO-023 | P4   | Architecture | Progression | Give stars a long-term use with unlockable tray palettes and stickers               |
 | TODO-026 | P4   | Architecture | Gameplay    | Add optional Hard Challenge mode with tighter snap, shorter timer and limited hints |
-| TODO-014 | P3   | Architecture | Content     | Expand with new themed level packs beyond 60                                        |
 | TODO-024 | P3   | Architecture | Progression | Add achievements and play-stats derived from progress                               |
 | TODO-030 | P3   | Architecture | Gameplay    | Add time-attack speed medals and escalating Daily/Endless difficulty                |
 

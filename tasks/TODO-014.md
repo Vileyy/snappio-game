@@ -1,12 +1,12 @@
 +++
 id = "TODO-014"
 title = "Expand with new themed level packs beyond 60"
-status = "open"
+status = "wip"
 prio = "P3"
 bucket = "Architecture"
 area = "Content"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-17"
 updated = "2026-12-17"
 +++
