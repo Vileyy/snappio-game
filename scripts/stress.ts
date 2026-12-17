@@ -1,6 +1,6 @@
 /**
  * Release stress test on a connected Android device/emulator.
- * Loops scene create/dispose, pause/restart, background/foreground and cold starts,
+ * Loops 2D board session create/dispose, pause/restart, background/foreground and cold starts,
  * printing Pss memory so leaks are visible.
  *
  * Usage: bun scripts/stress.ts [cycles=20]
@@ -54,7 +54,7 @@ async function main() {
   await enterGame();
 
   for (let i = 1; i <= CYCLES; i++) {
-    // Scene create/dispose cycle: pause → home → play again.
+    // Board session create/dispose cycle: pause → home → play again.
     await waitAndTap('Pause game');
     await waitFor('Paused');
     await waitAndTap('Home');
@@ -65,7 +65,7 @@ async function main() {
   await screenshot('stress-after-churn');
 
   for (let i = 1; i <= Math.min(CYCLES, 10); i++) {
-    // In-level restart: resets objects and timers while keeping the scene alive.
+    // In-level restart: resets objects and timers while keeping the board mounted.
     await waitAndTap('Pause game');
     await waitFor('Paused');
     await waitAndTap('Restart');

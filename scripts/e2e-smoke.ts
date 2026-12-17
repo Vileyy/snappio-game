@@ -8,15 +8,13 @@
  *
  * Screenshots land in /tmp/e2e-*.png. Run it against a booted device only.
  */
-import { adb, drag, findElementBounds, levelPoints, screenshot, sleep, tap, uiDump } from './e2e-lib';
+import { adb, drag, findElementBounds, hudPoints, levelPoints, screenshot, sleep, tap, uiDump } from './e2e-lib';
 
 const levelId = Number(process.argv[2] ?? '1');
 const useExpoGo = process.env.E2E_EXPO === '1';
 const pkg = useExpoGo ? 'host.exp.exponent' : 'com.snappio.game';
 // HUD controls tick every second while the countdown runs, so uiautomator dumps
-// cannot go idle mid-level; coordinates are resolved from the device geometry.
-const PAUSE = { x: 101, y: 230 };
-const HINT = { x: 895, y: 2195 };
+// cannot go idle mid-level; hudPoints() derives coordinates from device geometry.
 
 async function launchApp() {
   if (useExpoGo) {
@@ -57,7 +55,8 @@ async function main() {
   await screenshot('e2e-01-level-start');
 
   const points = levelPoints(levelId);
-  console.log(`[e2e] ${points.items.length} objects`);
+  const { pause, hint } = hudPoints(points.geometry);
+  console.log(`[e2e] ${points.items.length} objects on ${points.geometry.width}x${points.geometry.height} @ ${points.geometry.density}x`);
 
   // Wrong target: drag object 0 onto the neighbouring target, expect no progress.
   const first = points.items[0];
@@ -68,7 +67,7 @@ async function main() {
 
   // Hint.
   console.log('[e2e] hint');
-  tap(HINT.x, HINT.y);
+  tap(hint.x, hint.y);
   await sleep(1400);
   await screenshot('e2e-03-hint');
 
@@ -95,7 +94,7 @@ async function main() {
   await screenshot('e2e-05-next-level');
 
   // Pause -> restart (timer is frozen while paused, so UI dumps work again).
-  tap(PAUSE.x, PAUSE.y);
+  tap(pause.x, pause.y);
   await sleep(1200);
   await screenshot('e2e-06-pause');
   const pauseDump = uiDump();

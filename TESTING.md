@@ -18,7 +18,7 @@ Bun 1.4.0, cached `bun install --frozen-lockfile`, then `typecheck`, `lint`, `bu
 secrets, and stays fast because it only runs pure tests. The workflow YAML is validated
 by a YAML parser; run `actionlint` locally if available.
 
-## 2. Unit tests (bun:test, 93 tests across 13 files)
+## 2. Unit tests (bun:test, 98 tests across 14 files)
 
 | File | Coverage |
 | --- | --- |
@@ -32,16 +32,17 @@ by a YAML parser; run `actionlint` locally if available.
 | `src/i18n/__tests__/i18n.test.ts` (6) | en/vi key parity, interpolation, English fallback, device-locale detection and preference resolution, full item-label/theme/level Vietnamese coverage |
 | `src/services/__tests__/motion-plan.test.ts` (2) | Reduce Motion plan keeps all animations when off; disables confetti/snap burst/loops/springs/star reveal/splash/toggle motion when on |
 | `src/game/__tests__/content-consistency.test.ts` (4) | Store listing copy blocks quote real level/theme counts (EN + VI), release checklist points to the single source, `GAME_DESIGN` theme table matches `LEVELS`/`THEMES` names, store feature-graphic script uses `TOTAL_LEVELS` |
+| `scripts/e2e-lib.test.ts` (5) | `wm size`/`wm density` override + physical parsing, system-bar inset parsing from `dumpsys window` frames, FlatBoard WORLD/inset projection, HUD button positions scale with device geometry |
 | `scripts/roadmap.test.mjs` (14) | Roadmap parser/renderer/claim/check tests (`bun run test:roadmap`) |
 | `plugins/__tests__/releaseSigningGradle.test.mjs` (3) | Release signing Gradle injector: env-driven signing config + release guard injected, idempotent prebuild reruns, loud failure on missing template blocks |
 
 Current result:
 
 ```
-93 pass
+98 pass
 0 fail
-9544 expect() calls
-Ran 93 tests across 13 files.
+9560 expect() calls
+Ran 98 tests across 14 files.
 ```
 
 Run a single file with `bun test src/game/engine/__tests__/session.test.ts`.
@@ -53,7 +54,12 @@ Run a single file with `bun test src/game/engine/__tests__/session.test.ts`.
 `FlatBoard.tsx` (`levelPoints`). This validates the parts unit tests cannot: flat-board
 layout, drag/snap feel, hints, modals, audio/haptics calls and persistence.
 
-Usage on a booted Android device/emulator (set `ANDROID_SERIAL` when more than one is attached):
+Usage on a booted Android device/emulator. `e2e-lib.ts` resolves `ANDROID_SERIAL`
+(required when more than one device is attached; otherwise the single connected device)
+and reads `wm size`, `wm density` and visible status/navigation-bar insets from
+`dumpsys window`; drag/tap/HUD coordinates are derived from that geometry with the same
+WORLD + insets math as `FlatBoard.tsx` — no hardcoded emulator pixels. `e2e-coords.ts`
+prints the resolved geometry and coordinates for a level.
 
 ```bash
 # Standalone APK installed
@@ -73,7 +79,9 @@ After removing the leftover expo-gl config/plugin (`TODO-015`), a clean
 assembleRelease -PreactNativeArchitectures=arm64-v8a` (R8, debug cert, QA only)
 installed and passed `bun scripts/e2e-smoke.ts 1` on the 1080×2424 / 420 dpi Pixel 9
 emulator: Level 1 complete with 3★, Next Level, pause/restart, background/foreground,
-zero `FATAL EXCEPTION` or `ReactNativeJS` error lines in logcat.
+zero `FATAL EXCEPTION` or `ReactNativeJS` error lines in logcat. After the TODO-008
+script update, `e2e-coords.ts 1`, `e2e-smoke.ts 1` and `stress-fast.ts 2` all passed on
+the same emulator using device-derived geometry (top inset 142 px, bottom 63 px).
 
 ### Redmi 12 physical-device QA (2026-12-17, Android 15, 1080×2460, release QA APK)
 
@@ -199,11 +207,11 @@ the app was never run from debug/Metro.
 
 Executed on the final release APK with `bun scripts/stress-fast.ts 10`
 (`scripts/stress.ts` is the slower uiautomator variant; `stress-fast.ts` uses
-device-derived coordinates because uiautomator dumps are slow/flaky on the software
-emulator):
+`hudPoints()` device-derived coordinates for the HUD and accessibility text for modal
+buttons because uiautomator dumps are unreliable while the countdown runs):
 
 ```
-[stress] fixed-coordinate cycles=10
+[stress] cycles=10 (recorded before the TODO-008 geometry-derived script rename)
 [stress] start pss=113508KB native=30322KB
 [stress] scene-churn 5/10 pss=135380KB native=37576KB
 [stress] restart 5/10 pss=145304KB native=44024KB
