@@ -2,14 +2,13 @@
 
 # SNAPPIO roadmap
 
-_Generated 2026-12-17 · 30 tasks: 2 in progress · 18 open · 10 done_
+_Generated 2026-12-17 · 30 tasks: 1 in progress · 18 open · 11 done_
 
-## In progress (2)
+## In progress (1)
 
 | ID       | Prio | Bucket      | Title                                                                     | Agent  | Since      |
 | -------- | ---- | ----------- | ------------------------------------------------------------------------- | ------ | ---------- |
 | TODO-003 | P8   | Correctness | Refresh Play store listing copy and screenshots for 60 levels / 20 themes | Vileyy | 2026-12-17 |
-| TODO-015 | P5   | Cleanup     | Remove leftover expo-gl config and 3D-era comments                        | Vileyy | 2026-12-17 |
 
 ## Open (18)
 
@@ -34,7 +33,7 @@ _Generated 2026-12-17 · 30 tasks: 2 in progress · 18 open · 10 done_
 | TODO-024 | P3   | Architecture | Progression | Add achievements and play-stats derived from progress                               |
 | TODO-030 | P3   | Architecture | Gameplay    | Add time-attack speed medals and escalating Daily/Endless difficulty                |
 
-## Done (10)
+## Done (11)
 
 | ID       | Prio | Bucket       | Title                                                              | Commit  |
 | -------- | ---- | ------------ | ------------------------------------------------------------------ | ------- |
@@ -44,6 +43,7 @@ _Generated 2026-12-17 · 30 tasks: 2 in progress · 18 open · 10 done_
 | TODO-017 | P6   | Architecture | Group Levels screen into 20 room chapters with per-room progress   | 02ad788 |
 | TODO-009 | P5   | Hardening    | Respect system Reduce Motion and large font scale                  | 7cc3e95 |
 | TODO-010 | P5   | Architecture | Add a first-run tutorial cue for Level 1                           | 7cc3e95 |
+| TODO-015 | P5   | Cleanup      | Remove leftover expo-gl config and 3D-era comments                 | c86a2ed |
 | TODO-018 | P5   | Architecture | Add Tidy Album with room stamps and theme blurbs                   | 02ad788 |
 | TODO-019 | P5   | Cleanup      | Add per-theme snap sound and haptic variation                      | 02ad788 |
 | TODO-012 | P4   | Architecture | Add localization support and Vietnamese strings                    | 7cc3e95 |
