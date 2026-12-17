@@ -28,16 +28,16 @@ Store assets still describe the old 30-level / 10-theme build:
 
 ## Acceptance criteria
 
-- [ ] **AC-1 —** `store/STORE_LISTING.md` title/short/full/release-notes copy says 60
+- [x] **AC-1 —** `store/STORE_LISTING.md` title/short/full/release-notes copy says 60
       levels / 20 rooms, stays within Play character limits, and the screenshot names
       and order match the actual files.
-- [ ] **AC-2 —** `scripts/generate-store-assets.py` renders "60 cozy organizing
+- [x] **AC-2 —** `scripts/generate-store-assets.py` renders "60 cozy organizing
       puzzles"; rerunning it updates `store/feature-graphic.png` (1024×500) and
       `store/icon-512.png` from the current brand art.
 - [ ] **AC-3 —** All five screenshots are recaptured from the current release build
       on the Redmi 12 (Gameplay with 6+ items, Complete, Home showing 60 levels,
       Levels with two-line names, Settings) and converted to 1080×1920 outputs.
-- [ ] **AC-4 —** `RELEASE_CHECKLIST.md` copy snippets match `store/STORE_LISTING.md`
+- [x] **AC-4 —** `RELEASE_CHECKLIST.md` copy snippets match `store/STORE_LISTING.md`
       and no "30 levels" / "10 rooms" wording remains in store copy, script text or
       rendered assets.
 
