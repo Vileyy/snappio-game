@@ -1,12 +1,12 @@
 +++
 id = "TODO-013"
 title = "Add progress backup export and import"
-status = "open"
+status = "wip"
 prio = "P4"
 bucket = "Architecture"
 area = "Persistence"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-17"
 updated = "2026-12-17"
 +++

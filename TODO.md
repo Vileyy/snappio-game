@@ -2,15 +2,16 @@
 
 # SNAPPIO roadmap
 
-_Generated 2026-12-17 · 30 tasks: 1 in progress · 15 open · 14 done_
+_Generated 2026-12-17 · 30 tasks: 2 in progress · 14 open · 14 done_
 
-## In progress (1)
+## In progress (2)
 
-| ID       | Prio | Bucket      | Title                                                                     | Agent  | Since      |
-| -------- | ---- | ----------- | ------------------------------------------------------------------------- | ------ | ---------- |
-| TODO-003 | P8   | Correctness | Refresh Play store listing copy and screenshots for 60 levels / 20 themes | Vileyy | 2026-12-17 |
+| ID       | Prio | Bucket       | Title                                                                     | Agent  | Since      |
+| -------- | ---- | ------------ | ------------------------------------------------------------------------- | ------ | ---------- |
+| TODO-003 | P8   | Correctness  | Refresh Play store listing copy and screenshots for 60 levels / 20 themes | Vileyy | 2026-12-17 |
+| TODO-013 | P4   | Architecture | Add progress backup export and import                                     | Vileyy | 2026-12-17 |
 
-## Open (15)
+## Open (14)
 
 | ID       | Prio | Bucket       | Area        | Title                                                                               |
 | -------- | ---- | ------------ | ----------- | ----------------------------------------------------------------------------------- |
@@ -22,7 +23,6 @@ _Generated 2026-12-17 · 30 tasks: 1 in progress · 15 open · 14 done_
 | TODO-028 | P5   | Architecture | Content     | Add lookalike and duplicate-item difficulty levels                                  |
 | TODO-029 | P5   | Architecture | Content     | Rebalance late-game difficulty curve levels 31–60                                   |
 | TODO-011 | P4   | Architecture | Gameplay    | Add Daily Tidy seeded challenge with streak                                         |
-| TODO-013 | P4   | Architecture | Persistence | Add progress backup export and import                                               |
 | TODO-022 | P4   | Architecture | Gameplay    | Expand twist variety with hidden-silhouette and limited-tray twists                 |
 | TODO-023 | P4   | Architecture | Progression | Give stars a long-term use with unlockable tray palettes and stickers               |
 | TODO-026 | P4   | Architecture | Gameplay    | Add optional Hard Challenge mode with tighter snap, shorter timer and limited hints |
