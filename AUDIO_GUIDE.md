@@ -34,10 +34,33 @@ recordings, samples, loops or copyrighted music are used. License: same as the p
 | `hint.mp3` | Hint activation sparkle arpeggio | 0.60 s | ~6.6 KB |
 | `pause.mp3` | Pause modal open | 0.22 s | ~2.9 KB |
 | `resume.mp3` | Resume from pause | 0.22 s | ~2.9 KB |
+| `snapWood.mp3` | Wood rooms snap (wood knock + tick) | 0.24 s | ~3.2 KB |
+| `snapCeramic.mp3` | Ceramic/tile rooms snap (bright clink) | 0.20 s | ~2.7 KB |
+| `snapFabric.mp3` | Fabric/soft rooms snap (muffled thump) | 0.22 s | ~2.9 KB |
+| `snapAiry.mp3` | Airy/outdoor rooms snap (soft puff + light chime) | 0.26 s | ~3.2 KB |
+| `correctWood.mp3` | Wood rooms correct (warm marimba rise) | 0.52 s | ~5.8 KB |
+| `correctCeramic.mp3` | Ceramic rooms correct (glassy high arpeggio) | 0.42 s | ~5.0 KB |
+| `correctFabric.mp3` | Fabric rooms correct (soft low two-note chime) | 0.50 s | ~5.8 KB |
+| `correctAiry.mp3` | Airy rooms correct (shimmering high chime) | 0.55 s | ~6.3 KB |
 
-Total audio payload: **~632 KB** (music ~497 KB, SFX ~102 KB + container overhead).
+Total audio payload: **~594 KB** (music ~497 KB, SFX ~97 KB).
 No WAV files ship; WAVs are only temporary files written to the OS temp directory during
 generation.
+
+### 2b. Per-theme profiles (`src/game/levels/themeAudio.ts`)
+
+Pure `ThemeId → profile` map (unit-tested against all 20 `THEMES`):
+
+| Profile | Themes | Snap / Correct | Haptic |
+| --- | --- | --- | --- |
+| `wood` | Study Desk, Living Room, Garage Bench, Café Counter, Winter Cabin | `snapWood` / `correctWood` | `medium()` |
+| `ceramic` | Kitchen, Bathroom, Dresser Top, Workspace, Science Lab | `snapCeramic` / `correctCeramic` | `rigid()` |
+| `fabric` | Bedroom, Travel Packing, Toy Room, Picnic Setup, Weekend Market | `snapFabric` / `correctFabric` | `soft()` |
+| `airy` | Art Studio, Music Room, Camping Trip, Beach Vacation, Game Night | `snapAiry` / `correctAiry` | `light()` |
+
+Gameplay calls `audioManager.playThemeSfx(theme, 'snap' | 'correct')` and
+`haptics[profile.haptic]()` on each snap. Haptics wrappers respect the user's Haptics
+toggle; audio respects SFX enabled/volume.
 
 ## 3. Audio manager (`src/services/audio/audio-manager.ts`)
 
@@ -51,7 +74,9 @@ Built on **expo-audio** (`createAudioPlayer`, `setAudioModeAsync`):
   active, otherwise pauses it. Volume = `musicVolume × 0.75` (gentle headroom).
 - **SFX**: players are created lazily on first use and cached per name (no all-at-startup
   decoding). Same-effect replays are throttled to one per 40 ms; replay restarts at 0.
-  SFX volume = `sfxVolume`. Disabled/zero-volume plays return immediately.
+  `playThemeSfx` resolves the room's variant from `themeAudio.ts` and falls back to the
+  base `snap`/`correct` sound if the variant player cannot be created. SFX volume =
+  `sfxVolume`. Disabled/zero-volume plays return immediately.
 - **Lifecycle**: `handleAppState('background' | 'inactive')` pauses music; returning to
   `'active'` resumes only if music is enabled. Gameplay also pauses rendering and opens
   the pause modal on background. `dispose()` pauses and removes all players.
@@ -69,7 +94,7 @@ plays a confirmation tap; volume changes apply live; settings restore after app 
 ## 5. Optimization notes
 
 - Compressed AAC music + MP3 SFX, low bitrates chosen for casual playback;
-- only one looping music player; SFX decoded on demand and reused (max 12 players);
+- only one looping music player; SFX decoded on demand and reused (max 20 players);
 - no duplicate files; no background playback service (smaller manifest, better battery);
 - music stops in background and when leaving the mix is not required.
 

@@ -5,9 +5,13 @@ organizer tray (Study Desk, Bedroom, Kitchen, Travel Packing…) with 5–8 flat
 illustrations. Drag each item to its matching cutout, watch it snap into place, and
 tidy every tray to earn up to three stars.
 
-- **30 levels** across **10 themes**, 5→8 objects per level
+- **60 levels** across **20 themes**, grouped into 20 room chapters with per-room progress
+- **Relaxed Mode**: optional toggle removes the countdown (off by default)
+- **Tidy Album**: earn a stamp for each of the 20 rooms (completing its 3 levels)
+- **Order-twist levels** (4 across different rooms): snap items in numbered sequence
+- **Per-theme sound & haptics**: wood, ceramic, fabric and airy snap/correct variants
 - **Flat 2D** tidy-up board (Kenney "Generic Items" CC0 art, drag & snap)
-- **Complete original audio**: calm 40 s looping soundtrack + 12 synthesized SFX
+- **Complete original audio**: calm 40 s looping soundtrack + 20 synthesized SFX
 - **Offline-first** local progress and settings
 - No ads, no accounts, no analytics, no backend
 
@@ -40,6 +44,7 @@ Quality gates:
 bun run typecheck
 bun run lint
 bun test
+bun run todo check
 ```
 
 ## Android builds
@@ -89,3 +94,4 @@ python3 scripts/generate-store-assets.py  # Play listing graphics → store/
 - `AUDIO_GUIDE.md` — music, SFX, formats, licenses
 - `TESTING.md` — test strategy, commands, results, limitations
 - `RELEASE_CHECKLIST.md` — Android identity, signing, Play readiness
+- `TODO.md` — generated roadmap dashboard (`tasks/TODO-NNN.md` source files; `bun run todo --help`)

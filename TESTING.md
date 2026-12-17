@@ -9,25 +9,29 @@ bun test            # bun:test unit/integration tests (pure + procedural models)
 ```
 
 All three pass in the current tree. ESLint must remain on v9 (v10 is incompatible with
-`eslint-config-expo@58`'s plugin stack).
+`eslint-config-expo@58`'s plugin stack). Roadmap tooling also runs via `bun run todo check`
+and `bun run test:roadmap`.
 
-## 2. Unit tests (bun:test, 41 tests)
+## 2. Unit tests (bun:test, 74 tests across 9 files)
 
 | File | Coverage |
 | --- | --- |
-| `src/game/engine/__tests__/session.test.ts` | Own-target snapping, tolerance boundary, wrong-target mistake flag, out-of-range release, already-placed/unknown ids ignored, exactly-once state transitions, completion once, moves/mistakes accounting, hint preference/counting, 1–3 star scoring + score floor |
-| `src/game/engine/__tests__/progression.test.ts` | Sequential unlocking, continue/next logic, totals, best-record merging, 30-level completion |
-| `src/game/levels/__tests__/layout.test.ts` | 30 unique levels, theme counts (3/theme, 5→6/7→8 objects), deterministic layout, in-bounds poses, target separation, scatter non-overlap, odd-count centering, seeded PRNG |
-| `src/game/__tests__/models.test.ts` | Every used procedural model builds, footprint ≤ 0.9, grounded, height bounds, pooled geometry/material reuse, tint support, all 36 model ids build |
-| `src/game/interaction/__tests__/raycast.test.ts` | Pointer→NDC corners/center/zero-size guard, drag-plane projection, parallel-ray null, shortest-angle delta |
-| `src/services/persistence/__tests__/codec.test.ts` | Progress round-trip, corrupt JSON/versions/arrays fallback, star/score clamping, impossible unlock gaps dropped, level cap, settings round-trip/clamping |
+| `src/game/engine/__tests__/session.test.ts` (21) | Own-target snapping, tolerance boundary, wrong-target mistake flag, out-of-range release, already-placed/unknown ids ignored, exactly-once state transitions, completion once, moves/mistakes accounting, hint preference/counting, 1–3 star scoring + floor, countdown budget, Relaxed Mode expiry no-op + unchanged scoring, order twist rejection/sequence/hints + valid twist content |
+| `src/game/engine/__tests__/progression.test.ts` (5) | Sequential unlocking, continue/next logic, totals, best-record merging, 60-level completion |
+| `src/game/levels/__tests__/layout.test.ts` (9) | 60 unique levels, theme counts (3/theme, ramping to 8 objects), tighter tolerance for late levels, deterministic layout, in-bounds poses, target separation, scatter non-overlap, odd-count centering, seeded PRNG |
+| `src/game/levels/__tests__/chapters.test.ts` (6) | 20 chapters in theme order, all 60 level ids, per-room completion/stars/9 max, chapter unlock boundaries, star clamping, custom level sets |
+| `src/game/levels/__tests__/themeAudio.test.ts` (4) | 20 themes ↔ profile map sync with `THEMES`, distinct snap/correct variants per profile, haptic style validity, asset files present on disk, unknown-theme fallback |
+| `src/game/__tests__/album.test.ts` (6) | 20 album entries from progress, empty/partial/complete states, stamp requires 3/3 completed with ≥1 star, next-goal summary, corrupt progress fallback, star clamping |
+| `src/services/persistence/__tests__/codec.test.ts` (9) | Progress round-trip, corrupt JSON/versions/arrays fallback, star/score clamping, impossible unlock gaps dropped, level cap; settings round-trip/clamping, `relaxedMode` v2 round-trip, v1 → v2 migration, corrupt field defaults |
+| `scripts/roadmap.test.mjs` (14) | Roadmap parser/renderer/claim/check tests (`bun run test:roadmap`) |
 
 Current result:
 
 ```
-41 pass
+74 pass
 0 fail
-4302 expect() calls
+8797 expect() calls
+Ran 74 tests across 9 files.
 ```
 
 Run a single file with `bun test src/game/engine/__tests__/session.test.ts`.
@@ -35,12 +39,11 @@ Run a single file with `bun test src/game/engine/__tests__/session.test.ts`.
 ## 3. Device / integration testing (adb-driven, real APK)
 
 `scripts/e2e-smoke.ts` + `scripts/e2e-lib.ts` drive the **installed app** with real
-`adb input` taps/swipes, computing exact screen coordinates from the same camera math as
-the renderer (`scripts/e2e-coords.ts`). This validates the parts unit tests cannot:
-expo-gl context creation, raycast picking under real touch coordinates, drag/snap
-animation, audio/haptics calls, modal navigation and persistence.
+`adb input` taps/swipes, computing exact board coordinates from the same 2D projection as
+`FlatBoard.tsx` (`levelPoints`). This validates the parts unit tests cannot: flat-board
+layout, drag/snap feel, hints, modals, audio/haptics calls and persistence.
 
-Usage on a booted Android device/emulator:
+Usage on a booted Android device/emulator (set `ANDROID_SERIAL` when more than one is attached):
 
 ```bash
 # Standalone APK installed
@@ -54,7 +57,85 @@ Flow: Home → All Levels → requested level → wrong-target drag → hint →
 to its target → completion modal → Next Level → pause → restart → background/foreground.
 Screenshots are saved to `/tmp/e2e-*.png`.
 
-### Verified on emulator (API 37 system image, Pixel 9 AVD, SwiftShader software GPU)
+### Redmi 12 physical-device QA (2026-12-17, Android 15, 1080×2460, release QA APK)
+
+Tested with a debug-signed release APK (`app-release.apk`). Real device storage
+(`/tmp/snappio-realbak/RKStorage`) was backed up before QA and restored afterwards
+(final Home: `1/60`, `3/180`; Tidy Album `0/20` with Study Desk `1/3` in progress).
+Test fixtures for unlocked later levels were written by briefly installing the
+debug APK (`run-as`), then reinstalling the release APK with `-r` to preserve data;
+the app was never run from debug/Metro.
+
+**TODO-016 Relaxed Mode**
+- Settings → Play: Relaxed mode toggle (`checked=false` by default) turned on,
+  survived force-stop/relaunch (`checked=true`), turned off and again survived
+  relaunch (`checked=false`). `snappio:settings:v1` stores version 2.
+- Relaxed on, Level 1: HUD showed `5 to go` instead of a countdown (`1:30` absent).
+  Left idle 96 s → still playable, no Time's Up modal. Hint showed
+  "Look for the glowing cutout for the pencil"; completion: 3★, score 527, 5 moves,
+  2:37, 1 hint (stars/score rules unchanged).
+- Relaxed off, Level 1: countdown restored; left idle 95 s → Time's Up modal
+  ("You organized 0 of 5 items"). Screenshots: `qa-settings-relaxed-on`,
+  `qa-settings-relaxed-persisted`, `qa-relaxed-start`, `qa-relaxed-after-idle`,
+  `qa-relaxed-hint`, `qa-relaxed-complete`, `qa-times-up`.
+
+**TODO-017 Room chapters**
+- Levels shows 20 chapter headers in one virtualized list; scrolled from top to Game
+  Night and confirmed all 20 room names appear with aligned headers/progress.
+- Top state: Study Desk `1/3` `★ 3/9`, Level 1 3★, Level 2 highlighted, Level 3
+  locked, Bedroom `0/3` all locked. Tapping locked Level 3 did nothing (stayed on
+  Levels; no game screen).
+- Completing Level 2 (6 items, 3★) → Study Desk `2/3` `★ 6/9`, Level 3 unlocked,
+  Level 4 still locked; completing Level 3 (8 items, 3★) → Home `3/60`, `9/180`,
+  Study Desk complete. Screenshots: `qa-levels-top2`, `qa-levels-mid2`,
+  `qa-levels-late2`, `qa-levels-bottom2`, `qa-levels-progress`.
+
+**TODO-018 Tidy Album**
+- Home button showed `Tidy Album · 1/20 stamps` after finishing all 3 Study Desk
+  levels; Album showed `1 of 20 room stamps earned`, Study Desk `STAMPED · 3/3
+  LEVELS · ★ 9/9`, Bedroom `NEXT`, Kitchen+ dimmed `LOCKED`. Before stamping,
+  the button read `0/20`.
+- Empty state (0 levels): "Your stamp album is waiting — Complete all 3 levels in a
+  room to earn its stamp. Start with Study Desk!"
+- Partial fixture (levels 1–4): Study Desk stamped; Bedroom `1/3` `IN PROGRESS ·
+  1/3 LEVELS · ★ 3/9`; next-stamp hint "Tidy 2 more levels in this room".
+- Font scale 1.5: title/rows/stamps wrap cleanly with no clipping; screen has no
+  stamp animation (safe for Reduce Motion). Screenshots: `qa-album-top`,
+  `qa-album-mid`, `qa-album-bottom`, `qa-album-font15-top`, `qa-album-inprogress`,
+  `qa-album-empty`, `qa-restored-album`.
+
+**TODO-019 Per-theme audio & haptics**
+- Media3 logs on Redmi 12 show each correct snap plays two room-specific SFX
+  (snap + correct) with distinct durations matching the generated assets:
+  Study Desk / wood — 292 ms + 555 ms (buffered 287 / 548; files 0.24 s / 0.52 s);
+  Kitchen / ceramic — 241 ms + 479 ms (0.20 s / 0.42 s);
+  Beach Vacation / airy — 295 ms + 608 ms (0.26 s / 0.55 s).
+- Sound effects toggled off: Kitchen snap still registered (`1/5`) and logcat had
+  **0** new `ExoPlayerImpl: Init` lines. Re-enabled SFX and set Effects volume to 40%
+  via the slider (`85% → 40%` shown); subsequent Kitchen/Beach snaps played.
+- Backgrounding during Study Desk → Media3 session `PAUSED`, foregrounding → auto-pause
+  modal shown, Resume → `PLAYING`. No `FATAL EXCEPTION`, JS error, or
+  `PlaybackException` in logcat. Screenshots: `qa-settings-sfx-off`,
+  `qa-settings-sfx-on-volume`, `qa-audio-study-snap`, `qa-audio-kitchen-snap`,
+  `qa-audio-beach-snap`, `qa-audio-background`.
+- Limitation: audio variation was verified from per-profile player creation and
+  playback-duration logs plus distinct on-disk assets, not recorded/measured by ear;
+  haptics style per room is unit-tested and respects the Haptics toggle, not measured
+  with an accelerometer.
+
+**TODO-020 Order-twist levels**
+- Deep-linked Level 16 (Travel Packing, 5 items): numbered slot badges 1–5 and tip
+  "Snap items in order 1 → 5", no overlap/clipping.
+- Hint 1: "Next up: the passport goes in slot 1". Dragging Camera to its own
+  slot first was rejected (`0/5` stayed; moves included the mistake). Passport → slot 1
+  accepted (`1/5`); Hint 2: "Next up: the camera goes in slot 2".
+- Pause modal showed `Organized 1/5`; Resume kept `1/5`; remaining items in order
+  completed the level: NICE WORK, 3★, score 492, 6 moves (5 correct + 1 out-of-order
+  rejection), 1:14, 2 hints. Screenshots: `qa-twist-start`, `qa-twist-hint1`,
+  `qa-twist-wrong-order`, `qa-twist-snapped1`, `qa-twist-hint2`, `qa-twist-pause`,
+  `qa-twist-complete`. Final logcat check: no fatal/JS errors.
+
+### Earlier emulator verification (historical, 3D prototype era)
 
 > Audio note: the emulator was booted with `-no-audio`, so sounds were verified through
 > Media3 session logs (music session transitions to BUFFERING → PLAYING), asset packaging,
@@ -143,10 +224,11 @@ coordinates because uiautomator dumps are slow/flaky on the software emulator):
 
 ## 6. Known limitations
 
-- **No physical Android device** was available; thermal/battery/low-end GPU behavior is
-  unverified. Emulator uses SwiftShader and is much slower than real hardware.
+- **Single physical device tested**: Redmi 12 (Android 15, 1080×2460); thermal/battery,
+  other screen sizes and low-end GPU behavior remain unverified. Audio/haptics were
+  verified through Media3 logs, assets and unit tests — not recorded or listened to by ear.
 - **No automated E2E in CI** (requires an Android device/emulator + Metro; Maestro was not
   installed/verified, so the project uses a transparent adb flow instead).
-- 3D drag micro-movements under 1 world-unit are not automatically asserted; the pure
-  engine tolerance tests plus device screenshots cover the logic.
+- Drag tolerance is covered by pure engine tests plus device drags on Redmi 12;
+  sub-pixel pointer paths and audio/haptic intensity are not automatically measured.
 - No iOS testing (Android-only MVP by design).

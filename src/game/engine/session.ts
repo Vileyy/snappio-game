@@ -49,9 +49,22 @@ export function timeLimitMs(levelId: number): number {
   return Math.max(45, 90 - (Math.max(1, levelId) - 1)) * 1000;
 }
 
-export function expireSession(state: GameSessionState): GameSessionState {
-  if (state.status !== 'playing') return state;
+/** Relaxed mode skips the countdown, so expiry never fails a playing session. */
+export function expireSession(state: GameSessionState, relaxed = false): GameSessionState {
+  if (relaxed || state.status !== 'playing') return state;
   return { ...state, status: 'failed' };
+}
+
+export function isOrderTwist(level: Pick<LevelDef, 'twist'>): boolean {
+  return level.twist?.kind === 'order';
+}
+
+/** Index of the first unsnapped object (slot order); -1 when all are placed. */
+export function nextOrderIndex(state: GameSessionState): number {
+  for (let i = 0; i < state.totalObjects; i++) {
+    if (!state.placed[objectIdForIndex(i)]) return i;
+  }
+  return -1;
 }
 
 export function createSession(level: Pick<LevelDef, 'id' | 'items'>, now: number = Date.now()): GameSessionState {
@@ -89,6 +102,14 @@ export function evaluateDrop(
   const own: ObjectPose = layout.targets[index];
   const ownDist = Math.hypot(own.x - input.x, own.z - input.z);
   if (ownDist <= tolerance) {
+    if (isOrderTwist(level) && index !== nextOrderIndex(state)) {
+      return {
+        result: 'reject',
+        objectId: input.objectId,
+        wrongTargetId: targetIdForIndex(index),
+        mistake: true,
+      };
+    }
     const accuracy = Math.max(0, Math.min(1, 1 - ownDist / tolerance));
     return {
       result: 'snap',
@@ -172,10 +193,15 @@ export interface HintRequest {
 export function requestHint(
   state: GameSessionState,
   preferredObjectId: string | null = null,
+  ordered = false,
 ): HintRequest {
   if (state.status !== 'playing') return { state, hint: null };
   let objectId: string | null = null;
-  if (
+  if (ordered) {
+    // Ordered twist: always point at the next required slot in sequence.
+    const next = nextOrderIndex(state);
+    if (next >= 0) objectId = objectIdForIndex(next);
+  } else if (
     preferredObjectId &&
     !state.placed[preferredObjectId] &&
     objectIndexFromId(preferredObjectId) >= 0 &&

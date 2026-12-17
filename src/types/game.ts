@@ -11,7 +11,17 @@ export type ThemeId =
   | 'workspace'
   | 'living'
   | 'toys'
-  | 'picnic';
+  | 'picnic'
+  | 'garage'
+  | 'studio'
+  | 'cafe'
+  | 'music'
+  | 'market'
+  | 'science'
+  | 'camping'
+  | 'beach'
+  | 'cabin'
+  | 'arcade';
 
 /** Flat 2D item art keys (Kenney Generic Items, CC0). */
 export type ModelId = ItemId;
@@ -23,6 +33,9 @@ export interface LevelItemDef {
   label: string;
 }
 
+/** Optional per-level rule modifier (see GAME_DESIGN.md). */
+export type LevelTwist = { kind: 'order' };
+
 export interface LevelDef {
   /** Stable 1-based level number, also used as route param. */
   id: number;
@@ -32,6 +45,8 @@ export interface LevelDef {
   items: LevelItemDef[];
   /** Optional custom drop tolerance in world units (default 0.62). */
   tolerance?: number;
+  /** Optional twist changing how a level is played. */
+  twist?: LevelTwist;
 }
 
 export interface Vec2 {
@@ -71,6 +86,7 @@ export interface SettingsData {
   musicVolume: number;
   sfxVolume: number;
   hapticsEnabled: boolean;
+  relaxedMode: boolean;
 }
 
 export interface LevelResult {
@@ -89,7 +105,15 @@ export type SfxName =
   | 'select'
   | 'pick'
   | 'snap'
+  | 'snapWood'
+  | 'snapCeramic'
+  | 'snapFabric'
+  | 'snapAiry'
   | 'correct'
+  | 'correctWood'
+  | 'correctCeramic'
+  | 'correctFabric'
+  | 'correctAiry'
   | 'wrong'
   | 'complete'
   | 'star'

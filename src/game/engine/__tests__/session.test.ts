@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { getLevelById } from '@/game/levels/levels';
+import { LEVELS, getLevelById } from '@/game/levels/levels';
 import { generateLevelLayout } from '@/game/levels/layout';
 import type { LevelDef } from '@/types/game';
 
@@ -10,6 +10,7 @@ import {
   createSession,
   evaluateDrop,
   expireSession,
+  isOrderTwist,
   timeLimitMs,
   objectIdForIndex,
   remainingCount,
@@ -224,6 +225,12 @@ describe('time limit', () => {
     expect(expireSession(completed)).toBe(completed);
     expect(expireSession(failed)).toBe(failed);
 
+    // Relaxed mode makes expiry a no-op while playing, without changing state.
+    const playing = fresh();
+    expect(expireSession(playing, true)).toBe(playing);
+    expect(expireSession(playing, true).status).toBe('playing');
+    expect(expireSession(completed, true)).toBe(completed);
+
     const target = layout.targets[0];
     const drop = applyDrop(level, layout, failed, {
       objectId: objectIdForIndex(0),
@@ -232,5 +239,113 @@ describe('time limit', () => {
     });
     expect(drop.outcome.result).toBe('ignored');
     expect(drop.state).toBe(failed);
+  });
+
+  test('relaxed completion keeps the same stars, score and hints as timed play', () => {
+    const state: GameSessionState = {
+      ...fresh(),
+      placed: Object.fromEntries(level.items.map((_, i) => [objectIdForIndex(i), true as const])),
+      snappedCount: level.items.length,
+      accuracySum: level.items.length,
+      status: 'completed',
+      completedAt: T0 + 95_000,
+    };
+    const relaxedResult = computeResult(state, level, T0 + 95_000);
+    expect(relaxedResult.stars).toBe(3);
+    expect(relaxedResult.timeMs).toBe(95_000);
+    expect(relaxedResult.score).toBe(level.items.length * 100 + 60);
+  });
+});
+
+describe('order twist', () => {
+  const twistLevel = getLevelById(16) as LevelDef;
+  const twistLayout = generateLevelLayout(twistLevel);
+
+  test('twist content: at least 4 levels across themes, valid ids and known kind only', () => {
+    const twists = LEVELS.filter((l) => l.twist);
+    expect(twists.length).toBeGreaterThanOrEqual(4);
+    expect(new Set(twists.map((l) => l.theme)).size).toBeGreaterThanOrEqual(4);
+    for (const l of twists) expect(l.twist?.kind).toBe('order');
+    for (const l of LEVELS) {
+      if (l.twist) expect(twists).toContain(l);
+      else expect(isOrderTwist(l)).toBe(false);
+    }
+  });
+
+  test('rejects dropping an item out of order even on its own target', () => {
+    const state = createSession(twistLevel, T0);
+    const target = twistLayout.targets[1];
+    const evaluation = evaluateDrop(twistLevel, twistLayout, state, {
+      objectId: objectIdForIndex(1),
+      x: target.x,
+      z: target.z,
+    });
+    expect(evaluation.result).toBe('reject');
+    if (evaluation.result === 'reject') {
+      expect(evaluation.mistake).toBe(true);
+      expect(evaluation.wrongTargetId).toBe(targetIdForIndex(1));
+    }
+    const resolution = applyDrop(twistLevel, twistLayout, state, {
+      objectId: objectIdForIndex(1),
+      x: target.x,
+      z: target.z,
+    });
+    expect(resolution.outcome.result).toBe('reject');
+    expect(resolution.state.snappedCount).toBe(0);
+    expect(resolution.state.mistakes).toBe(1);
+    expect(resolution.state.placed[objectIdForIndex(1)]).toBeUndefined();
+  });
+
+  test('accepts items in sequence, completes once and scores like a normal level', () => {
+    let state = createSession(twistLevel, T0);
+    for (let i = 0; i < twistLevel.items.length; i++) {
+      const target = twistLayout.targets[i];
+      const resolution = applyDrop(
+        twistLevel,
+        twistLayout,
+        state,
+        { objectId: objectIdForIndex(i), x: target.x, z: target.z },
+        T0 + 1000 * (i + 1),
+      );
+      state = resolution.state;
+      expect(resolution.outcome.result).toBe('snap');
+    }
+    expect(state.status).toBe('completed');
+    expect(state.snappedCount).toBe(twistLevel.items.length);
+    expect(state.moves).toBe(twistLevel.items.length);
+    const result = computeResult(state, twistLevel, T0 + 8000);
+    expect(result.stars).toBe(3);
+    expect(result.score).toBe(twistLevel.items.length * 100 + 60);
+  });
+
+  test('ordered hints always point at the next required item', () => {
+    let state = createSession(twistLevel, T0);
+    const first = requestHint(state, objectIdForIndex(3), true);
+    expect(first.hint?.objectId).toBe(objectIdForIndex(0));
+    expect(first.state.hintsUsed).toBe(1);
+
+    const target = twistLayout.targets[0];
+    state = applyDrop(twistLevel, twistLayout, first.state, {
+      objectId: objectIdForIndex(0),
+      x: target.x + 0.05,
+      z: target.z,
+    }).state;
+    const second = requestHint(state, objectIdForIndex(4), true);
+    expect(second.hint?.objectId).toBe(objectIdForIndex(1));
+    expect(second.hint?.targetId).toBe(targetIdForIndex(1));
+  });
+
+  test('non-twist levels keep free ordering and deterministic layouts still hold for twists', () => {
+    const plain = getLevelById(1) as LevelDef;
+    const plainLayout = generateLevelLayout(plain);
+    const target = plainLayout.targets[4];
+    expect(
+      evaluateDrop(plain, plainLayout, createSession(plain, T0), {
+        objectId: objectIdForIndex(4),
+        x: target.x,
+        z: target.z,
+      }).result,
+    ).toBe('snap');
+    expect(generateLevelLayout(twistLevel)).toEqual(twistLayout);
   });
 });

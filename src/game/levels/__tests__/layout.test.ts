@@ -5,10 +5,10 @@ import { LEVELS } from '@/game/levels/levels';
 import { THEMES } from '@/game/levels/themes';
 
 describe('level content', () => {
-  test('30 levels with unique ascending ids and valid themes', () => {
-    expect(LEVELS.length).toBe(30);
+  test('60 levels with unique ascending ids and valid themes', () => {
+    expect(LEVELS.length).toBe(60);
     const ids = LEVELS.map((l) => l.id);
-    expect(new Set(ids).size).toBe(30);
+    expect(new Set(ids).size).toBe(60);
     expect(ids).toEqual([...ids].sort((a, b) => a - b));
     for (const level of LEVELS) {
       expect(THEMES[level.theme]).toBeDefined();
@@ -22,13 +22,27 @@ describe('level content', () => {
   });
 
   test('every theme has exactly three levels, ramping in size', () => {
+    expect(Object.keys(THEMES).length).toBe(20);
     for (const theme of Object.keys(THEMES)) {
       const ofTheme = LEVELS.filter((l) => l.theme === theme);
       expect(ofTheme.length).toBe(3);
-      expect(ofTheme[0].items.length).toBe(5);
-      expect(ofTheme[1].items.length).toBeGreaterThanOrEqual(6);
+      expect(ofTheme[0].items.length).toBeGreaterThanOrEqual(5);
+      expect(ofTheme[0].items.length).toBeLessThanOrEqual(ofTheme[1].items.length);
+      expect(ofTheme[1].items.length).toBeLessThanOrEqual(ofTheme[2].items.length);
       expect(ofTheme[2].items.length).toBe(8);
     }
+  });
+
+  test('late levels require tighter snap tolerance than early ones', () => {
+    let prev = DEFAULT_TOLERANCE;
+    for (const level of LEVELS.filter((l) => l.id > 30)) {
+      expect(level.tolerance).toBeDefined();
+      expect(level.tolerance!).toBeLessThan(DEFAULT_TOLERANCE);
+      expect(level.tolerance!).toBeGreaterThanOrEqual(0.4);
+      expect(level.tolerance!).toBeLessThanOrEqual(prev);
+      prev = level.tolerance!;
+    }
+    expect(prev).toBeLessThan(0.5);
   });
 });
 
@@ -75,16 +89,21 @@ describe('layout generation', () => {
     }
   });
 
-  test('scattered objects do not intersect each other', () => {
+  test('scattered objects keep clear of each other', () => {
+    // 64dp item is ~0.78 x 0.75 world units once tilted on a 360dp phone.
+    const footprintX = 0.78;
+    const footprintZ = 0.75;
     for (const level of LEVELS) {
       const layout = generateLevelLayout(level);
       for (let i = 0; i < layout.scatter.length; i++) {
         for (let j = i + 1; j < layout.scatter.length; j++) {
-          const d = Math.hypot(
-            layout.scatter[i].x - layout.scatter[j].x,
-            layout.scatter[i].z - layout.scatter[j].z,
+          const a = layout.scatter[i];
+          const b = layout.scatter[j];
+          const gap = Math.max(
+            Math.abs(a.x - b.x) - footprintX,
+            Math.abs(a.z - b.z) - footprintZ,
           );
-          expect(d).toBeGreaterThan(0.55);
+          expect(gap).toBeGreaterThan(0.08);
         }
       }
     }

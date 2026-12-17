@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import { useMemo } from 'react';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -9,12 +10,28 @@ import { StarRating } from '@/components/common/StarRating';
 import { Gradients, Palette, Radius, Shadows, Spacing } from '@/constants/theme';
 import { TOTAL_LEVELS } from '@/game/constants';
 import { getCompletedCount, getContinueLevelId, getTotalStars, isLevelUnlocked } from '@/game/engine/progression';
-import { LEVELS } from '@/game/levels/levels';
+import { buildLevelChapters, type LevelChapter } from '@/game/levels/chapters';
 import { getTheme } from '@/game/levels/themes';
 import { audioManager } from '@/services/audio/audio-manager';
 import { haptics } from '@/services/haptics';
 import { useProgressStore } from '@/stores/progress.store';
 import type { LevelDef, LevelProgress } from '@/types/game';
+
+type LevelsRow =
+  | { kind: 'chapter'; chapter: LevelChapter }
+  | { kind: 'row'; key: string; levels: LevelDef[] };
+
+function buildRows(chapters: LevelChapter[]): LevelsRow[] {
+  const rows: LevelsRow[] = [];
+  for (const chapter of chapters) {
+    rows.push({ kind: 'chapter', chapter });
+    for (let i = 0; i < chapter.levels.length; i += 3) {
+      const levels = chapter.levels.slice(i, i + 3);
+      rows.push({ kind: 'row', key: `${chapter.themeId}-${i}`, levels });
+    }
+  }
+  return rows;
+}
 
 export default function LevelsScreen() {
   const router = useRouter();
@@ -22,6 +39,7 @@ export default function LevelsScreen() {
   const totalStars = getTotalStars(progress);
   const completed = getCompletedCount(progress);
   const continueId = getContinueLevelId(progress, TOTAL_LEVELS);
+  const rows = useMemo(() => buildRows(buildLevelChapters(progress)), [progress]);
 
   const openLevel = (level: LevelDef, unlocked: boolean) => {
     if (!unlocked) {
@@ -53,27 +71,64 @@ export default function LevelsScreen() {
         </View>
 
         <FlatList
-          data={LEVELS}
-          keyExtractor={(item) => String(item.id)}
-          numColumns={3}
-          columnWrapperStyle={styles.column}
+          data={rows}
+          keyExtractor={(item) => (item.kind === 'chapter' ? `chapter-${item.chapter.themeId}` : item.key)}
           contentContainerStyle={styles.list}
           showsVerticalScrollIndicator={false}
-          initialNumToRender={15}
+          initialNumToRender={16}
           windowSize={7}
           removeClippedSubviews
-          renderItem={({ item }) => (
-            <LevelCard
-              level={item}
-              saved={progress.levels[String(item.id)]}
-              unlocked={isLevelUnlocked(progress, item.id)}
-              isNext={item.id === continueId && !progress.levels[String(item.id)]?.completed}
-              onPress={openLevel}
-            />
-          )}
+          renderItem={({ item }) => {
+            if (item.kind === 'chapter') return <ChapterHeader chapter={item.chapter} />;
+            return (
+              <View style={styles.column}>
+                {item.levels.map((level) => (
+                  <LevelCard
+                    key={level.id}
+                    level={level}
+                    saved={progress.levels[String(level.id)]}
+                    unlocked={isLevelUnlocked(progress, level.id)}
+                    isNext={level.id === continueId && !progress.levels[String(level.id)]?.completed}
+                    onPress={openLevel}
+                  />
+                ))}
+                {Array.from({ length: 3 - item.levels.length }).map((_, i) => (
+                  <View key={`spacer-${i}`} style={styles.cardSpacer} />
+                ))}
+              </View>
+            );
+          }}
         />
       </SafeAreaView>
     </ScreenBackground>
+  );
+}
+
+function ChapterHeader({ chapter }: { chapter: LevelChapter }) {
+  return (
+    <View style={styles.chapterHeader}>
+      <View style={[styles.chapterBadge, { backgroundColor: chapter.accentSoft }]}>
+        <AppText style={[styles.chapterGlyph, { color: chapter.accent }]}>
+          {chapter.complete ? '✓' : '✦'}
+        </AppText>
+      </View>
+      <View style={styles.chapterText}>
+        <AppText variant="label" color={Palette.ink} numberOfLines={1} accessibilityRole="header">
+          {chapter.name}
+        </AppText>
+        <AppText variant="tiny" color={Palette.inkSoft} numberOfLines={1}>
+          {chapter.tagline}
+        </AppText>
+      </View>
+      <View style={styles.chapterProgress}>
+        <AppText variant="caption" color={chapter.complete ? Palette.success : Palette.ink}>
+          {chapter.completedCount}/{chapter.levels.length}
+        </AppText>
+        <AppText variant="tiny" color={Palette.inkSoft}>
+          ★ {chapter.stars}/{chapter.maxStars}
+        </AppText>
+      </View>
+    </View>
   );
 }
 
@@ -115,10 +170,10 @@ function LevelCard({
           <LockIcon />
         )}
       </View>
-      <AppText variant="tiny" color={unlocked ? theme.accent : Palette.inkFaint} numberOfLines={1}>
+      <AppText variant="tiny" color={unlocked ? theme.accent : Palette.inkFaint} numberOfLines={2}>
         {theme.name}
       </AppText>
-      <AppText variant="caption" color={unlocked ? Palette.ink : Palette.inkFaint} numberOfLines={1} style={styles.name}>
+      <AppText variant="caption" color={unlocked ? Palette.ink : Palette.inkFaint} numberOfLines={2} style={styles.name}>
         {level.name}
       </AppText>
       {unlocked ? (
@@ -167,10 +222,28 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.xl,
     gap: 10,
   },
-  column: { gap: 10 },
+  chapterHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginTop: Spacing.sm,
+    paddingHorizontal: 2,
+  },
+  chapterBadge: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  chapterGlyph: { fontSize: 16, lineHeight: 20, fontWeight: '900' },
+  chapterText: { flex: 1 },
+  chapterProgress: { alignItems: 'flex-end', minWidth: 52 },
+  column: { flexDirection: 'row', gap: 10 },
+  cardSpacer: { flex: 1 },
   card: {
     flex: 1,
-    minHeight: 118,
+    minHeight: 146,
     backgroundColor: 'rgba(255,255,255,0.94)',
     borderRadius: Radius.md,
     paddingVertical: 10,

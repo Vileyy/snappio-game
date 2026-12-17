@@ -110,7 +110,7 @@ keytool -genkeypair -v -storetype PKCS12 -keystore snappio-upload.keystore \
 
 ### Short description
 ```
-Tidy cozy trays: drag, snap and relax. 30 satisfying organizing puzzles.
+Tidy cozy trays: drag, snap and relax. 60 satisfying organizing puzzles.
 ```
 
 ### Full description (draft)
@@ -120,7 +120,7 @@ a study desk, a kitchen counter, a travel bag — filled with cute objects scatt
 Pick one up, drag it to its matching slot and watch it snap into place with a
 satisfying bounce, sparkles and a gentle chime.
 
-• 30 hand-crafted levels across 10 themed rooms
+• 60 hand-crafted levels across 20 themed rooms
 • Cute illustrated objects you can pick up, drag and snap
 • One-finger, one-hand friendly controls
 • Beat the countdown — 90 seconds on Level 1, tighter every level
@@ -134,7 +134,7 @@ Tidy up. Snap. Relax.
 
 ### Release notes (v1.0.0)
 ```
-First release! 30 cozy puzzles across 10 rooms. Drag, snap, relax.
+First release! 60 cozy puzzles across 20 rooms. Drag, snap, relax.
 ```
 
 ## 6. Declarations (verify against actual behavior)

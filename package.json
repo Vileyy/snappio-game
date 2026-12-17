@@ -38,6 +38,8 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "test": "bun test",
+    "test:roadmap": "node --test scripts/roadmap.test.mjs",
+    "todo": "node scripts/roadmap.mjs",
     "typecheck": "tsc --noEmit",
     "android:release": "expo run:android --variant release"
   },

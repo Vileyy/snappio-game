@@ -44,62 +44,43 @@ export function getTargetSlots(count: number): ObjectPose[] {
 
 /** Scatter zone sits in front of the target grid (closer to the player). */
 export function getScatterZone(count: number) {
-  const rows = Math.ceil(count / 2);
   return {
-    minX: -1.18,
-    maxX: 1.18,
-    minZ: rows >= 4 ? 0.75 : 0.3,
-    maxZ: 2.78,
+    minX: -1.1,
+    maxX: 1.1,
+    minZ: count > 6 ? 1.1 : 0.5,
+    maxZ: 2.86,
   };
 }
 
-function jitteredGridFallback(count: number, rand: () => number, zone: ReturnType<typeof getScatterZone>): ObjectPose[] {
-  const cols = count > 6 ? 4 : 3;
-  const rows = Math.ceil(count / cols);
-  const poses: ObjectPose[] = [];
-  for (let i = 0; i < count; i++) {
-    const r = Math.floor(i / cols);
-    const c = i % cols;
-    const xStep = (zone.maxX - zone.minX) / Math.max(1, cols - 1);
-    const zStep = (zone.maxZ - zone.minZ) / Math.max(1, rows - 1);
-    poses.push({
-      x: zone.minX + c * xStep + (rand() - 0.5) * xStep * 0.25,
-      z: zone.minZ + r * zStep + (rand() - 0.5) * zStep * 0.25,
-      rotY: (rand() - 0.5) * 0.9,
-    });
-  }
-  return poses;
-}
-
 /**
- * Deterministic level layout: target grid + non-overlapping scattered objects.
- * Pure function of level.id and item count — unit tested.
+ * Deterministic level layout: target grid + evenly spaced scattered objects.
+ * A 3-column jittered grid keeps item footprints apart on every screen size;
+ * the old random scatter let items overlap on most levels. Pure, unit tested.
  */
 export function generateLevelLayout(level: Pick<LevelDef, 'id' | 'items'>): LevelLayout {
   const count = level.items.length;
   const targets = getTargetSlots(count);
   const zone = getScatterZone(count);
   const rand = mulberry32(level.id * 7919 + 13);
-  const minDist = count > 6 ? 0.68 : 0.74;
+  const cols = 3;
+  const rows = Math.ceil(count / cols);
+  const xStep = (zone.maxX - zone.minX) / (cols - 1);
+  const rowStep = rows > 1 ? Math.min(0.95, (zone.maxZ - zone.minZ) / (rows - 1)) : 0;
+  const zMid = (zone.minZ + zone.maxZ) / 2;
   const scatter: ObjectPose[] = [];
-  const maxAttempts = 6000;
 
   for (let i = 0; i < count; i++) {
-    let placed = false;
-    for (let attempt = 0; attempt < maxAttempts; attempt++) {
-      const x = zone.minX + rand() * (zone.maxX - zone.minX);
-      const z = zone.minZ + rand() * (zone.maxZ - zone.minZ);
-      const ok = scatter.every((p) => Math.hypot(p.x - x, p.z - z) >= minDist);
-      if (ok) {
-        scatter.push({ x, z, rotY: (rand() - 0.5) * 1.1 });
-        placed = true;
-        break;
-      }
-    }
-    if (!placed) {
-      // Deterministic fallback: rebuild cleanly with a jittered grid.
-      return { targets, scatter: jitteredGridFallback(count, rand, zone) };
-    }
+    const row = Math.floor(i / cols);
+    const col = i % cols;
+    const colsInRow = Math.min(cols, count - row * cols);
+    // Center short rows (5th/8th item) so the last row never hangs left.
+    const x = -((colsInRow - 1) * xStep) / 2 + col * xStep;
+    const z = zMid + (row - (rows - 1) / 2) * rowStep;
+    scatter.push({
+      x: x + (rand() - 0.5) * 0.12,
+      z: z + (rand() - 0.5) * 0.04,
+      rotY: (rand() - 0.5) * 0.44,
+    });
   }
   return { targets, scatter };
 }

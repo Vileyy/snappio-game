@@ -78,4 +78,31 @@ describe('settings codec', () => {
     expect(parsed.sfxVolume).toBe(0);
     expect(parsed.hapticsEnabled).toBe(DEFAULT_SETTINGS.hapticsEnabled);
   });
+
+  test('round-trips relaxedMode on v2 settings', () => {
+    const settings = { ...DEFAULT_SETTINGS, relaxedMode: true, sfxVolume: 0.4 };
+    const parsed = parseSettings(serializeSettings(settings));
+    expect(parsed.relaxedMode).toBe(true);
+    expect(parsed.sfxVolume).toBe(0.4);
+    expect(parsed.version).toBe(2);
+  });
+
+  test('migrates v1 settings without relaxedMode, preserving saved values', () => {
+    const v1 = {
+      version: 1,
+      musicEnabled: false,
+      sfxEnabled: false,
+      musicVolume: 0.25,
+      sfxVolume: 0.5,
+      hapticsEnabled: false,
+    };
+    const parsed = parseSettings(JSON.stringify(v1));
+    expect(parsed).toEqual({ ...v1, version: 2, relaxedMode: false });
+  });
+
+  test('defaults relaxedMode safely on corrupt values inside v2 payloads', () => {
+    const raw = JSON.stringify({ ...DEFAULT_SETTINGS, relaxedMode: 'yes' });
+    expect(parseSettings(raw).relaxedMode).toBe(false);
+    expect(parseSettings(JSON.stringify({ version: 2 })).relaxedMode).toBe(false);
+  });
 });

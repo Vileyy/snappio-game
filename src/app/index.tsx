@@ -8,9 +8,10 @@ import { PrimaryButton } from '@/components/common/PrimaryButton';
 import { ProgressBar } from '@/components/common/ProgressBar';
 import { ScreenBackground } from '@/components/common/ScreenBackground';
 import { TOTAL_LEVELS } from '@/game/constants';
+import { buildAlbum, summarizeAlbum } from '@/game/album';
 import { getCompletedCount, getContinueLevelId, getTotalStars } from '@/game/engine/progression';
 import { getLevelById } from '@/game/levels/levels';
-import { getTheme } from '@/game/levels/themes';
+import { THEMES, getTheme } from '@/game/levels/themes';
 import { Gradients, Palette, Radius, Shadows, Spacing } from '@/constants/theme';
 import { audioManager } from '@/services/audio/audio-manager';
 import { haptics } from '@/services/haptics';
@@ -26,6 +27,7 @@ export default function HomeScreen() {
   const continueId = getContinueLevelId(progress, TOTAL_LEVELS);
   const continueLevel = getLevelById(continueId);
   const theme = getTheme(continueLevel?.theme ?? 'study');
+  const album = summarizeAlbum(buildAlbum(progress));
 
   const intro = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -42,6 +44,10 @@ export default function HomeScreen() {
   const goLevels = () => {
     audioManager.playSfx('tap');
     router.push('/levels');
+  };
+  const goAlbum = () => {
+    audioManager.playSfx('tap');
+    router.push('/album');
   };
   const goSettings = () => {
     audioManager.playSfx('tap');
@@ -105,10 +111,16 @@ export default function HomeScreen() {
               style={styles.playButton}
             />
             <PrimaryButton title="All Levels" onPress={goLevels} variant="ghost" size="md" />
+            <PrimaryButton
+              title={`Tidy Album · ${album.stamps}/${album.total} stamps`}
+              onPress={goAlbum}
+              variant="ghost"
+              size="md"
+            />
           </View>
 
           <AppText variant="caption" color={Palette.inkFaint} style={styles.footer}>
-            {TOTAL_LEVELS} cozy puzzles · 10 themed rooms · works offline
+            {TOTAL_LEVELS} cozy puzzles · {Object.keys(THEMES).length} themed rooms · works offline
           </AppText>
         </ScrollView>
       </SafeAreaView>

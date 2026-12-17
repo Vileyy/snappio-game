@@ -13,6 +13,7 @@ interface SettingsState extends SettingsData {
   setMusicVolume: (value: number) => void;
   setSfxVolume: (value: number) => void;
   setHapticsEnabled: (value: boolean) => void;
+  setRelaxedMode: (value: boolean) => void;
   resetSettings: () => void;
 }
 
@@ -28,6 +29,7 @@ function pickData(state: SettingsState): SettingsData {
     musicVolume: state.musicVolume,
     sfxVolume: state.sfxVolume,
     hapticsEnabled: state.hapticsEnabled,
+    relaxedMode: state.relaxedMode,
   };
 }
 
@@ -55,6 +57,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
   setMusicVolume: (value) => commit(set, get, { musicVolume: clamp01(value) }),
   setSfxVolume: (value) => commit(set, get, { sfxVolume: clamp01(value) }),
   setHapticsEnabled: (value) => commit(set, get, { hapticsEnabled: value }),
+  setRelaxedMode: (value) => commit(set, get, { relaxedMode: value }),
   resetSettings: () => {
     commit(set, get, { ...DEFAULT_SETTINGS });
   },

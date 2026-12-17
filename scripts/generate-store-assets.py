@@ -22,10 +22,10 @@ FONT_BOLD = "/System/Library/Fonts/Supplemental/Arial Rounded Bold.ttf"
 FONT_TAG = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
 
 SHOT_SOURCES = [
-    ("01-home", "SNAPPIO_SHOT_HOME", "/tmp/final-home.png"),
-    ("02-levels", "SNAPPIO_SHOT_LEVELS", "/tmp/final-levels.png"),
-    ("03-gameplay", "SNAPPIO_SHOT_GAME", "/tmp/final-game.png"),
-    ("04-complete", "SNAPPIO_SHOT_COMPLETE", "/tmp/final-complete.png"),
+    ("01-gameplay", "SNAPPIO_SHOT_GAME", "/tmp/final-game.png"),
+    ("02-complete", "SNAPPIO_SHOT_COMPLETE", "/tmp/final-complete.png"),
+    ("03-home", "SNAPPIO_SHOT_HOME", "/tmp/final-home.png"),
+    ("04-levels", "SNAPPIO_SHOT_LEVELS", "/tmp/final-levels.png"),
     ("05-settings", "SNAPPIO_SHOT_SETTINGS", "/tmp/final-settings.png"),
 ]
 
@@ -66,8 +66,8 @@ def feature_graphic():
     d.text((62, 84), "SNAPPIO", font=font(92), fill=(232, 93, 66, 255))
     d.text((66, 196), "TIDY UP · SNAP · RELAX", font=tag_font(26), fill=(122, 104, 137, 255))
     d.rounded_rectangle([64, 262, 546, 392], radius=34, fill=(255, 255, 255, 215))
-    d.text((94, 288), "30 cozy organizing puzzles", font=font(28), fill=(59, 42, 74, 255))
-    d.text((94, 332), "Drag it. Snap it. Relax.", font=font(25), fill=(232, 93, 66, 255))
+    d.text((94, 288), "60 Cozy Organizing Puzzles", font=font(28), fill=(59, 42, 74, 255))
+    d.text((94, 332), "Drag it. Snap it. Feel the calm.", font=font(25), fill=(232, 93, 66, 255))
 
     icon = Image.open(os.path.join(IMG, "icon.png")).convert("RGBA").resize((300, 300), Image.LANCZOS)
     mask = Image.new("L", (300, 300), 0)

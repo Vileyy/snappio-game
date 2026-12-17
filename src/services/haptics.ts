@@ -21,6 +21,14 @@ export const haptics = {
     if (!enabled()) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => undefined);
   },
+  rigid(): void {
+    if (!enabled()) return;
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Rigid).catch(() => undefined);
+  },
+  soft(): void {
+    if (!enabled()) return;
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Soft).catch(() => undefined);
+  },
   success(): void {
     if (!enabled()) return;
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => undefined);

@@ -2,8 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Image, PanResponder, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AppText } from '@/components/common/AppText';
 import { Radius, Shadows } from '@/constants/theme';
 import type { ThemeDef } from '@/game/levels/themes';
+import { getTrayAssets } from '@/game/levels/tray-assets';
 import { objectIdForIndex } from '@/game/engine/session';
 import { getItemAsset } from '@/game/objects/item-assets';
 import type { LevelDef, LevelLayout } from '@/types/game';
@@ -71,6 +73,8 @@ export function FlatBoard({
 
   const slotW = SLOT_W * project.sx;
   const slotH = SLOT_H * project.sy;
+  const trayAssets = getTrayAssets(theme.id);
+  const ordered = level.twist?.kind === 'order';
 
   // Sparkle burst whenever an item snaps into its slot.
   const [bursts, setBursts] = useState<{ id: number; x: number; y: number }[]>([]);
@@ -94,56 +98,108 @@ export function FlatBoard({
 
   return (
     <View style={styles.root} onLayout={onLayout}>
-      {/* organizer tray */}
-      <View style={[styles.trayFrame, tray, { backgroundColor: theme.frame }]} />
+      {/* Static tray + cutouts rasterized once into a hardware layer so drags only move the item. */}
       <View
-        style={[
-          styles.trayInsert,
-          {
-            left: tray.left + 8,
-            top: tray.top + 8,
-            width: Math.max(0, tray.width - 16),
-            height: Math.max(0, tray.height - 16),
-            backgroundColor: theme.insert,
-          },
-        ]}
-      />
+        pointerEvents="none"
+        renderToHardwareTextureAndroid
+        style={StyleSheet.absoluteFill}
+      >
+        {/* organizer tray: bottom lip, chunky frame, recessed insert and handle */}
+        <View
+          style={[
+            styles.trayLip,
+            {
+              left: tray.left,
+              top: tray.top + 10,
+              width: tray.width,
+              height: tray.height,
+            },
+          ]}
+        />
+        <View
+          style={[
+            styles.trayHandle,
+            {
+              left: project.x(0) - 38,
+              top: tray.top + tray.height + 4,
+              backgroundColor: theme.frame,
+            },
+          ]}
+        />
+        <View style={[styles.trayFrame, tray, { backgroundColor: theme.frame }]}>
+          <Image source={trayAssets.frame} resizeMode="repeat" style={StyleSheet.absoluteFill} />
+        </View>
+        <View
+          style={[
+            styles.trayInsert,
+            {
+              left: tray.left + 8,
+              top: tray.top + 8,
+              width: Math.max(0, tray.width - 16),
+              height: Math.max(0, tray.height - 16),
+              backgroundColor: theme.insert,
+            },
+          ]}
+        >
+          <Image source={trayAssets.insert} resizeMode="repeat" style={StyleSheet.absoluteFill} />
+        </View>
 
-      {layout.targets.map((target, index) => {
-        const objectId = objectIdForIndex(index);
-        const item = level.items[index];
-        const filled = !!placed[objectId];
-        const hinted = hintObjectId === objectId;
-        return (
-          <View
-            key={`slot-${index}`}
-            style={[
-              styles.slot,
-              Shadows.soft,
-              {
-                left: project.x(target.x) - slotW / 2,
-                top: project.y(target.z) - slotH / 2,
-                width: slotW,
-                height: slotH,
-                backgroundColor: theme.pad,
-                borderColor: hinted ? theme.accent : 'transparent',
-              },
-            ]}
-          >
-            {!filled && (
-              <Image
-                source={getItemAsset(item.model)}
-                tintColor={hinted ? theme.accent : '#4A3B5C'}
-                resizeMode="contain"
-                style={[
-                  styles.slotGhost,
-                  { width: slotW * 0.62, height: slotH * 0.62, opacity: hinted ? 0.55 : 0.3 },
-                ]}
-              />
-            )}
-          </View>
-        );
-      })}
+        {layout.targets.map((target, index) => {
+          const objectId = objectIdForIndex(index);
+          const item = level.items[index];
+          const filled = !!placed[objectId];
+          const hinted = hintObjectId === objectId;
+          return (
+            <View
+              key={`slot-${index}`}
+              style={[
+                styles.slot,
+                {
+                  left: project.x(target.x) - slotW / 2,
+                  top: project.y(target.z) - slotH / 2,
+                  width: slotW,
+                  height: slotH,
+                  backgroundColor: hinted ? 'rgba(255,255,255,0.24)' : 'transparent',
+                  borderColor: hinted ? theme.accent : 'transparent',
+                },
+              ]}
+            >
+              {!filled && (
+                <>
+                  <Image
+                    source={getItemAsset(item.model)}
+                    tintColor={hinted ? theme.accent : '#FFFFFF'}
+                    resizeMode="contain"
+                    style={[
+                      styles.slotGhost,
+                      {
+                        width: slotW * 0.82,
+                        height: slotH * 0.82,
+                        opacity: hinted ? 0.5 : 0.32,
+                        transform: [{ translateX: 2 }, { translateY: 2 }],
+                      },
+                    ]}
+                  />
+                  <Image
+                    source={getItemAsset(item.model)}
+                    tintColor={hinted ? theme.accent : '#241A33'}
+                    resizeMode="contain"
+                    style={[
+                      styles.slotGhost,
+                      { width: slotW * 0.82, height: slotH * 0.82, opacity: hinted ? 0.9 : 0.38 },
+                    ]}
+                  />
+                </>
+              )}
+              {ordered && !filled && (
+                <View pointerEvents="none" style={[styles.orderBadge, { backgroundColor: theme.accent }]}>
+                  <AppText style={styles.orderBadgeText}>{index + 1}</AppText>
+                </View>
+              )}
+            </View>
+          );
+        })}
+      </View>
 
       {bursts.map((b) => (
         <SnapBurst key={b.id} x={b.x} y={b.y} color={theme.accent} />
@@ -174,7 +230,7 @@ function SnapBurst({ x, y, color }: { x: number; y: number; color: string }) {
       toValue: 1,
       duration: 650,
       easing: Easing.out(Easing.cubic),
-      useNativeDriver: false,
+      useNativeDriver: true,
     }).start();
   }, [t]);
 
@@ -223,7 +279,7 @@ function SnapBurst({ x, y, color }: { x: number; y: number; color: string }) {
 interface BoardItemProps {
   objectId: string;
   asset: number;
-  home: { x: number; z: number };
+  home: { x: number; z: number; rotY: number };
   target: { x: number; z: number } | null;
   project: { x: (v: number) => number; y: (v: number) => number };
   onDrop: (objectId: string, x: number, z: number) => void;
@@ -234,6 +290,7 @@ function BoardItem({ objectId, asset, home, target, project, onDrop, onSelect }:
   const rest = useRef(new Animated.ValueXY({ x: project.x(home.x), y: project.y(home.z) })).current;
   const pan = useRef(new Animated.ValueXY()).current;
   const pop = useRef(new Animated.Value(1)).current;
+  const tilt = useRef(new Animated.Value((home.rotY * 180) / Math.PI)).current;
   const [lifted, setLifted] = useState(false);
 
   // Bouncy landing when the engine accepts the drop.
@@ -242,6 +299,16 @@ function BoardItem({ objectId, asset, home, target, project, onDrop, onSelect }:
     pop.setValue(0.72);
     Animated.spring(pop, { toValue: 1, useNativeDriver: false, friction: 4, tension: 180 }).start();
   }, [pop, target]);
+
+  // Scattered items sit tilted; snapped items straighten up in their slot.
+  useEffect(() => {
+    Animated.spring(tilt, {
+      toValue: target ? 0 : (home.rotY * 180) / Math.PI,
+      useNativeDriver: false,
+      friction: 6,
+      tension: 140,
+    }).start();
+  }, [tilt, target, home.rotY]);
 
   // Rest position follows the engine: scattered spot, or the target slot once snapped.
   useEffect(() => {
@@ -278,19 +345,26 @@ function BoardItem({ objectId, asset, home, target, project, onDrop, onSelect }:
   return (
     <Animated.View
       {...responder.panHandlers}
+      renderToHardwareTextureAndroid
       style={[
         styles.item,
         {
           zIndex: lifted ? 30 : 5,
-          elevation: lifted ? 12 : 2,
           transform: [
             { translateX: Animated.add(rest.x, pan.x) },
             { translateY: Animated.add(rest.y, pan.y) },
+            { rotate: tilt.interpolate({ inputRange: [-180, 180], outputRange: ['-180deg', '180deg'] }) },
             { scale: lifted ? 1.15 : pop },
           ],
         },
       ]}
     >
+      <View
+        style={[
+          styles.itemShadow,
+          { opacity: lifted ? 0.35 : target ? 0.6 : 1, transform: [{ scale: lifted ? 0.8 : 1 }] },
+        ]}
+      />
       <Image source={asset} resizeMode="contain" style={styles.itemImage} />
     </Animated.View>
   );
@@ -298,21 +372,57 @@ function BoardItem({ objectId, asset, home, target, project, onDrop, onSelect }:
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  trayLip: {
+    position: 'absolute',
+    borderRadius: Radius.lg,
+    backgroundColor: 'rgba(0,0,0,0.20)',
+  },
+  trayHandle: {
+    position: 'absolute',
+    width: 76,
+    height: 16,
+    borderRadius: 8,
+    borderWidth: 3,
+    borderColor: 'rgba(255,255,255,0.35)',
+    opacity: 0.92,
+  },
   trayFrame: {
     position: 'absolute',
     borderRadius: Radius.lg,
+    borderWidth: 5,
+    borderColor: 'rgba(255,255,255,0.32)',
+    overflow: 'hidden',
     ...Shadows.card,
   },
-  trayInsert: { position: 'absolute', borderRadius: Radius.md },
+  trayInsert: {
+    position: 'absolute',
+    borderRadius: Radius.md,
+    borderWidth: 3,
+    borderColor: 'rgba(0,0,0,0.12)',
+    overflow: 'hidden',
+  },
   slot: {
     position: 'absolute',
     borderRadius: Radius.md,
     borderWidth: 3,
     alignItems: 'center',
     justifyContent: 'center',
-    overflow: 'hidden',
   },
-  slotGhost: { opacity: 0.22 },
+  slotGhost: { position: 'absolute' },
+  orderBadge: {
+    position: 'absolute',
+    top: -9,
+    left: -9,
+    minWidth: 22,
+    height: 22,
+    borderRadius: 11,
+    paddingHorizontal: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: 'rgba(255,255,255,0.92)',
+  },
+  orderBadgeText: { fontSize: 11, lineHeight: 14, fontWeight: '900', color: '#FFFFFF' },
   item: {
     position: 'absolute',
     width: ITEM_SIZE,
@@ -321,6 +431,14 @@ const styles = StyleSheet.create({
     top: -ITEM_SIZE / 2,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  itemShadow: {
+    position: 'absolute',
+    bottom: 2,
+    width: ITEM_SIZE * 0.68,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: 'rgba(30,20,45,0.22)',
   },
   itemImage: { width: ITEM_SIZE, height: ITEM_SIZE },
   burst: { position: 'absolute', width: 0, height: 0, alignItems: 'center', justifyContent: 'center' },

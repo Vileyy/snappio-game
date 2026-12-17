@@ -13,6 +13,7 @@ import { VolumeSlider } from '@/components/common/VolumeSlider';
 import { Gradients, Palette, Radius, Shadows, Spacing } from '@/constants/theme';
 import { TOTAL_LEVELS } from '@/game/constants';
 import { getCompletedCount, getTotalStars } from '@/game/engine/progression';
+import { THEMES } from '@/game/levels/themes';
 import { audioManager } from '@/services/audio/audio-manager';
 import { haptics } from '@/services/haptics';
 import { useProgressStore } from '@/stores/progress.store';
@@ -48,6 +49,26 @@ export default function SettingsScreen() {
         </View>
 
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+          <AppText variant="tiny" color={Palette.inkSoft} style={styles.sectionLabel}>
+            Play
+          </AppText>
+          <View style={[styles.card, Shadows.soft]}>
+            <SettingRow
+              glyph="∞"
+              glyphColor={Palette.sky}
+              glyphBg={Palette.skySoft}
+              title="Relaxed mode"
+              subtitle="No countdown — tidy at your own pace"
+            >
+              <ToggleSwitch
+                value={settings.relaxedMode}
+                onValueChange={settings.setRelaxedMode}
+                accent={Palette.sky}
+                accessibilityLabel="Relaxed mode, no countdown"
+              />
+            </SettingRow>
+          </View>
+
           <AppText variant="tiny" color={Palette.inkSoft} style={styles.sectionLabel}>
             Sound &amp; feel
           </AppText>
@@ -180,7 +201,7 @@ export default function SettingsScreen() {
           <View style={[styles.card, Shadows.soft]}>
             <AppText variant="body">SNAPPIO · Version {APP_VERSION}</AppText>
             <AppText variant="caption" color={Palette.inkSoft} style={{ marginTop: 4, lineHeight: 18 }}>
-              {'30 cozy organizing puzzles across 10 themed rooms. Works offline. No ads, no accounts, no tracking.'}
+              {`${TOTAL_LEVELS} cozy organizing puzzles across ${Object.keys(THEMES).length} themed rooms. Works offline. No ads, no accounts, no tracking.`}
             </AppText>
             <Pressable
               onPress={() => router.push('/privacy')}

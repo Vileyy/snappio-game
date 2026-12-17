@@ -9,6 +9,7 @@ export const DEFAULT_SETTINGS: SettingsData = {
   musicVolume: 0.6,
   sfxVolume: 0.85,
   hapticsEnabled: true,
+  relaxedMode: false,
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -87,7 +88,10 @@ export function parseSettings(raw: string | null | undefined): SettingsData {
   } catch {
     return { ...DEFAULT_SETTINGS };
   }
-  if (!isRecord(parsed) || parsed.version !== SETTINGS_VERSION) return { ...DEFAULT_SETTINGS };
+  // v1 predates relaxedMode; accept it and fill the new field with its default.
+  if (!isRecord(parsed) || (parsed.version !== SETTINGS_VERSION && parsed.version !== 1)) {
+    return { ...DEFAULT_SETTINGS };
+  }
   return {
     version: SETTINGS_VERSION,
     musicEnabled: typeof parsed.musicEnabled === 'boolean' ? parsed.musicEnabled : DEFAULT_SETTINGS.musicEnabled,
@@ -96,6 +100,7 @@ export function parseSettings(raw: string | null | undefined): SettingsData {
     sfxVolume: clamp(finiteNumber(parsed.sfxVolume, DEFAULT_SETTINGS.sfxVolume), 0, 1),
     hapticsEnabled:
       typeof parsed.hapticsEnabled === 'boolean' ? parsed.hapticsEnabled : DEFAULT_SETTINGS.hapticsEnabled,
+    relaxedMode: typeof parsed.relaxedMode === 'boolean' ? parsed.relaxedMode : DEFAULT_SETTINGS.relaxedMode,
   };
 }
 

@@ -3,7 +3,8 @@
 
 Outputs compressed assets into assets/audio/:
   music/main_loop.m4a   - 40s seamless calm marimba/kalimba loop
-  sfx/<name>.mp3        - 12 short UI/gameplay sound effects
+  sfx/<name>.mp3        - 20 short UI/gameplay sound effects
+                          (12 base + 8 per-theme surface variants)
 
 Requirements: python3 (stdlib only) + ffmpeg (aac + libmp3lame).
 Usage: python3 scripts/generate-audio.py
@@ -343,10 +344,92 @@ def build_sfx():
         shifted(0.0, lambda t, i, sr: bell_tone(392.0, t, 14.0, 0.7)),
         shifted(0.07, lambda t, i, sr: bell_tone(523.25, t, 14.0, 0.8)),
     ))
+
+    # Per-theme surface variants (wood / ceramic / fabric / airy).
+    # One snap + one correct variant per profile keeps room feedback distinct
+    # while reusing the same synthesis primitives and fixed seeds.
+    def wood_knock(freq=168.0, decay=44.0, amp=1.0):
+        def fn(t, i, sr):
+            w = 2 * math.pi * freq
+            body = math.exp(-t * decay) * (math.sin(w * t) + 0.35 * math.sin(2.3 * w * t))
+            click = math.exp(-t * 180.0) * math.sin(2 * math.pi * 840.0 * t) * 0.3
+            return amp * (body + click)
+        return fn
+
+    def soft_noise(decay=28.0, seed=27):
+        r = py_random.Random(seed)
+        x = 0.0
+
+        def fn(t, i, sr):
+            nonlocal x
+            x += 0.06 * (r.uniform(-1, 1) - x)
+            return math.exp(-t * decay) * x * 3.0
+        return fn
+
+    def airy_noise(seed=23):
+        r = py_random.Random(seed)
+        x = 0.0
+
+        def fn(t, i, sr):
+            nonlocal x
+            x += 0.02 * (r.uniform(-1, 1) - x)
+            env = min(1.0, t / 0.03) * math.exp(-t * 11.0)
+            return env * x * 3.0 * (0.5 + 0.5 * math.sin(2 * math.pi * 5.0 * t))
+        return fn
+
+    snap_wood = sfx(0.24, sum_fn(
+        wood_knock(168.0, 44.0),
+        noise_burst(120.0, 11),
+        shifted(0.012, lambda t, i, sr: bell_tone(880.0, t, 22.0, 0.25)),
+    ))
+    snap_ceramic = sfx(0.2, sum_fn(
+        lambda t, i, sr: bell_tone(1480.0, t, 28.0, 0.8),
+        shifted(0.012, lambda t, i, sr: bell_tone(2217.4, t, 34.0, 0.45)),
+        noise_burst(170.0, 13),
+    ))
+    snap_fabric = sfx(0.22, sum_fn(
+        lambda t, i, sr: math.exp(-t * 34.0) * math.sin(2 * math.pi * 124.0 * t),
+        soft_noise(32.0, 17),
+        shifted(0.03, lambda t, i, sr: bell_tone(440.0, t, 26.0, 0.18)),
+    ))
+    snap_airy = sfx(0.26, sum_fn(
+        airy_noise(23),
+        shifted(0.01, lambda t, i, sr: bell_tone(1174.66, t, 18.0, 0.55)),
+        lambda t, i, sr: 0.25 * math.exp(-t * 30.0) * math.sin(2 * math.pi * 587.33 * t),
+    ))
+
+    correct_wood = sfx(0.52, sum_fn(
+        lambda t, i, sr: bell_tone(523.25, t, 12.0, 0.7),
+        shifted(0.07, lambda t, i, sr: bell_tone(659.25, t, 12.0, 0.8)),
+        shifted(0.14, lambda t, i, sr: bell_tone(783.99, t, 11.0, 0.9)),
+        wood_knock(196.0, 46.0, 0.35),
+    ))
+    correct_ceramic = sfx(0.42, sum_fn(
+        lambda t, i, sr: bell_tone(1046.5, t, 15.0, 0.75),
+        shifted(0.065, lambda t, i, sr: bell_tone(1318.5, t, 15.0, 0.8)),
+        shifted(0.13, lambda t, i, sr: bell_tone(1568.0, t, 14.0, 0.85)),
+        lambda t, i, sr: bell_tone(2217.4, t, 30.0, 0.2),
+    ))
+    correct_fabric = sfx(0.5, sum_fn(
+        shifted(0.0, lambda t, i, sr: 0.85 * min(1.0, t / 0.012) * math.exp(-t * 8.0) * math.sin(2 * math.pi * 392.0 * t)),
+        shifted(0.09, lambda t, i, sr: 0.9 * min(1.0, t / 0.012) * math.exp(-t * 8.0) * math.sin(2 * math.pi * 523.25 * t)),
+        soft_noise(28.0, 27),
+    ))
+    correct_airy = sfx(0.55, sum_fn(
+        lambda t, i, sr: bell_tone(1174.66, t, 10.0, 0.7),
+        shifted(0.08, lambda t, i, sr: bell_tone(1567.98, t, 10.0, 0.75)),
+        shifted(0.16, lambda t, i, sr: bell_tone(2093.0, t, 9.0, 0.8)),
+        airy_noise(31),
+    ))
+
     return {
         "tap": tap, "select": select, "pick": pick, "snap": snap, "correct": correct,
         "wrong": wrong, "complete": complete, "star": star, "transition": transition,
         "hint": hint, "pause": pause, "resume": resume,
+        "snapWood": snap_wood, "snapCeramic": snap_ceramic,
+        "snapFabric": snap_fabric, "snapAiry": snap_airy,
+        "correctWood": correct_wood, "correctCeramic": correct_ceramic,
+        "correctFabric": correct_fabric, "correctAiry": correct_airy,
     }
 
 

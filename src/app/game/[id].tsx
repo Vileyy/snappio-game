@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, BackHandler, Pressable, StyleSheet, View } from 'react-native';
@@ -13,14 +14,16 @@ import {
   computeResult,
   createSession,
   expireSession,
+  isOrderTwist,
   objectIndexFromId,
-  timeLimitMs,
   requestHint,
+  timeLimitMs,
   type GameSessionState,
 } from '@/game/engine/session';
 import { generateLevelLayout } from '@/game/levels/layout';
 import { getLevelById } from '@/game/levels/levels';
 import { getTheme } from '@/game/levels/themes';
+import { getThemeAudio } from '@/game/levels/themeAudio';
 import { FlatBoard } from '@/features/gameplay/FlatBoard';
 import { CompletionModal } from '@/features/gameplay/CompletionModal';
 import { CountdownPill } from '@/features/gameplay/CountdownPill';
@@ -30,6 +33,7 @@ import { Palette, Radius, Shadows } from '@/constants/theme';
 import { audioManager } from '@/services/audio/audio-manager';
 import { haptics } from '@/services/haptics';
 import { useProgressStore } from '@/stores/progress.store';
+import { useSettingsStore } from '@/stores/settings.store';
 import type { LevelDef, LevelResult } from '@/types/game';
 
 export default function GameScreen() {
@@ -72,8 +76,11 @@ function GameLevel({ level }: { level: LevelDef }) {
   const layout = useMemo(() => generateLevelLayout(level), [level]);
 
   const progress = useProgressStore((s) => s.progress);
+  const relaxedMode = useSettingsStore((s) => s.relaxedMode);
   const nextLevelId = getNextLevelId(progress, level.id, TOTAL_LEVELS);
 
+  const ordered = isOrderTwist(level);
+  const themeAudio = getThemeAudio(level.theme);
   const limitMs = timeLimitMs(level.id);
   const sessionRef = useRef<GameSessionState>(createSession(level, Date.now()));
   const pausedRef = useRef(false);
@@ -176,9 +183,9 @@ function GameLevel({ level }: { level: LevelDef }) {
 
       if (outcome.result === 'snap') {
         setPlaced((prev) => ({ ...prev, [objectId]: true }));
-        audioManager.playSfx('snap');
-        audioManager.playSfx('correct');
-        haptics.medium();
+        audioManager.playThemeSfx(level.theme, 'snap');
+        audioManager.playThemeSfx(level.theme, 'correct');
+        haptics[themeAudio.haptic]();
         clearHintTimer();
         setHintLabel(null);
         setHintObjectId(null);
@@ -191,12 +198,12 @@ function GameLevel({ level }: { level: LevelDef }) {
         if (outcome.mistake) haptics.warning();
       }
     },
-    [level, layout, clearHintTimer, showCompletion],
+    [level, layout, clearHintTimer, showCompletion, themeAudio.haptic],
   );
 
   const onHint = useCallback(() => {
     if (pausedRef.current || completionShownRef.current) return;
-    const { state, hint } = requestHint(sessionRef.current, lastSelectedRef.current);
+    const { state, hint } = requestHint(sessionRef.current, lastSelectedRef.current, ordered);
     if (!hint) return;
     sessionRef.current = state;
     setHintObjectId(hint.objectId);
@@ -204,13 +211,17 @@ function GameLevel({ level }: { level: LevelDef }) {
     haptics.light();
     const index = objectIndexFromId(hint.objectId);
     const item = level.items[index];
-    setHintLabel(`Look for the glowing cutout for the ${item.label.toLowerCase()}`);
+    setHintLabel(
+      ordered
+        ? `Next up: the ${item.label.toLowerCase()} goes in slot ${index + 1}`
+        : `Look for the glowing cutout for the ${item.label.toLowerCase()}`,
+    );
     clearHintTimer();
     hintTimerRef.current = setTimeout(() => {
       setHintLabel(null);
       setHintObjectId(null);
     }, 3800);
-  }, [level, clearHintTimer]);
+  }, [level, clearHintTimer, ordered]);
 
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => {
@@ -221,6 +232,7 @@ function GameLevel({ level }: { level: LevelDef }) {
 
   const handleTimeout = useCallback(() => {
     if (
+      relaxedMode ||
       pausedRef.current ||
       completionShownRef.current ||
       failedRef.current ||
@@ -229,14 +241,14 @@ function GameLevel({ level }: { level: LevelDef }) {
       return;
     }
     failedRef.current = true;
-    sessionRef.current = expireSession(sessionRef.current);
+    sessionRef.current = expireSession(sessionRef.current, relaxedMode);
     clearHintTimer();
     setHintLabel(null);
     setHintObjectId(null);
     setFailed(true);
     audioManager.playSfx('wrong');
     haptics.warning();
-  }, [clearHintTimer]);
+  }, [clearHintTimer, relaxedMode]);
 
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -268,7 +280,14 @@ function GameLevel({ level }: { level: LevelDef }) {
   const progressValue = hud.total > 0 ? hud.placed / hud.total : 0;
 
   return (
-    <View style={[styles.root, { backgroundColor: theme.bgTop }]}>
+    <View style={styles.root}>
+      <LinearGradient
+        colors={[theme.bgTop, theme.bgBottom]}
+        start={{ x: 0.1, y: 0 }}
+        end={{ x: 0.9, y: 1 }}
+        pointerEvents="none"
+        style={StyleSheet.absoluteFill}
+      />
       <FlatBoard
         level={level}
         layout={layout}
@@ -318,12 +337,20 @@ function GameLevel({ level }: { level: LevelDef }) {
           <View style={styles.progressBar}>
             <ProgressBar value={progressValue} color={theme.accent} trackColor="rgba(255,255,255,0.72)" height={10} />
           </View>
-          <CountdownPill
-            limitMs={limitMs}
-            resetKey={timerKey}
-            running={!paused && !completionVisible && !failed}
-            onExpire={handleTimeout}
-          />
+          {relaxedMode ? (
+            <View style={styles.relaxedPill}>
+              <AppText variant="caption" color={Palette.inkSoft}>
+                {hud.total - hud.placed} to go
+              </AppText>
+            </View>
+          ) : (
+            <CountdownPill
+              limitMs={limitMs}
+              resetKey={timerKey}
+              running={!paused && !completionVisible && !failed}
+              onExpire={handleTimeout}
+            />
+          )}
         </View>
 
         <View style={styles.spacer} pointerEvents="none" />
@@ -335,7 +362,10 @@ function GameLevel({ level }: { level: LevelDef }) {
               pointerEvents="none"
             >
               <AppText variant="label" color={hintLabel ? theme.accent : Palette.ink} style={styles.tipText}>
-                {hintLabel ?? 'Drag each item to its matching cutout'}
+                {hintLabel ??
+                  (ordered
+                    ? `Snap items in order 1 → ${level.items.length}`
+                    : 'Drag each item to its matching cutout')}
               </AppText>
             </View>
             <PrimaryButton
@@ -457,6 +487,15 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   progressBar: { flex: 1 },
+  relaxedPill: {
+    minWidth: 54,
+    height: 28,
+    borderRadius: Radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.92)',
+    paddingHorizontal: 10,
+  },
   spacer: { flex: 1 },
   bottomRow: {
     flexDirection: 'row',

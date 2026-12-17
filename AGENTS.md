@@ -101,7 +101,45 @@ scripts/
   native libraries out of the APK. If a future feature genuinely needs one, add it as a
   normal dependency in `package.json` and re-run `expo prebuild`.
 
+## Roadmap / TODO workflow (`tasks/`)
+
+Ideas and known work are captured as roadmap files so nothing is forgotten and
+anyone (human or agent) can pick up the next open item. Same model as Monevo.
+
+- **Source of truth:** one file per task — `tasks/TODO-NNN.md` (TOML frontmatter
+  between `+++` fences + markdown body with `## Context` and
+  `## Acceptance criteria`). See `tasks/README.md`.
+- **Generated:** `TODO.md` — a dashboard grouped by status. **Never hand-edit it**;
+  run `bun run todo render`.
+- **Statuses:** `open · wip · done · obsolete`. Priorities `P9` (highest) … `P1`.
+  Buckets: `Correctness · Hardening · Prevention · Security · Performance ·
+  Architecture · Docs · Migration · Cleanup`.
+
+```bash
+bun run todo new --title "<idea>" --bucket Architecture --prio P5 --area "..."
+bun run todo list                 # open items, highest priority first
+bun run todo claim TODO-NNN       # status=wip, agent=$AGENT_ID (fallback: git user.name)
+bun run todo claim TODO-NNN --steal --reason "..."
+bun run todo done TODO-NNN --commit <hash>
+bun run todo render               # regenerate TODO.md
+bun run todo check                # gate: TODO.md fresh + frontmatter valid
+bun run test:roadmap              # roadmap tooling tests (also picked up by bun test)
+```
+
+Rules:
+
+- **Capture immediately** whenever you find a bug, gap or new idea during work:
+  run `bun run todo new`, fill `## Context` and `## Acceptance criteria`, and leave
+  `status = "open"` — **do not claim** on capture.
+- One task per file, `id` always equals the filename; never reuse a number (mark
+  abandoned work `obsolete` instead of deleting it).
+- Claim before working; `done` only after the change is committed/merged.
+- After creating one or more `tasks/TODO-NNN.md` files, summarize what was captured
+  in chat (id, title, priority, bucket, gist of acceptance criteria) and stop — leave
+  the roadmap files **uncommitted** until the user asks to commit/push.
+
 ## Docs
 
 `README.md` (run/build) · `ARCHITECTURE.md` · `GAME_DESIGN.md` · `PERFORMANCE.md` ·
-`ASSET_GUIDE.md` · `AUDIO_GUIDE.md` · `TESTING.md` · `RELEASE_CHECKLIST.md`.
+`ASSET_GUIDE.md` · `AUDIO_GUIDE.md` · `TESTING.md` · `RELEASE_CHECKLIST.md` ·
+`TODO.md` (generated roadmap) · `tasks/` (task source files).
