@@ -16,6 +16,7 @@ interface SettingsState extends SettingsData {
   setRelaxedMode: (value: boolean) => void;
   setLanguage: (value: LanguagePreference) => void;
   resetSettings: () => void;
+  replaceSettings: (settings: SettingsData) => void;
 }
 
 function clamp01(value: number): number {
@@ -66,5 +67,11 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
   },
   resetSettings: () => {
     commit(set, get, { ...DEFAULT_SETTINGS });
+  },
+  replaceSettings: (settings) => {
+    set({ ...settings });
+    const next = pickData(get());
+    audioManager.applySettings(next);
+    void saveSettings(next);
   },
 }));

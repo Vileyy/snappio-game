@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, Share, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/common/AppText';
@@ -16,10 +16,11 @@ import { getCompletedCount, getTotalStars } from '@/game/engine/progression';
 import { THEMES } from '@/game/levels/themes';
 import { useT } from '@/i18n/useTranslation';
 import { audioManager } from '@/services/audio/audio-manager';
+import { createBackup, parseBackup, type BackupError, type BackupSnapshot, type BackupSummary } from '@/services/persistence/backup';
 import { haptics } from '@/services/haptics';
 import { useProgressStore } from '@/stores/progress.store';
 import { useSettingsStore } from '@/stores/settings.store';
-import type { LanguagePreference } from '@/types/game';
+import type { LanguagePreference, SettingsData } from '@/types/game';
 
 const APP_VERSION = '1.0.2';
 const LANGUAGE_OPTIONS: LanguagePreference[] = ['system', 'en', 'vi'];
@@ -30,7 +31,16 @@ export default function SettingsScreen() {
   const settings = useSettingsStore();
   const progress = useProgressStore((s) => s.progress);
   const resetProgress = useProgressStore((s) => s.resetProgress);
+  const replaceProgress = useProgressStore((s) => s.replaceProgress);
+  const replaceSettings = useSettingsStore((s) => s.replaceSettings);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [backupError, setBackupError] = useState<string | null>(null);
+  const [importOpen, setImportOpen] = useState(false);
+  const [importText, setImportText] = useState('');
+  const [importError, setImportError] = useState<BackupError | null>(null);
+  const [pendingBackup, setPendingBackup] = useState<BackupSnapshot | null>(null);
+  const [importSummary, setImportSummary] = useState<BackupSummary | null>(null);
+  const [importDone, setImportDone] = useState(false);
 
   const completed = getCompletedCount(progress);
   const stars = getTotalStars(progress);
@@ -39,6 +49,82 @@ export default function SettingsScreen() {
     resetProgress();
     setConfirmReset(false);
     haptics.light();
+  };
+
+  const currentSettings = (): SettingsData => ({
+    version: settings.version,
+    musicEnabled: settings.musicEnabled,
+    sfxEnabled: settings.sfxEnabled,
+    musicVolume: settings.musicVolume,
+    sfxVolume: settings.sfxVolume,
+    hapticsEnabled: settings.hapticsEnabled,
+    relaxedMode: settings.relaxedMode,
+    language: settings.language,
+  });
+
+  const doExport = async () => {
+    setBackupError(null);
+    try {
+      const message = createBackup(progress, currentSettings(), { appVersion: APP_VERSION });
+      await Share.share({ title: t('settings.backupShareTitle'), message });
+    } catch {
+      setBackupError(t('settings.backupExportFailed'));
+    }
+  };
+
+  const closeImport = () => {
+    setImportOpen(false);
+    setImportText('');
+    setImportError(null);
+    setPendingBackup(null);
+    setImportSummary(null);
+    setImportDone(false);
+  };
+
+  const openImport = () => {
+    setImportText('');
+    setImportError(null);
+    setPendingBackup(null);
+    setImportSummary(null);
+    setImportDone(false);
+    setImportOpen(true);
+  };
+
+  const checkImport = () => {
+    const result = parseBackup(importText);
+    if (!result.ok) {
+      setImportError(result.error);
+      setPendingBackup(null);
+      setImportSummary(null);
+      return;
+    }
+    setImportError(null);
+    setPendingBackup(result.snapshot);
+    setImportSummary(result.summary);
+  };
+
+  const confirmImport = () => {
+    if (!pendingBackup) return;
+    replaceProgress(pendingBackup.progress);
+    replaceSettings(pendingBackup.settings);
+    haptics.light();
+    setPendingBackup(null);
+    setImportDone(true);
+  };
+
+  const backupErrorText = (error: BackupError): string => {
+    switch (error) {
+      case 'invalid-json':
+        return t('settings.backupErrorInvalidJson');
+      case 'invalid-format':
+        return t('settings.backupErrorInvalidFormat');
+      case 'unsupported-version':
+        return t('settings.backupErrorUnsupportedVersion');
+      case 'invalid-progress':
+        return t('settings.backupErrorInvalidProgress');
+      case 'invalid-settings':
+        return t('settings.backupErrorInvalidSettings');
+    }
   };
 
   const languageLabel = (option: LanguagePreference): string =>
@@ -253,6 +339,35 @@ export default function SettingsScreen() {
           </View>
 
           <AppText variant="tiny" color={Palette.inkSoft} style={styles.sectionLabel}>
+            {t('settings.backupSection')}
+          </AppText>
+          <View style={[styles.card, Shadows.soft]}>
+            <AppText variant="body">{t('settings.backupTitle')}</AppText>
+            <AppText variant="caption" color={Palette.inkSoft} style={{ marginTop: 2 }}>
+              {t('settings.backupSubtitle')}
+            </AppText>
+            {backupError && (
+              <AppText variant="caption" color={Palette.danger} style={{ marginTop: Spacing.sm }}>
+                {backupError}
+              </AppText>
+            )}
+            <View style={styles.backupButtons}>
+              <PrimaryButton
+                title={t('settings.backupExport')}
+                onPress={() => void doExport()}
+                variant="ghost"
+                size="md"
+              />
+              <PrimaryButton
+                title={t('settings.backupImport')}
+                onPress={openImport}
+                variant="ghost"
+                size="md"
+              />
+            </View>
+          </View>
+
+          <AppText variant="tiny" color={Palette.inkSoft} style={styles.sectionLabel}>
             {t('settings.aboutSection')}
           </AppText>
           <View style={[styles.card, Shadows.soft]}>
@@ -302,6 +417,102 @@ export default function SettingsScreen() {
             />
           </View>
         </View>
+      </ModalCard>
+
+      <ModalCard visible={importOpen} onRequestClose={closeImport}>
+        {importDone ? (
+          <View style={styles.backupModal}>
+            <AppText variant="title" style={{ textAlign: 'center' }}>
+              {t('settings.backupImportDoneTitle')}
+            </AppText>
+            <AppText variant="body" color={Palette.inkSoft} style={{ textAlign: 'center', marginTop: 8 }}>
+              {t('settings.backupImportDoneBody')}
+            </AppText>
+            <PrimaryButton
+              title={t('settings.backupDone')}
+              onPress={closeImport}
+              variant="coral"
+              size="md"
+              style={{ marginTop: Spacing.xl, alignSelf: 'stretch' }}
+            />
+          </View>
+        ) : pendingBackup && importSummary ? (
+          <View style={styles.backupModal}>
+            <AppText variant="title" style={{ textAlign: 'center' }}>
+              {t('settings.backupImportConfirmTitle')}
+            </AppText>
+            <AppText variant="body" color={Palette.inkSoft} style={{ textAlign: 'center', marginTop: 8 }}>
+              {t('settings.backupImportSummary', {
+                completed: importSummary.completed,
+                total: importSummary.totalLevels,
+                stars: importSummary.stars,
+                maxStars: importSummary.maxStars,
+                date: importSummary.exportedAt.slice(0, 10) || '—',
+              })}
+            </AppText>
+            <View style={styles.modalRow}>
+              <PrimaryButton
+                title={t('common.cancel')}
+                onPress={closeImport}
+                variant="ghost"
+                size="md"
+                style={{ flex: 1 }}
+              />
+              <PrimaryButton
+                title={t('settings.backupImportConfirm')}
+                onPress={confirmImport}
+                variant="coral"
+                size="md"
+                style={{ flex: 1 }}
+              />
+            </View>
+          </View>
+        ) : (
+          <View style={styles.backupModal}>
+            <AppText variant="title" style={{ textAlign: 'center' }}>
+              {t('settings.backupImportTitle')}
+            </AppText>
+            <AppText variant="body" color={Palette.inkSoft} style={{ textAlign: 'center', marginTop: 8 }}>
+              {t('settings.backupImportHint')}
+            </AppText>
+            <TextInput
+              value={importText}
+              onChangeText={(value) => {
+                setImportText(value);
+                if (importError) setImportError(null);
+              }}
+              multiline
+              placeholder={t('settings.backupPlaceholder')}
+              placeholderTextColor={Palette.inkSoft}
+              style={styles.backupInput}
+              textAlignVertical="top"
+              accessibilityLabel={t('settings.backupImportHint')}
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
+            {importError && (
+              <AppText variant="caption" color={Palette.danger} style={{ marginTop: Spacing.sm }}>
+                {backupErrorText(importError)}
+              </AppText>
+            )}
+            <View style={styles.modalRow}>
+              <PrimaryButton
+                title={t('common.cancel')}
+                onPress={closeImport}
+                variant="ghost"
+                size="md"
+                style={{ flex: 1 }}
+              />
+              <PrimaryButton
+                title={t('settings.backupCheck')}
+                onPress={checkImport}
+                variant="coral"
+                size="md"
+                style={{ flex: 1 }}
+              />
+            </View>
+          </View>
+        )}
       </ModalCard>
     </ScreenBackground>
   );
@@ -399,4 +610,19 @@ const styles = StyleSheet.create({
     borderTopColor: Palette.creamDeep,
   },
   modalRow: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.xl, width: '100%' },
+  backupButtons: { marginTop: Spacing.md, gap: Spacing.sm },
+  backupModal: { alignItems: 'center', width: '100%' },
+  backupInput: {
+    alignSelf: 'stretch',
+    marginTop: Spacing.md,
+    minHeight: 120,
+    maxHeight: 200,
+    borderWidth: 1.5,
+    borderColor: Palette.creamDeep,
+    borderRadius: Radius.md,
+    backgroundColor: Palette.cream,
+    padding: 12,
+    color: Palette.ink,
+    fontSize: 13,
+  },
 });

@@ -18,7 +18,7 @@ Bun 1.4.0, cached `bun install --frozen-lockfile`, then `typecheck`, `lint`, `bu
 secrets, and stays fast because it only runs pure tests. The workflow YAML is validated
 by a YAML parser; run `actionlint` locally if available.
 
-## 2. Unit tests (bun:test, 98 tests across 14 files)
+## 2. Unit tests (bun:test, 103 tests across 15 files)
 
 | File | Coverage |
 | --- | --- |
@@ -32,6 +32,7 @@ by a YAML parser; run `actionlint` locally if available.
 | `src/i18n/__tests__/i18n.test.ts` (6) | en/vi key parity, interpolation, English fallback, device-locale detection and preference resolution, full item-label/theme/level Vietnamese coverage |
 | `src/services/__tests__/motion-plan.test.ts` (2) | Reduce Motion plan keeps all animations when off; disables confetti/snap burst/loops/springs/star reveal/splash/toggle motion when on |
 | `src/game/__tests__/content-consistency.test.ts` (4) | Store listing copy blocks quote real level/theme counts (EN + VI), release checklist points to the single source, `GAME_DESIGN` theme table matches `LEVELS`/`THEMES` names, store feature-graphic script uses `TOTAL_LEVELS` |
+| `src/services/persistence/__tests__/backup.test.ts` (5) | Backup snapshot export format/version/date, round-trip and summary counts, sanitizing stars/unlock gaps/volumes, v1 settings migration, rejecting corrupt/wrong-format/future/incomplete backups, source immutability |
 | `scripts/e2e-lib.test.ts` (5) | `wm size`/`wm density` override + physical parsing, system-bar inset parsing from `dumpsys window` frames, FlatBoard WORLD/inset projection, HUD button positions scale with device geometry |
 | `scripts/roadmap.test.mjs` (14) | Roadmap parser/renderer/claim/check tests (`bun run test:roadmap`) |
 | `plugins/__tests__/releaseSigningGradle.test.mjs` (3) | Release signing Gradle injector: env-driven signing config + release guard injected, idempotent prebuild reruns, loud failure on missing template blocks |
@@ -39,10 +40,10 @@ by a YAML parser; run `actionlint` locally if available.
 Current result:
 
 ```
-98 pass
+103 pass
 0 fail
-9560 expect() calls
-Ran 98 tests across 14 files.
+9638 expect() calls
+Ran 103 tests across 15 files.
 ```
 
 Run a single file with `bun test src/game/engine/__tests__/session.test.ts`.
@@ -251,6 +252,15 @@ buttons because uiautomator dumps are unreliable while the countdown runs):
 - [ ] Android back on Home exits, in gameplay opens pause, in modal closes modal.
 - [ ] Airplane mode / no network (game is fully offline).
 - [ ] 20+ stress loops with memory dumps.
+
+### Progress backup QA (Pixel 9 emulator, QA release APK, Android 16)
+
+- Settings showed the Backup card with Export/Import actions; Export opened the system
+  share sheet with the backup JSON title; Import opened the paste modal.
+- Pasting `notjson` and tapping Check showed the localized invalid-JSON error and left
+  current progress untouched; Cancel returned to Settings.
+- Unit tests cover valid snapshot round-trip, clamping/unlock-gap sanitization, v1
+  settings migration, corrupt/future/incomplete backups and source immutability.
 
 ### Localization + first-run tutorial QA (Redmi 12, debug build, Android 15)
 

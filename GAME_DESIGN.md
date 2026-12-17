@@ -141,6 +141,10 @@ auto-complete objects.
 - Per-theme sound/haptics come from `src/game/levels/themeAudio.ts` (4 surface profiles:
   wood, ceramic, fabric, airy; see `AUDIO_GUIDE.md`). Chapters and Tidy Album are pure
   derivations of progress — no new saved fields.
+- Backup: Settings → Backup exports a versioned `snappio-backup` JSON snapshot (progress +
+  settings + app version/date) via the system share sheet; Import validates it through the
+  pure codec, shows a summary, and replaces both stores only after confirmation. All
+  offline — no network, accounts or new native modules.
 - Everything works offline; no backend, ads, purchases or analytics exist in the MVP.
   Future monetization hooks (e.g. rewarded hint ads) can attach at the Hint button and
   level-pack boundary without touching the engine.
