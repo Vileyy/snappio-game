@@ -18,7 +18,7 @@ Bun 1.4.0, cached `bun install --frozen-lockfile`, then `typecheck`, `lint`, `bu
 secrets, and stays fast because it only runs pure tests. The workflow YAML is validated
 by a YAML parser; run `actionlint` locally if available.
 
-## 2. Unit tests (bun:test, 103 tests across 15 files)
+## 2. Unit tests (bun:test, 112 tests across 16 files)
 
 | File | Coverage |
 | --- | --- |
@@ -31,6 +31,7 @@ by a YAML parser; run `actionlint` locally if available.
 | `src/services/persistence/__tests__/codec.test.ts` (13) | Progress round-trip, corrupt JSON/versions/arrays fallback, star/score clamping, impossible unlock gaps dropped, level cap, `tutorialSeen` legacy/default/corrupt handling; settings round-trip/clamping, `relaxedMode` v2 round-trip, v1 → v2 migration, language validation, corrupt field defaults |
 | `src/i18n/__tests__/i18n.test.ts` (6) | en/vi key parity, interpolation, English fallback, device-locale detection and preference resolution, full item-label/theme/level Vietnamese coverage |
 | `src/services/__tests__/motion-plan.test.ts` (2) | Reduce Motion plan keeps all animations when off; disables confetti/snap burst/loops/springs/star reveal/splash/toggle motion when on |
+| `src/game/__tests__/daily.test.ts` (9) | Local date keys, month/year/leap-day shifts, deterministic per-date daily levels with unique reserved ids, 7 unique theme items/tolerance, 60-day scatter clearance, idempotent same-day completion, consecutive/gap streaks + best streak, corrupt/version-mismatch daily codec fallback |
 | `src/game/__tests__/content-consistency.test.ts` (4) | Store listing copy blocks quote real level/theme counts (EN + VI), release checklist points to the single source, `GAME_DESIGN` theme table matches `LEVELS`/`THEMES` names, store feature-graphic script uses `TOTAL_LEVELS` |
 | `src/services/persistence/__tests__/backup.test.ts` (5) | Backup snapshot export format/version/date, round-trip and summary counts, sanitizing stars/unlock gaps/volumes, v1 settings migration, rejecting corrupt/wrong-format/future/incomplete backups, source immutability |
 | `scripts/e2e-lib.test.ts` (5) | `wm size`/`wm density` override + physical parsing, system-bar inset parsing from `dumpsys window` frames, FlatBoard WORLD/inset projection, HUD button positions scale with device geometry |
@@ -40,10 +41,10 @@ by a YAML parser; run `actionlint` locally if available.
 Current result:
 
 ```
-103 pass
+112 pass
 0 fail
-9638 expect() calls
-Ran 103 tests across 15 files.
+11518 expect() calls
+Ran 112 tests across 16 files.
 ```
 
 Run a single file with `bun test src/game/engine/__tests__/session.test.ts`.
@@ -252,6 +253,16 @@ buttons because uiautomator dumps are unreliable while the countdown runs):
 - [ ] Android back on Home exits, in gameplay opens pause, in modal closes modal.
 - [ ] Airplane mode / no network (game is fully offline).
 - [ ] 20+ stress loops with memory dumps.
+
+### Daily Tidy QA (Pixel 9 emulator, QA release APK, Android 16, 2026-12-17)
+
+- Home showed the Daily Tidy card (`Play daily`, theme Dresser Top); tapping opened the
+  7-item daily level with `Daily Tidy` HUD and `0/7`.
+- Snapping all 7 daily items (device-projected drag coordinates) reached the
+  `Daily Tidy Complete` modal; returning Home showed `Done today · Dresser Top`,
+  `Replay today` and `1 day streak`.
+- Next-day rollover, streak gaps and date changes are covered by pure tests; the
+  emulator clock could not be changed without root (`date` not permitted).
 
 ### Progress backup QA (Pixel 9 emulator, QA release APK, Android 16)
 

@@ -82,7 +82,7 @@ export const vi: TranslationDictionary = {
   'settings.privacyPolicy': 'Chính sách bảo mật',
   'settings.resetModalTitle': 'Xoá toàn bộ tiến độ?',
   'settings.resetModalBody':
-    'Thao tác này xoá mọi sao và điểm cao nhất, khoá lại các màn 2–{totalLevels}. Cài đặt âm thanh và rung vẫn được giữ nguyên.',
+    'Thao tác này xoá mọi sao và điểm cao nhất, khoá lại các màn 2–{totalLevels}, và xoá chuỗi Dọn mỗi ngày. Cài đặt âm thanh và rung vẫn được giữ nguyên.',
 
   'settings.backupSection': 'Sao lưu',
   'settings.backupTitle': 'Sao lưu tiến độ',
@@ -107,6 +107,17 @@ export const vi: TranslationDictionary = {
   'settings.backupErrorUnsupportedVersion': 'Phiên bản sao lưu này chưa được hỗ trợ.',
   'settings.backupErrorInvalidProgress': 'Dữ liệu tiến độ trong bản sao lưu bị lỗi hoặc thiếu.',
   'settings.backupErrorInvalidSettings': 'Dữ liệu cài đặt trong bản sao lưu bị lỗi hoặc thiếu.',
+
+  'daily.title': 'Dọn mỗi ngày',
+  'daily.subtitle': 'Khay mới mỗi ngày · {theme}',
+  'daily.doneSubtitle': 'Hôm nay đã xong · {theme}',
+  'daily.play': 'Chơi hôm nay',
+  'daily.replay': 'Chơi lại hôm nay',
+  'daily.streak': 'Chuỗi {count} ngày',
+  'daily.streakBest': 'Kỷ lục: {count}',
+  'daily.completeTitle': 'Hoàn thành thử thách hôm nay',
+  'daily.completeSubtitle': '{theme} · khay hôm nay',
+  'daily.completeBody': 'Mai quay lại nhận khay mới nhé!',
 
   'game.levelLockedTitle': 'Màn đang khoá',
   'game.levelLockedBody': 'Hoàn thành các màn trước để mở khoá Màn {id}.',
