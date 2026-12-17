@@ -11,6 +11,7 @@ interface ProgressState {
   hydrate: (progress: ProgressData) => void;
   completeLevel: (result: Parameters<typeof recordLevelResult>[1]) => ProgressData;
   markTutorialSeen: () => void;
+  replaceProgress: (progress: ProgressData) => void;
   resetProgress: () => void;
 }
 
@@ -33,6 +34,11 @@ export const useProgressStore = create<ProgressState>((set, get) => ({
     const next = { ...current, tutorialSeen: true };
     set({ progress: next });
     void saveProgress(next);
+  },
+
+  replaceProgress: (progress) => {
+    set({ progress });
+    void saveProgress(progress);
   },
 
   resetProgress: () => {
