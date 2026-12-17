@@ -1,12 +1,12 @@
 +++
 id = "TODO-009"
 title = "Respect system Reduce Motion and large font scale"
-status = "open"
+status = "done"
 prio = "P5"
 bucket = "Hardening"
 area = "Accessibility"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "7cc3e95"
 created = "2026-12-17"
 updated = "2026-12-17"
 +++

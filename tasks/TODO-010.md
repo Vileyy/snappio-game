@@ -1,12 +1,12 @@
 +++
 id = "TODO-010"
 title = "Add a first-run tutorial cue for Level 1"
-status = "open"
+status = "done"
 prio = "P5"
 bucket = "Architecture"
 area = "Onboarding"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "7cc3e95"
 created = "2026-12-17"
 updated = "2026-12-17"
 +++

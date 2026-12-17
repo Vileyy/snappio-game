@@ -1,12 +1,12 @@
 +++
 id = "TODO-012"
 title = "Add localization support and Vietnamese strings"
-status = "open"
+status = "done"
 prio = "P4"
 bucket = "Architecture"
 area = "i18n"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "7cc3e95"
 created = "2026-12-17"
 updated = "2026-12-17"
 +++
