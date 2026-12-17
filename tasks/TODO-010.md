@@ -20,15 +20,15 @@ lightweight, non-blocking coach cue on Level 1 helps without changing gameplay.
 
 ## Acceptance criteria
 
-- [ ] **AC-1 —** A fresh install on Level 1 shows a non-blocking coach cue (e.g.
+- [x] **AC-1 —** A fresh install on Level 1 shows a non-blocking coach cue (e.g.
       animated hand/pointer + "Drag each item into its matching cutout") and a Hint
       callout; it disappears after the first successful snap or a Skip tap.
-- [ ] **AC-2 —** Seen state persists across relaunch; existing profiles with saved
+- [x] **AC-2 —** Seen state persists across relaunch; existing profiles with saved
       progress skip the cue; missing/corrupt/old persisted data falls back safely
       via `codec.ts` with unit tests.
-- [ ] **AC-3 —** The cue never intercepts drags or taps, appears only on Level 1,
+- [x] **AC-3 —** The cue never intercepts drags or taps, appears only on Level 1,
       respects Reduce Motion (TODO-009) and works fully offline.
-- [ ] **AC-4 —** Verified on the Redmi 12 with a fresh profile (back up/restore real
+- [x] **AC-4 —** Verified on the Redmi 12 with a fresh profile (back up/restore real
       progress first); screenshot and `TESTING.md` notes added.
 
 ## Notes

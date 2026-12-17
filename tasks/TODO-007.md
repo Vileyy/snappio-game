@@ -21,15 +21,15 @@ have the same guard for pushes and pull requests to `main`.
 
 ## Acceptance criteria
 
-- [ ] **AC-1 —** `.github/workflows/ci.yml` runs on `pull_request` and `push` to
+- [x] **AC-1 —** `.github/workflows/ci.yml` runs on `pull_request` and `push` to
       `main`, installs Bun 1.4.x, runs `bun install --frozen-lockfile`, and needs no
       Android SDK, device or secrets.
-- [ ] **AC-2 —** CI steps run `bun run typecheck`, `bun run lint`, `bun test`
+- [x] **AC-2 —** CI steps run `bun run typecheck`, `bun run lint`, `bun test`
       (covers unit + roadmap tests) and `bun run todo check`; any failure fails the
       job.
-- [ ] **AC-3 —** Workflow YAML is valid (`actionlint` or YAML parse) and documented
+- [x] **AC-3 —** Workflow YAML is valid (`actionlint` or YAML parse) and documented
       in `README.md`/`TESTING.md`.
-- [ ] **AC-4 —** A typical run stays fast (unit tests only, with Bun dependency
+- [x] **AC-4 —** A typical run stays fast (unit tests only, with Bun dependency
       caching) and passes on the current tree once committed.
 
 ## Notes

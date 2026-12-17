@@ -21,16 +21,16 @@ localized UI and Play listing copy without a backend or heavy dependency.
 
 ## Acceptance criteria
 
-- [ ] **AC-1 —** A typed translation module/dictionary covers every user-visible
+- [x] **AC-1 —** A typed translation module/dictionary covers every user-visible
       string: Home, Levels, Settings, Privacy, gameplay HUD/tips/modals, item labels,
       accessibility labels and time/completion copy — no hardcoded English left in
       screens/components.
-- [ ] **AC-2 —** Language defaults to the device locale (`vi` → Vietnamese, else
+- [x] **AC-2 —** Language defaults to the device locale (`vi` → Vietnamese, else
       English), can be switched in Settings, persists across relaunch and applies
       without restarting the app.
-- [ ] **AC-3 —** `en` and `vi` key sets match; missing/unknown locale falls back to
+- [x] **AC-3 —** `en` and `vi` key sets match; missing/unknown locale falls back to
       English; pure tests cover key parity, fallback and item-label mapping.
-- [ ] **AC-4 —** Vietnamese layout verified on the Redmi 12 at font scale 1.0 and
+- [x] **AC-4 —** Vietnamese layout verified on the Redmi 12 at font scale 1.0 and
       1.5 (long labels fit buttons/cards/modals with no clipped primary actions);
       localized store listing copy added to docs; no new native dependency unless
       justified.

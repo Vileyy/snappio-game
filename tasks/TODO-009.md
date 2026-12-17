@@ -21,16 +21,16 @@ should stay clear and usable for both.
 
 ## Acceptance criteria
 
-- [ ] **AC-1 —** A small motion helper reads `AccessibilityInfo.isReduceMotionEnabled()`
+- [x] **AC-1 —** A small motion helper reads `AccessibilityInfo.isReduceMotionEnabled()`
       and listens for `reduceMotionChanged`; when motion is reduced, decorative
       loops/bounces/confetti are skipped or instant while snap/reject/hint feedback
       stays clear via static highlight + sound/haptic.
-- [ ] **AC-2 —** Preference updates live without restart and listeners clean up; no
+- [x] **AC-2 —** Preference updates live without restart and listeners clean up; no
       behaviour change when reduce motion is off.
-- [ ] **AC-3 —** At font scale 1.5 and 2.0 on a 393 dp width, Home, Levels cards with
+- [x] **AC-3 —** At font scale 1.5 and 2.0 on a 393 dp width, Home, Levels cards with
       two-line names, gameplay HUD/tip, pause/completion/time-up modals and Settings
       show no clipped buttons or overlapping text; long content scrolls.
-- [ ] **AC-4 —** Pure motion-decision logic is unit tested; Redmi 12 QA screenshots
+- [x] **AC-4 —** Pure motion-decision logic is unit tested; Redmi 12 QA screenshots
       and checklist results recorded in `TESTING.md`.
 
 ## Notes

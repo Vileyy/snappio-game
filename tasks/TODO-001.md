@@ -26,19 +26,19 @@ plus a real upload key created and stored outside the repository by the user.
 
 ## Acceptance criteria
 
-- [ ] **AC-1 —** User creates a Play upload keystore and stores it with its passwords
+- [x] **AC-1 —** User creates a Play upload keystore and stores it with its passwords
       outside the repo (password manager / secure backup); no secret or keystore is
       committed or printed in logs.
-- [ ] **AC-2 —** An Expo config plugin (registered in `app.json`) injects the
+- [x] **AC-2 —** An Expo config plugin (registered in `app.json`) injects the
       env-driven `SNAPPIO_UPLOAD_*` signing config into `android/app/build.gradle`
       on every prebuild, so `bunx expo prebuild -p android` keeps it.
-- [ ] **AC-3 —** Release builds fail with a clear message when upload env vars are
+- [x] **AC-3 —** Release builds fail with a clear message when upload env vars are
       missing; there is still a documented, explicit local QA path that produces a
       debug-signed APK for device testing without weakening the production guard.
-- [ ] **AC-4 —** `./gradlew bundleRelease` produces an AAB signed with the upload
+- [x] **AC-4 —** `./gradlew bundleRelease` produces an AAB signed with the upload
       certificate (verified with `signingReport` / `apksigner`), version name/code
       match `app.json`, and the file is 16 KB page-size aligned.
-- [ ] **AC-5 —** `RELEASE_CHECKLIST.md` §3 documents the one-time keystore setup,
+- [x] **AC-5 —** `RELEASE_CHECKLIST.md` §3 documents the one-time keystore setup,
       build command and QA exception; local `android/` is regenerated cleanly from
       the plugin.
 
