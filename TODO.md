@@ -2,22 +2,37 @@
 
 # SNAPPIO roadmap
 
-_Generated 2026-12-17 · 20 tasks: 10 open · 10 done_
+_Generated 2026-12-17 · 30 tasks: 1 in progress · 19 open · 10 done_
 
-## Open (10)
+## In progress (1)
 
-| ID       | Prio | Bucket       | Area        | Title                                                                           |
-| -------- | ---- | ------------ | ----------- | ------------------------------------------------------------------------------- |
-| TODO-002 | P8   | Migration    | Release     | Complete Play Console declarations and closed testing                           |
-| TODO-003 | P8   | Correctness  | Store       | Refresh Play store listing copy and screenshots for 60 levels / 20 themes       |
-| TODO-004 | P8   | Hardening    | Release QA  | Verify the signed Play build on a physical device and update release checklist  |
-| TODO-005 | P6   | Docs         | Docs        | Sync GAME_DESIGN, ASSET_GUIDE, TESTING and RELEASE_CHECKLIST with current board |
-| TODO-006 | P6   | Prevention   | Tests       | Add a consistency test for level counts, level names and store copy             |
-| TODO-008 | P5   | Hardening    | QA tooling  | Make adb E2E and stress scripts work on any device resolution                   |
-| TODO-015 | P5   | Cleanup      | Cleanup     | Remove leftover expo-gl config and 3D-era comments                              |
-| TODO-011 | P4   | Architecture | Gameplay    | Add Daily Tidy seeded challenge with streak                                     |
-| TODO-013 | P4   | Architecture | Persistence | Add progress backup export and import                                           |
-| TODO-014 | P3   | Architecture | Content     | Expand with new themed level packs beyond 60                                    |
+| ID       | Prio | Bucket      | Title                                                                     | Agent  | Since      |
+| -------- | ---- | ----------- | ------------------------------------------------------------------------- | ------ | ---------- |
+| TODO-003 | P8   | Correctness | Refresh Play store listing copy and screenshots for 60 levels / 20 themes | Vileyy | 2026-12-17 |
+
+## Open (19)
+
+| ID       | Prio | Bucket       | Area        | Title                                                                               |
+| -------- | ---- | ------------ | ----------- | ----------------------------------------------------------------------------------- |
+| TODO-002 | P8   | Migration    | Release     | Complete Play Console declarations and closed testing                               |
+| TODO-004 | P8   | Hardening    | Release QA  | Verify the signed Play build on a physical device and update release checklist      |
+| TODO-005 | P6   | Docs         | Docs        | Sync GAME_DESIGN, ASSET_GUIDE, TESTING and RELEASE_CHECKLIST with current board     |
+| TODO-006 | P6   | Prevention   | Tests       | Add a consistency test for level counts, level names and store copy                 |
+| TODO-008 | P5   | Hardening    | QA tooling  | Make adb E2E and stress scripts work on any device resolution                       |
+| TODO-015 | P5   | Cleanup      | Cleanup     | Remove leftover expo-gl config and 3D-era comments                                  |
+| TODO-021 | P5   | Architecture | Gameplay    | Add Zen Endless tray mode with random generated levels                              |
+| TODO-025 | P5   | Hardening    | UX          | Soften first time-up with a Relaxed Mode nudge                                      |
+| TODO-027 | P5   | Correctness  | Scoring     | Tighten star and hint rules and count empty-table drops as mistakes                 |
+| TODO-028 | P5   | Architecture | Content     | Add lookalike and duplicate-item difficulty levels                                  |
+| TODO-029 | P5   | Architecture | Content     | Rebalance late-game difficulty curve levels 31–60                                   |
+| TODO-011 | P4   | Architecture | Gameplay    | Add Daily Tidy seeded challenge with streak                                         |
+| TODO-013 | P4   | Architecture | Persistence | Add progress backup export and import                                               |
+| TODO-022 | P4   | Architecture | Gameplay    | Expand twist variety with hidden-silhouette and limited-tray twists                 |
+| TODO-023 | P4   | Architecture | Progression | Give stars a long-term use with unlockable tray palettes and stickers               |
+| TODO-026 | P4   | Architecture | Gameplay    | Add optional Hard Challenge mode with tighter snap, shorter timer and limited hints |
+| TODO-014 | P3   | Architecture | Content     | Expand with new themed level packs beyond 60                                        |
+| TODO-024 | P3   | Architecture | Progression | Add achievements and play-stats derived from progress                               |
+| TODO-030 | P3   | Architecture | Gameplay    | Add time-attack speed medals and escalating Daily/Endless difficulty                |
 
 ## Done (10)
 
