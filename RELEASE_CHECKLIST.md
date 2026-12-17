@@ -11,8 +11,8 @@
 | --- | --- | --- |
 | App name | SNAPPIO | ✅ `app.json` |
 | Android package | `com.snappio.game` | ✅ confirmed by the user — changing after release is impossible |
-| Version name | `1.0.0` | ✅ |
-| Version code | `1` | ✅ |
+| Version name | `1.0.2` | ✅ `app.json` |
+| Version code | `3` | ✅ `app.json` |
 | Orientation | portrait, locked | ✅ |
 | Min SDK | 24 (Android 7.0) | ✅ generated |
 | Target / compile SDK | target 36 (Android 16) / compile 37 | ✅ verified Play requires target ≥36 for new apps since 31 Aug 2026 |
@@ -98,7 +98,7 @@ zipalign -c -P 16 4 android/app/build/outputs/bundle/release/app-release.aab
 ```
 
 The AAB SHA-256 certificate fingerprint must match `keytool -list -v` on the upload
-keystore; version name/code come from `app.json` (`1.0.1` / `2`).
+keystore; version name/code come from `app.json` (`1.0.2` / `3`).
 
 **Local QA release exception:** `SNAPPIO_QA_RELEASE=1 ./gradlew assembleRelease`
 produces a debug-signed APK for device testing. The production guard still refuses
@@ -129,70 +129,22 @@ Requires an `eas.json` with a production profile (add when the account is availa
 | Asset | Status |
 | --- | --- |
 | App icon 512×512 | ✅ derive from `assets/images/icon.png` (`store/icon-512.png` generated) |
-| Feature graphic 1024×500 | ✅ `store/feature-graphic.png` (current 2D copy, 24-bit RGB) |
-| Phone screenshots (min 2, 1080×1920 9:16) | ✅ 5 real release-build captures in `store/screenshots/` (Home, Levels, Gameplay with timer, Complete, Settings with Privacy Policy row) — recapture on a physical device before publishing if possible |
-| Short description (≤80 chars) | ✅ see below |
-| Full description (≤4000 chars) | ✅ see below |
-| Release notes | ✅ see below |
+| Feature graphic 1024×500 | ✅ `store/feature-graphic.png` regenerated from the current 60-level script |
+| Phone screenshots (min 2, 1080×1920 9:16) | ⚠️ 5 files exist in `store/screenshots/` but are **stale captures from the old 30-puzzle build** (Home/Levels still show the old progress total and first 10 room themes) — must recapture from the current 60-level release build on a physical device |
+| Short description (≤80 chars) | ✅ in `store/STORE_LISTING.md` (EN + VI) |
+| Full description (≤4000 chars) | ✅ in `store/STORE_LISTING.md` (EN + VI) |
+| Release notes (v1.0.2) | ✅ in `store/STORE_LISTING.md` |
 | Category | Puzzle / Casual |
 | Tags | puzzle, organizing, relaxing, tidy-up, casual |
 | Contact email / website | ✅ `doanquochieu2104@gmail.com` |
 | Privacy policy URL | ✅ https://vileyy.github.io/snappio-game/privacy/ (also linked in-app at Settings → Privacy Policy) |
 
-### Short description
-```
-Tidy cozy trays: drag, snap and relax. 60 satisfying organizing puzzles.
-```
+### Listing copy (source of truth: `store/STORE_LISTING.md`)
 
-### Full description (draft)
-```
-SNAPPIO is a calm, colorful tidy-up puzzle. Every level is a themed organizer tray —
-a study desk, a kitchen counter, a travel bag — filled with cute objects scattered around.
-Pick one up, drag it to its matching slot and watch it snap into place with a
-satisfying bounce, sparkles and a gentle chime.
-
-• 60 hand-crafted levels across 20 themed rooms
-• Cute illustrated objects you can pick up, drag and snap
-• One-finger, one-hand friendly controls
-• Beat the countdown — 90 seconds on Level 1, tighter every level
-• Helpful hints that show you the right spot
-• Calm original music and satisfying sound effects
-• Save your stars and progress offline
-• No ads, no accounts, no tracking, no purchases
-
-Tidy up. Snap. Relax.
-```
-
-### Release notes (v1.0.0)
-```
-First release! 60 cozy puzzles across 20 rooms. Drag, snap, relax.
-```
-
-### Vietnamese listing copy (draft)
-
-Short description (≤80 chars):
-```
-Dọn gọn góc nhỏ: kéo, xếp khớp và thư giãn. 60 câu đố sắp xếp vui tay.
-```
-
-Full description:
-```
-SNAPPIO là trò chơi xếp gọn thư giãn, màu sắc ấm áp. Mỗi màn là một khay đồ
-theo chủ đề — bàn học, mặt bếp, túi du lịch — với những món đồ xinh xắn nằm rải rác.
-Chạm để nhấc một món, kéo vào ô bóng tương ứng và xem nó khớp vào chỗ với hiệu ứng
-nảy nhẹ, tia lấp lánh và tiếng chuông dịu tai.
-
-• 60 màn thủ công trong 20 căn phòng theo chủ đề
-• Đồ vật minh hoạ dễ thương, kéo thả và xếp khớp bằng một ngón tay
-• Chơi bằng một tay, thoải mái trên điện thoại
-• Đua với đồng hồ đếm ngược hoặc bật Chế độ thư giãn không giới hạn thời gian
-• Gợi ý giúp bạn tìm đúng ô khi bí
-• Nhạc nền thư giãn và hiệu ứng âm thanh dễ chịu
-• Lưu sao và tiến độ khi chơi offline
-• Không quảng cáo, không tài khoản, không theo dõi, không mua trong ứng dụng
-
-Dọn gọn. Xếp khớp. Thư giãn.
-```
+The English and Vietnamese short/full descriptions and release notes are kept verbatim
+in `store/STORE_LISTING.md` (60 levels / 20 themed rooms, Relaxed Mode, Tidy Album,
+order-twist levels, v1.0.2 release notes). Copy them from there into Play Console —
+do not maintain a second copy in this checklist.
 
 ## 6. Declarations (verify against actual behavior)
 
@@ -231,8 +183,9 @@ Console.
 - [x] Verify targetSdk 36 and 16 KB page-size support (ELF alignment + `zipalign -P 16 4`; ran on 16 KB emulator).
 - [x] Check `adb logcat` for zero crashes/JS exceptions during E2E smoke + stress run.
 - [x] Confirm package name `com.snappio.game` with the user.
-- [x] Refresh store icon, feature graphic and screenshots to the current 2D release build; privacy policy linked in app.
-- [x] Version code/name `1` / `1.0.0` matches `app.json` / `build.gradle`.
+- [x] Refresh store icon and feature graphic to the current 60-level copy; privacy policy linked in app.
+- [ ] Recapture the 5 phone screenshots from the current 60-level release build (the existing files predate the 60-level expansion).
+- [x] Version code/name `3` / `1.0.2` matches `app.json` / `build.gradle`.
 - [ ] Install the **signed AAB/APK** on a physical device; complete at least Level 1–3.
 - [ ] Verify audio, haptics, pause, background/foreground, kill+relaunch persistence on a physical device.
 - [ ] Verify no permissions prompt appears (none needed).

@@ -1,6 +1,6 @@
 # SNAPPIO — Google Play listing copy
 
-Package: `com.snappio.game` · Version: 1.0.0 (1) · Category: Puzzle
+Package: `com.snappio.game` · Version: 1.0.2 (3) · Category: Puzzle
 
 ## Title (30 chars max)
 ```
@@ -34,7 +34,7 @@ satisfying bounce, sparkles and a gentle chime.
 Tidy up. Snap. Relax.
 ```
 
-## Release notes — v1.0.0
+## Release notes — v1.0.2
 ```
 First release! 60 cozy puzzles across 20 rooms, with Relaxed Mode, room chapters, a
 Tidy Album of stamps, per-room sound and feel, and order-twist levels. Drag, snap, relax.
@@ -48,6 +48,35 @@ Tidy Album of stamps, per-room sound and feel, and order-twist levels. Drag, sna
 | Feature graphic | `store/feature-graphic.png` | 1024×500 |
 | Phone screenshots | `store/screenshots/01-gameplay.png` … `store/screenshots/05-settings.png` | 1080×1920 (9:16 portrait) |
 
+## Vietnamese listing copy
+
+### Short description (80 chars max)
+```
+Dọn gọn góc nhỏ: kéo, xếp khớp và thư giãn. 60 câu đố sắp xếp vui tay.
+```
+
+### Full description (4000 chars max)
+```
+SNAPPIO là trò chơi xếp gọn thư giãn, màu sắc ấm áp. Mỗi màn là một khay đồ
+theo chủ đề — bàn học, mặt bếp, túi du lịch — với những món đồ xinh xắn nằm rải rác.
+Chạm để nhấc một món, kéo vào ô bóng tương ứng và xem nó khớp vào chỗ với hiệu ứng
+nảy nhẹ, tia lấp lánh và tiếng chuông dịu tai.
+
+• 60 màn thủ công trong 20 căn phòng theo chủ đề, chia thành từng chương phòng
+• Chế độ Thư giãn: tắt đồng hồ đếm ngược và thư giãn theo nhịp của bạn
+• Sưu tầm 20 con dấu căn phòng trong Album Gọn Gàng khi hoàn thành mỗi phòng
+• Đồ vật minh hoạ dễ thương, kéo thả và xếp khớp bằng một ngón tay
+• Chơi một ngón, một tay thoải mái trên điện thoại
+• Thử thách đồng hồ đếm ngược — 90 giây ở màn 1, khó dần mỗi màn
+• Gợi ý giúp bạn tìm đúng ô khi bí
+• Màn thử thách xếp theo thứ tự: xếp đồ theo số cho thêm phần thú vị
+• Nhạc nền thư giãn, âm thanh dễ chịu và rung nhẹ theo từng căn phòng
+• Lưu sao và tiến độ khi chơi offline
+• Không quảng cáo, không tài khoản, không theo dõi, không mua trong ứng dụng
+
+Dọn gọn. Xếp khớp. Thư giãn.
+```
+
 ## Store settings
 
 - Category: Puzzle (alternate: Casual)
@@ -59,4 +88,4 @@ Tidy Album of stamps, per-room sound and feel, and order-twist levels. Drag, sna
 - App access: no login required
 - Privacy policy: https://vileyy.github.io/snappio-game/privacy/ (also linked in the app at Settings → Privacy Policy)
 - Contact email: doanquochieu2104@gmail.com
-- Countries: all (game is offline and localized in English only)
+- Countries: all (game is offline and localized in English and Vietnamese)
