@@ -2,7 +2,7 @@
   "expo": {
     "name": "SNAPPIO",
     "slug": "snappio",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "snappio",
@@ -14,7 +14,7 @@
     },
     "android": {
       "package": "com.snappio.game",
-      "versionCode": 1,
+      "versionCode": 2,
       "adaptiveIcon": {
         "backgroundColor": "#FFE4CC",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
