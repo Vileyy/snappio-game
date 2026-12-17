@@ -1,12 +1,12 @@
 +++
 id = "TODO-003"
 title = "Refresh Play store listing copy and screenshots for 60 levels / 20 themes"
-status = "wip"
+status = "done"
 prio = "P8"
 bucket = "Correctness"
 area = "Store"
 agent = "Vileyy"
-commit = "WIP"
+commit = "446d940"
 created = "2026-12-17"
 updated = "2026-12-17"
 +++

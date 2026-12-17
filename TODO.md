@@ -2,13 +2,7 @@
 
 # SNAPPIO roadmap
 
-_Generated 2026-12-17 · 30 tasks: 1 in progress · 12 open · 17 done_
-
-## In progress (1)
-
-| ID       | Prio | Bucket      | Title                                                                     | Agent  | Since      |
-| -------- | ---- | ----------- | ------------------------------------------------------------------------- | ------ | ---------- |
-| TODO-003 | P8   | Correctness | Refresh Play store listing copy and screenshots for 60 levels / 20 themes | Vileyy | 2026-12-17 |
+_Generated 2026-12-17 · 30 tasks: 12 open · 18 done_
 
 ## Open (12)
 
@@ -27,11 +21,12 @@ _Generated 2026-12-17 · 30 tasks: 1 in progress · 12 open · 17 done_
 | TODO-024 | P3   | Architecture | Progression | Add achievements and play-stats derived from progress                               |
 | TODO-030 | P3   | Architecture | Gameplay    | Add time-attack speed medals and escalating Daily/Endless difficulty                |
 
-## Done (17)
+## Done (18)
 
 | ID       | Prio | Bucket       | Title                                                                           | Commit  |
 | -------- | ---- | ------------ | ------------------------------------------------------------------------------- | ------- |
 | TODO-001 | P9   | Security     | Configure Play upload signing and build the first signed AAB                    | fd8c05c |
+| TODO-003 | P8   | Correctness  | Refresh Play store listing copy and screenshots for 60 levels / 20 themes       | 446d940 |
 | TODO-016 | P7   | Architecture | Add optional Relaxed Mode without the countdown                                 | 02ad788 |
 | TODO-005 | P6   | Docs         | Sync GAME_DESIGN, ASSET_GUIDE, TESTING and RELEASE_CHECKLIST with current board | cb82619 |
 | TODO-006 | P6   | Prevention   | Add a consistency test for level counts, level names and store copy             | 6d4f00c |
