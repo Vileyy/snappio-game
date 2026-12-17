@@ -5,6 +5,8 @@ import { Animated, Easing, Image, Modal, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/common/AppText';
 import { Gradients, Palette, Shadows } from '@/constants/theme';
+import { useT } from '@/i18n/useTranslation';
+import { useMotionPlan } from '@/services/motion';
 
 const LOGO = require('../../../assets/images/splash-icon.png') as number;
 /** Keep the brand moment short: the app must feel instant. */
@@ -22,6 +24,8 @@ export interface SplashOverlayProps {
  * slides up, then the whole overlay fades out into the home screen.
  */
 export function SplashOverlay({ hide, onFinished }: SplashOverlayProps) {
+  const { t } = useT();
+  const motion = useMotionPlan();
   const enter = useRef(new Animated.Value(0)).current;
   const exit = useRef(new Animated.Value(1)).current;
   const pulse = useRef(new Animated.Value(0)).current;
@@ -29,34 +33,48 @@ export function SplashOverlay({ hide, onFinished }: SplashOverlayProps) {
   const finished = useRef(false);
 
   useEffect(() => {
-    Animated.spring(enter, { toValue: 1, useNativeDriver: true, speed: 7, bounciness: 9 }).start();
-    const pulseLoop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulse, { toValue: 1, duration: 1100, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-        Animated.timing(pulse, { toValue: 0, duration: 1100, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-      ]),
-    );
-    pulseLoop.start();
+    if (!motion.splashIntro) {
+      enter.setValue(1);
+      pulse.setValue(0.5);
+    } else {
+      Animated.spring(enter, { toValue: 1, useNativeDriver: true, speed: 7, bounciness: 9 }).start();
+    }
+    let pulseLoop: Animated.CompositeAnimation | null = null;
+    if (motion.pulseLoops) {
+      pulseLoop = Animated.loop(
+        Animated.sequence([
+          Animated.timing(pulse, { toValue: 1, duration: 1100, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+          Animated.timing(pulse, { toValue: 0, duration: 1100, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+        ]),
+      );
+      pulseLoop.start();
+    }
     const timer = setTimeout(() => setMinElapsed(true), MIN_VISIBLE_MS);
     return () => {
-      pulseLoop.stop();
+      pulseLoop?.stop();
       clearTimeout(timer);
     };
-  }, [enter, pulse]);
+  }, [enter, pulse, motion.splashIntro, motion.pulseLoops]);
 
   useEffect(() => {
     if (!hide || !minElapsed) return;
-    Animated.timing(exit, {
-      toValue: 0,
-      duration: EXIT_MS,
-      easing: Easing.in(Easing.quad),
-      useNativeDriver: true,
-    }).start(() => {
-      if (finished.current) return;
-      finished.current = true;
-      onFinished();
-    });
-  }, [exit, hide, minElapsed, onFinished]);
+    if (!motion.reduceMotion) {
+      Animated.timing(exit, {
+        toValue: 0,
+        duration: EXIT_MS,
+        easing: Easing.in(Easing.quad),
+        useNativeDriver: true,
+      }).start(() => {
+        if (finished.current) return;
+        finished.current = true;
+        onFinished();
+      });
+      return;
+    }
+    exit.setValue(0);
+    finished.current = true;
+    onFinished();
+  }, [exit, hide, minElapsed, onFinished, motion.reduceMotion]);
 
   const logoStyle = {
     opacity: enter,
@@ -83,7 +101,7 @@ export function SplashOverlay({ hide, onFinished }: SplashOverlayProps) {
       <Animated.View
         pointerEvents="auto"
         accessibilityRole="progressbar"
-        accessibilityLabel="SNAPPIO is loading"
+        accessibilityLabel={t('splash.loading')}
         style={[styles.root, { opacity: exit }]}
       >
         <LinearGradient colors={Gradients.home} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={StyleSheet.absoluteFill} />
@@ -96,7 +114,7 @@ export function SplashOverlay({ hide, onFinished }: SplashOverlayProps) {
             SNAPPIO
           </AppText>
           <AppText variant="tiny" color={Palette.inkSoft} style={styles.tagline}>
-            Tidy up · Snap · Relax
+            {t('splash.tagline')}
           </AppText>
         </Animated.View>
         <Animated.View style={[styles.sparkle, styles.sparkleOne, sparkleStyle]}>

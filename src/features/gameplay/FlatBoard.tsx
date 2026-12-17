@@ -8,6 +8,7 @@ import type { ThemeDef } from '@/game/levels/themes';
 import { getTrayAssets } from '@/game/levels/tray-assets';
 import { objectIdForIndex } from '@/game/engine/session';
 import { getItemAsset } from '@/game/objects/item-assets';
+import { useMotionPlan } from '@/services/motion';
 import type { LevelDef, LevelLayout } from '@/types/game';
 
 /** World bounds the layout uses, mapped onto the board view. */
@@ -37,6 +38,7 @@ export function FlatBoard({
   onSelect,
 }: FlatBoardProps) {
   const insets = useSafeAreaInsets();
+  const motion = useMotionPlan();
   const [size, setSize] = useState({ w: 1, h: 1 });
   const onLayout = (e: LayoutChangeEvent) => {
     const { width, height } = e.nativeEvent.layout;
@@ -83,7 +85,7 @@ export function FlatBoard({
   useEffect(() => {
     const fresh = Object.keys(placed).filter((id) => !prevPlaced.current[id]);
     prevPlaced.current = placed;
-    if (fresh.length === 0) return;
+    if (fresh.length === 0 || !motion.snapBurst) return;
     const added = fresh.map((id) => {
       const index = Number(id.replace('obj-', ''));
       const target = layout.targets[index];
@@ -94,7 +96,7 @@ export function FlatBoard({
       setBursts((prev) => prev.filter((b) => !added.some((a) => a.id === b.id)));
     }, 750);
     return () => clearTimeout(timer);
-  }, [placed, layout.targets, project]);
+  }, [placed, layout.targets, project, motion.snapBurst]);
 
   return (
     <View style={styles.root} onLayout={onLayout}>
@@ -201,9 +203,8 @@ export function FlatBoard({
         })}
       </View>
 
-      {bursts.map((b) => (
-        <SnapBurst key={b.id} x={b.x} y={b.y} color={theme.accent} />
-      ))}
+      {motion.snapBurst &&
+        bursts.map((b) => <SnapBurst key={b.id} x={b.x} y={b.y} color={theme.accent} />)}
 
       {level.items.map((item, index) => (
         <BoardItem
@@ -287,6 +288,7 @@ interface BoardItemProps {
 }
 
 function BoardItem({ objectId, asset, home, target, project, onDrop, onSelect }: BoardItemProps) {
+  const motion = useMotionPlan();
   const rest = useRef(new Animated.ValueXY({ x: project.x(home.x), y: project.y(home.z) })).current;
   const pan = useRef(new Animated.ValueXY()).current;
   const pop = useRef(new Animated.Value(1)).current;
@@ -296,25 +298,38 @@ function BoardItem({ objectId, asset, home, target, project, onDrop, onSelect }:
   // Bouncy landing when the engine accepts the drop.
   useEffect(() => {
     if (!target) return;
+    if (!motion.itemSprings) {
+      pop.setValue(1);
+      return;
+    }
     pop.setValue(0.72);
     Animated.spring(pop, { toValue: 1, useNativeDriver: false, friction: 4, tension: 180 }).start();
-  }, [pop, target]);
+  }, [pop, target, motion.itemSprings]);
 
   // Scattered items sit tilted; snapped items straighten up in their slot.
   useEffect(() => {
+    const goal = target ? 0 : (home.rotY * 180) / Math.PI;
+    if (!motion.itemSprings) {
+      tilt.setValue(goal);
+      return;
+    }
     Animated.spring(tilt, {
-      toValue: target ? 0 : (home.rotY * 180) / Math.PI,
+      toValue: goal,
       useNativeDriver: false,
       friction: 6,
       tension: 140,
     }).start();
-  }, [tilt, target, home.rotY]);
+  }, [tilt, target, home.rotY, motion.itemSprings]);
 
   // Rest position follows the engine: scattered spot, or the target slot once snapped.
   useEffect(() => {
     const goal = target ? { x: project.x(target.x), y: project.y(target.z) } : { x: project.x(home.x), y: project.y(home.z) };
+    if (!motion.itemSprings) {
+      rest.setValue(goal);
+      return;
+    }
     Animated.spring(rest, { toValue: goal, useNativeDriver: false, speed: 18, bounciness: 7 }).start();
-  }, [rest, project, home.x, home.z, target]);
+  }, [rest, project, home.x, home.z, target, motion.itemSprings]);
 
   const scaleX = project.x(1) - project.x(0);
   const scaleY = project.y(1) - project.y(0);
@@ -331,15 +346,23 @@ function BoardItem({ objectId, asset, home, target, project, onDrop, onSelect }:
       onPanResponderMove: Animated.event([null, { dx: pan.x, dy: pan.y }], { useNativeDriver: false }),
       onPanResponderRelease: (_, gesture) => {
         setLifted(false);
-        Animated.spring(pan, { toValue: { x: 0, y: 0 }, useNativeDriver: false, speed: 20, bounciness: 0 }).start();
+        if (motion.itemSprings) {
+          Animated.spring(pan, { toValue: { x: 0, y: 0 }, useNativeDriver: false, speed: 20, bounciness: 0 }).start();
+        } else {
+          pan.setValue({ x: 0, y: 0 });
+        }
         onDrop(objectId, home.x + gesture.dx / scaleX, home.z + gesture.dy / scaleY);
       },
       onPanResponderTerminate: () => {
         setLifted(false);
-        Animated.spring(pan, { toValue: { x: 0, y: 0 }, useNativeDriver: false }).start();
+        if (motion.itemSprings) {
+          Animated.spring(pan, { toValue: { x: 0, y: 0 }, useNativeDriver: false }).start();
+        } else {
+          pan.setValue({ x: 0, y: 0 });
+        }
       },
       }),
-    [home.x, home.z, objectId, onDrop, onSelect, pan, scaleX, scaleY, target],
+    [home.x, home.z, objectId, onDrop, onSelect, pan, scaleX, scaleY, target, motion.itemSprings],
   );
 
   return (

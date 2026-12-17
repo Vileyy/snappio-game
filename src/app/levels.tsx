@@ -8,6 +8,7 @@ import { RoundButton } from '@/components/common/RoundButton';
 import { ScreenBackground } from '@/components/common/ScreenBackground';
 import { StarRating } from '@/components/common/StarRating';
 import { Gradients, Palette, Radius, Shadows, Spacing } from '@/constants/theme';
+import { useT } from '@/i18n/useTranslation';
 import { TOTAL_LEVELS } from '@/game/constants';
 import { getCompletedCount, getContinueLevelId, getTotalStars, isLevelUnlocked } from '@/game/engine/progression';
 import { buildLevelChapters, type LevelChapter } from '@/game/levels/chapters';
@@ -35,6 +36,7 @@ function buildRows(chapters: LevelChapter[]): LevelsRow[] {
 
 export default function LevelsScreen() {
   const router = useRouter();
+  const { t } = useT();
   const progress = useProgressStore((s) => s.progress);
   const totalStars = getTotalStars(progress);
   const completed = getCompletedCount(progress);
@@ -55,11 +57,11 @@ export default function LevelsScreen() {
     <ScreenBackground colors={Gradients.levels}>
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <View style={styles.header}>
-          <RoundButton glyph="‹" onPress={() => router.back()} accessibilityLabel="Go back" />
+          <RoundButton glyph="‹" onPress={() => router.back()} accessibilityLabel={t('common.back')} />
           <View style={styles.headerText}>
-            <AppText variant="title">Levels</AppText>
+            <AppText variant="title">{t('levels.title')}</AppText>
             <AppText variant="caption" color={Palette.inkSoft}>
-              {completed} of {TOTAL_LEVELS} completed
+              {t('levels.completedCount', { completed, total: TOTAL_LEVELS })}
             </AppText>
           </View>
           <View style={[styles.starPill, Shadows.soft]}>
@@ -105,6 +107,7 @@ export default function LevelsScreen() {
 }
 
 function ChapterHeader({ chapter }: { chapter: LevelChapter }) {
+  const { themeName, themeTagline } = useT();
   return (
     <View style={styles.chapterHeader}>
       <View style={[styles.chapterBadge, { backgroundColor: chapter.accentSoft }]}>
@@ -114,10 +117,10 @@ function ChapterHeader({ chapter }: { chapter: LevelChapter }) {
       </View>
       <View style={styles.chapterText}>
         <AppText variant="label" color={Palette.ink} numberOfLines={1} accessibilityRole="header">
-          {chapter.name}
+          {themeName(chapter.themeId, chapter.name)}
         </AppText>
-        <AppText variant="tiny" color={Palette.inkSoft} numberOfLines={1}>
-          {chapter.tagline}
+        <AppText variant="tiny" color={Palette.inkSoft} numberOfLines={2}>
+          {themeTagline(chapter.themeId, chapter.tagline)}
         </AppText>
       </View>
       <View style={styles.chapterProgress}>
@@ -145,13 +148,17 @@ function LevelCard({
   isNext: boolean;
   onPress: (level: LevelDef, unlocked: boolean) => void;
 }) {
+  const { t, themeName, levelName } = useT();
   const theme = getTheme(level.theme);
+  const localizedName = levelName(level.id, level.name);
   return (
     <Pressable
       onPress={() => onPress(level, unlocked)}
       accessibilityRole="button"
       accessibilityLabel={
-        unlocked ? `Level ${level.id}, ${level.name}, ${saved?.stars ?? 0} stars` : `Level ${level.id}, locked`
+        unlocked
+          ? t('levels.levelStars', { id: level.id, name: localizedName, stars: saved?.stars ?? 0 })
+          : t('levels.levelLocked', { id: level.id })
       }
       style={({ pressed }) => [
         styles.card,
@@ -171,16 +178,16 @@ function LevelCard({
         )}
       </View>
       <AppText variant="tiny" color={unlocked ? theme.accent : Palette.inkFaint} numberOfLines={2}>
-        {theme.name}
+        {themeName(theme.id, theme.name)}
       </AppText>
       <AppText variant="caption" color={unlocked ? Palette.ink : Palette.inkFaint} numberOfLines={2} style={styles.name}>
-        {level.name}
+        {localizedName}
       </AppText>
       {unlocked ? (
         <StarRating stars={saved?.stars ?? 0} size={13} />
       ) : (
         <AppText variant="tiny" color={Palette.inkFaint}>
-          Locked
+          {t('levels.locked')}
         </AppText>
       )}
     </Pressable>

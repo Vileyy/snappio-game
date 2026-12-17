@@ -19,6 +19,7 @@ describe('progress codec', () => {
     const progress = {
       version: PROGRESS_VERSION,
       levels: { '1': validLevel },
+      tutorialSeen: true,
     };
     const parsed = parseProgress(serializeProgress(progress));
     expect(parsed).toEqual(progress);
@@ -97,12 +98,41 @@ describe('settings codec', () => {
       hapticsEnabled: false,
     };
     const parsed = parseSettings(JSON.stringify(v1));
-    expect(parsed).toEqual({ ...v1, version: 2, relaxedMode: false });
+    expect(parsed).toEqual({ ...v1, version: 2, relaxedMode: false, language: 'system' });
   });
 
   test('defaults relaxedMode safely on corrupt values inside v2 payloads', () => {
     const raw = JSON.stringify({ ...DEFAULT_SETTINGS, relaxedMode: 'yes' });
     expect(parseSettings(raw).relaxedMode).toBe(false);
     expect(parseSettings(JSON.stringify({ version: 2 })).relaxedMode).toBe(false);
+  });
+
+  test('round-trips language preference and rejects invalid values', () => {
+    const viSettings = { ...DEFAULT_SETTINGS, language: 'vi' as const };
+    expect(parseSettings(serializeSettings(viSettings)).language).toBe('vi');
+    expect(parseSettings(JSON.stringify({ ...DEFAULT_SETTINGS, language: 'fr' })).language).toBe('system');
+    expect(parseSettings(JSON.stringify({ ...DEFAULT_SETTINGS, language: 42 })).language).toBe('system');
+  });
+});
+
+describe('tutorial flag codec', () => {
+  test('fresh and corrupt progress shows the tutorial (false)', () => {
+    expect(parseProgress(null).tutorialSeen).toBe(false);
+    expect(parseProgress('{corrupt').tutorialSeen).toBe(false);
+    expect(JSON.parse(serializeProgress(createDefaultProgress())).tutorialSeen).toBe(false);
+  });
+
+  test('legacy saves with progress skip the tutorial', () => {
+    const legacy = JSON.stringify({ version: PROGRESS_VERSION, levels: { '1': validLevel } });
+    expect(parseProgress(legacy).tutorialSeen).toBe(true);
+  });
+
+  test('persists seen flag and falls back safely on invalid flag values', () => {
+    const seen = { ...createDefaultProgress(), tutorialSeen: true };
+    expect(parseProgress(serializeProgress(seen)).tutorialSeen).toBe(true);
+    expect(parseProgress(JSON.stringify({ ...seen, tutorialSeen: 'nope' })).tutorialSeen).toBe(false);
+    expect(parseProgress(JSON.stringify({ ...seen, tutorialSeen: 'nope', levels: { '1': validLevel } })).tutorialSeen).toBe(
+      true,
+    );
   });
 });

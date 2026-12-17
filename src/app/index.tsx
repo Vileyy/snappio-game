@@ -13,6 +13,8 @@ import { getCompletedCount, getContinueLevelId, getTotalStars } from '@/game/eng
 import { getLevelById } from '@/game/levels/levels';
 import { THEMES, getTheme } from '@/game/levels/themes';
 import { Gradients, Palette, Radius, Shadows, Spacing } from '@/constants/theme';
+import { useT } from '@/i18n/useTranslation';
+import { useMotionPlan } from '@/services/motion';
 import { audioManager } from '@/services/audio/audio-manager';
 import { haptics } from '@/services/haptics';
 import { useProgressStore } from '@/stores/progress.store';
@@ -21,6 +23,7 @@ const LOGO = require('../../assets/images/icon.png') as number;
 
 export default function HomeScreen() {
   const router = useRouter();
+  const { t, themeName, levelName } = useT();
   const progress = useProgressStore((s) => s.progress);
   const totalStars = getTotalStars(progress);
   const completed = getCompletedCount(progress);
@@ -30,9 +33,14 @@ export default function HomeScreen() {
   const album = summarizeAlbum(buildAlbum(progress));
 
   const intro = useRef(new Animated.Value(0)).current;
+  const motion = useMotionPlan();
   useEffect(() => {
+    if (!motion.springs) {
+      intro.setValue(1);
+      return;
+    }
     Animated.spring(intro, { toValue: 1, useNativeDriver: true, speed: 9, bounciness: 6 }).start();
-  }, [intro]);
+  }, [intro, motion.springs]);
 
   const translateY = intro.interpolate({ inputRange: [0, 1], outputRange: [20, 0] });
 
@@ -68,7 +76,7 @@ export default function HomeScreen() {
                 </AppText>
               </AppText>
             </View>
-            <PrimaryButton title="Settings" onPress={goSettings} variant="ghost" size="sm" />
+            <PrimaryButton title={t('home.settings')} onPress={goSettings} variant="ghost" size="sm" />
           </View>
 
           <Animated.View style={[styles.hero, { opacity: intro, transform: [{ translateY }] }]}>
@@ -79,14 +87,14 @@ export default function HomeScreen() {
               SNAPPIO
             </AppText>
             <AppText variant="tiny" color={Palette.inkSoft} style={styles.tagline}>
-              Tidy up · Snap · Relax
+              {t('splash.tagline')}
             </AppText>
           </Animated.View>
 
           <View style={[styles.progressCard, Shadows.soft]}>
             <View style={styles.progressHeader}>
               <AppText variant="label" color={Palette.ink}>
-                Your tidy progress
+                {t('home.progressTitle')}
               </AppText>
               <AppText variant="label" color={Palette.inkSoft}>
                 {completed}/{TOTAL_LEVELS}
@@ -95,24 +103,29 @@ export default function HomeScreen() {
             <ProgressBar value={completed / TOTAL_LEVELS} color={theme.accent} trackColor={Palette.creamDeep} height={12} />
             <View style={styles.nextRow}>
               <View style={[styles.themeDot, { backgroundColor: theme.accent }]} />
-              <AppText variant="caption" color={Palette.inkSoft} style={{ flex: 1 }} numberOfLines={1}>
-                {completed >= TOTAL_LEVELS ? 'All levels complete — replay for 3 stars!' : `Up next · ${theme.name}: ${continueLevel?.name ?? ''}`}
+              <AppText variant="caption" color={Palette.inkSoft} style={{ flex: 1 }} numberOfLines={2}>
+                {completed >= TOTAL_LEVELS
+                  ? t('home.allComplete')
+                  : t('home.upNext', {
+                      theme: themeName(continueLevel?.theme ?? 'study', theme.name),
+                      level: levelName(continueId, continueLevel?.name ?? ''),
+                    })}
               </AppText>
             </View>
           </View>
 
           <View style={styles.actions}>
             <PrimaryButton
-              title={completed >= TOTAL_LEVELS ? 'Play Again' : `Play · Level ${continueId}`}
+              title={completed >= TOTAL_LEVELS ? t('home.playAgain') : t('home.playLevel', { id: continueId })}
               onPress={goPlay}
               variant="coral"
               size="lg"
               icon={<PlayTriangle />}
               style={styles.playButton}
             />
-            <PrimaryButton title="All Levels" onPress={goLevels} variant="ghost" size="md" />
+            <PrimaryButton title={t('common.allLevels')} onPress={goLevels} variant="ghost" size="md" />
             <PrimaryButton
-              title={`Tidy Album · ${album.stamps}/${album.total} stamps`}
+              title={t('home.albumButton', { stamps: album.stamps, total: album.total })}
               onPress={goAlbum}
               variant="ghost"
               size="md"
@@ -120,7 +133,7 @@ export default function HomeScreen() {
           </View>
 
           <AppText variant="caption" color={Palette.inkFaint} style={styles.footer}>
-            {TOTAL_LEVELS} cozy puzzles · {Object.keys(THEMES).length} themed rooms · works offline
+            {t('home.footer', { levels: TOTAL_LEVELS, themes: Object.keys(THEMES).length })}
           </AppText>
         </ScrollView>
       </SafeAreaView>

@@ -2,6 +2,8 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { Animated, Modal, Pressable, StyleSheet, View } from 'react-native';
 
 import { Palette, Radius, Shadows } from '@/constants/theme';
+import { useT } from '@/i18n/useTranslation';
+import { useMotionPlan } from '@/services/motion';
 
 export interface ModalCardProps {
   visible: boolean;
@@ -12,14 +14,19 @@ export interface ModalCardProps {
 }
 
 export function ModalCard({ visible, onRequestClose, children, dismissOnBackdrop = true }: ModalCardProps) {
+  const { t } = useT();
+  const motion = useMotionPlan();
   const progress = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    if (visible) {
-      progress.setValue(0);
-      Animated.spring(progress, { toValue: 1, useNativeDriver: true, speed: 16, bounciness: 8 }).start();
+    if (!visible) return;
+    if (!motion.springs) {
+      progress.setValue(1);
+      return;
     }
-  }, [visible, progress]);
+    progress.setValue(0);
+    Animated.spring(progress, { toValue: 1, useNativeDriver: true, speed: 16, bounciness: 8 }).start();
+  }, [visible, progress, motion.springs]);
 
   const scale = progress.interpolate({ inputRange: [0, 1], outputRange: [0.86, 1] });
   const opacity = progress.interpolate({ inputRange: [0, 1], outputRange: [0, 1] });
@@ -30,7 +37,7 @@ export function ModalCard({ visible, onRequestClose, children, dismissOnBackdrop
         <Pressable
           style={styles.backdrop}
           onPress={dismissOnBackdrop ? onRequestClose : undefined}
-          accessibilityLabel="Close dialog"
+          accessibilityLabel={t('common.closeDialog')}
           accessibilityRole="button"
         />
         <Animated.View style={[styles.card, { opacity, transform: [{ scale }] }]}>{children}</Animated.View>

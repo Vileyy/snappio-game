@@ -1,0 +1,67 @@
+import { describe, expect, test } from 'bun:test';
+
+import { LEVELS } from '@/game/levels/levels';
+import { THEMES } from '@/game/levels/themes';
+import type { ThemeId } from '@/types/game';
+
+import { ITEM_LABELS_VI, LEVEL_NAMES_VI, THEME_TEXT_VI } from '../content';
+import { DICTIONARIES, levelName, localeFromTag, resolveLocale, themeName, themeTagline, translate } from '../index';
+import { en } from '../en';
+import { vi } from '../vi';
+
+describe('i18n dictionary', () => {
+  test('en and vi key sets match with non-empty strings', () => {
+    const enKeys = Object.keys(en).sort();
+    const viKeys = Object.keys(vi).sort();
+    expect(viKeys).toEqual(enKeys);
+    for (const key of enKeys as (keyof typeof en)[]) {
+      expect(en[key].trim().length).toBeGreaterThan(0);
+      expect(vi[key].trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  test('interpolates params and leaves unknown placeholders intact', () => {
+    expect(translate('en', 'home.playLevel', { id: 7 })).toBe('Play · Level 7');
+    expect(translate('vi', 'home.playLevel', { id: 7 })).toBe('Chơi · Màn 7');
+    expect(translate('vi', 'home.upNext', { theme: 'Bàn Học', level: 'X' })).toBe('Tiếp theo · Bàn Học: X');
+  });
+
+  test('falls back to English for unsupported locales', () => {
+    const unknown = 'fr' as 'en';
+    expect(translate(unknown, 'common.home')).toBe('Home');
+    expect(DICTIONARIES.en['common.reset']).toBe('Reset');
+  });
+
+  test('detects device locale tags and resolves preference', () => {
+    expect(localeFromTag('vi-VN')).toBe('vi');
+    expect(localeFromTag('vi')).toBe('vi');
+    expect(localeFromTag('en-US')).toBe('en');
+    expect(localeFromTag('fr-FR')).toBe('en');
+    expect(localeFromTag(null)).toBe('en');
+    expect(resolveLocale('system', 'vi-VN')).toBe('vi');
+    expect(resolveLocale('en', 'vi-VN')).toBe('en');
+    expect(resolveLocale('vi', 'en-US')).toBe('vi');
+  });
+
+  test('every level item label has a Vietnamese translation', () => {
+    const labels = new Set(LEVELS.flatMap((level) => level.items.map((item) => item.label)));
+    for (const label of labels) {
+      expect(ITEM_LABELS_VI[label]?.trim().length ?? 0).toBeGreaterThan(0);
+    }
+  });
+
+  test('every theme and level has a Vietnamese name and tagline', () => {
+    for (const themeId of Object.keys(THEMES) as ThemeId[]) {
+      expect(THEME_TEXT_VI[themeId]?.name.trim().length ?? 0).toBeGreaterThan(0);
+      expect(THEME_TEXT_VI[themeId]?.tagline.trim().length ?? 0).toBeGreaterThan(0);
+      expect(themeName('vi', themeId, THEMES[themeId].name)).toBe(THEME_TEXT_VI[themeId].name);
+      expect(themeTagline('vi', themeId, THEMES[themeId].tagline)).toBe(THEME_TEXT_VI[themeId].tagline);
+      expect(themeName('en', themeId, THEMES[themeId].name)).toBe(THEMES[themeId].name);
+    }
+    for (const level of LEVELS) {
+      expect(LEVEL_NAMES_VI[level.id]?.trim().length ?? 0).toBeGreaterThan(0);
+      expect(levelName('vi', level.id, level.name)).toBe(LEVEL_NAMES_VI[level.id]);
+      expect(levelName('en', level.id, level.name)).toBe(level.name);
+    }
+  });
+});

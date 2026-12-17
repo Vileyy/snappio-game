@@ -28,6 +28,7 @@ export function RoundButton({ glyph, onPress, accessibilityLabel, size = 46, sty
       ]}
     >
       <AppText
+        allowFontScaling={false}
         style={{
           fontSize: size * 0.46,
           lineHeight: size * 0.6,

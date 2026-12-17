@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Animated, Pressable, StyleSheet } from 'react-native';
 
 import { Palette } from '@/constants/theme';
+import { useMotionPlan } from '@/services/motion';
 
 export interface ToggleSwitchProps {
   value: boolean;
@@ -18,16 +19,21 @@ export function ToggleSwitch({
   accessibilityLabel,
   disabled = false,
 }: ToggleSwitchProps) {
+  const motion = useMotionPlan();
   const anim = useRef(new Animated.Value(value ? 1 : 0)).current;
 
   useEffect(() => {
+    if (!motion.toggleSpring) {
+      anim.setValue(value ? 1 : 0);
+      return;
+    }
     Animated.spring(anim, {
       toValue: value ? 1 : 0,
       useNativeDriver: true,
       speed: 20,
       bounciness: 6,
     }).start();
-  }, [value, anim]);
+  }, [value, anim, motion.toggleSpring]);
 
   const translateX = anim.interpolate({ inputRange: [0, 1], outputRange: [2, 24] });
   const backgroundColor = anim.interpolate({

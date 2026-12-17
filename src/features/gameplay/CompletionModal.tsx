@@ -6,7 +6,9 @@ import { Confetti } from '@/components/common/Confetti';
 import { ModalCard } from '@/components/common/ModalCard';
 import { PrimaryButton } from '@/components/common/PrimaryButton';
 import { Palette, Spacing } from '@/constants/theme';
+import { useT } from '@/i18n/useTranslation';
 import { audioManager } from '@/services/audio/audio-manager';
+import { useMotionPlan } from '@/services/motion';
 import type { LevelDef, LevelResult } from '@/types/game';
 
 export interface CompletionModalProps {
@@ -37,16 +39,30 @@ export function CompletionModal({
   onNext,
   onHome,
 }: CompletionModalProps) {
+  const { t, levelName } = useT();
+  const motion = useMotionPlan();
   const starValues = useRef([new Animated.Value(0), new Animated.Value(0), new Animated.Value(0)]).current;
   const cardAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     if (!visible || !result) return;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    if (!motion.starReveal) {
+      cardAnim.setValue(1);
+      for (let i = 0; i < 3; i++) {
+        starValues[i].setValue(i < result.stars ? 1 : 0.82);
+      }
+      if (result.stars > 0) {
+        timers.push(setTimeout(() => audioManager.playSfx('star'), 220));
+      }
+      return () => {
+        timers.forEach(clearTimeout);
+      };
+    }
     coverAnimations(starValues, 0);
     cardAnim.setValue(0);
     Animated.timing(cardAnim, { toValue: 1, duration: 260, useNativeDriver: true }).start();
 
-    const timers: ReturnType<typeof setTimeout>[] = [];
     for (let i = 0; i < 3; i++) {
       const earned = i < result.stars;
       timers.push(
@@ -64,7 +80,7 @@ export function CompletionModal({
     return () => {
       timers.forEach(clearTimeout);
     };
-  }, [visible, result, starValues, cardAnim]);
+  }, [visible, result, starValues, cardAnim, motion.starReveal]);
 
   if (!result) {
     return <ModalCard visible={false} onRequestClose={onHome}>{null}</ModalCard>;
@@ -78,14 +94,14 @@ export function CompletionModal({
       <Animated.View style={{ opacity: cardAnim, alignItems: 'center' }}>
         <View style={[styles.badge, { backgroundColor: perfect ? Palette.sunSoft : Palette.mintSoft }]}>
           <AppText variant="heading" color={perfect ? '#B8791A' : Palette.success}>
-            {perfect ? 'PERFECT!' : 'NICE WORK!'}
+            {perfect ? t('game.perfect') : t('game.niceWork')}
           </AppText>
         </View>
         <AppText variant="title" style={styles.title}>
-          Level {level.id} Complete
+          {t('game.levelCompleteTitle', { id: level.id })}
         </AppText>
         <AppText variant="body" color={Palette.inkSoft} style={styles.subtitle}>
-          {themeName} · {level.name}
+          {t('game.completionSubtitle', { theme: themeName, level: levelName(level.id, level.name) })}
         </AppText>
 
         <View style={styles.starsRow}>
@@ -95,6 +111,7 @@ export function CompletionModal({
             return (
               <Animated.Text
                 key={i}
+                allowFontScaling={false}
                 style={[
                   styles.star,
                   earned ? styles.starEarned : styles.starEmpty,
@@ -109,7 +126,7 @@ export function CompletionModal({
 
         <View style={styles.scorePill}>
           <AppText variant="label" color={Palette.inkSoft}>
-            SCORE
+            {t('game.score')}
           </AppText>
           <AppText variant="title" color={Palette.coralDark}>
             {result.score}
@@ -117,23 +134,23 @@ export function CompletionModal({
         </View>
 
         <View style={styles.statsRow}>
-          <Stat label="Moves" value={String(result.moves)} />
-          <Stat label="Time" value={formatTime(result.timeMs)} />
-          <Stat label="Hints" value={String(result.hintsUsed)} />
+          <Stat label={t('game.moves')} value={String(result.moves)} />
+          <Stat label={t('game.time')} value={formatTime(result.timeMs)} />
+          <Stat label={t('game.hints')} value={String(result.hintsUsed)} />
         </View>
 
         {hasNext ? (
-          <PrimaryButton title="Next Level" onPress={onNext} variant="coral" size="lg" style={styles.full} />
+          <PrimaryButton title={t('game.nextLevel')} onPress={onNext} variant="coral" size="lg" style={styles.full} />
         ) : (
           <View style={styles.finishedBox}>
             <AppText variant="label" color={Palette.success} style={{ textAlign: 'center' }}>
-              You finished every SNAPPIO level! Replay any level to earn more stars.
+              {t('game.finishedAll')}
             </AppText>
           </View>
         )}
         <View style={styles.row}>
-          <PrimaryButton title="Replay" onPress={onReplay} variant="sun" size="md" style={styles.flex} />
-          <PrimaryButton title="Home" onPress={onHome} variant="ghost" size="md" style={styles.flex} />
+          <PrimaryButton title={t('game.replay')} onPress={onReplay} variant="sun" size="md" style={styles.flex} />
+          <PrimaryButton title={t('common.home')} onPress={onHome} variant="ghost" size="md" style={styles.flex} />
         </View>
       </Animated.View>
     </ModalCard>

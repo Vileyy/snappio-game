@@ -3,7 +3,7 @@ import { create } from 'zustand';
 import { DEFAULT_SETTINGS } from '@/services/persistence/codec';
 import { saveSettings } from '@/services/persistence/storage';
 import { audioManager } from '@/services/audio/audio-manager';
-import type { SettingsData } from '@/types/game';
+import type { LanguagePreference, SettingsData } from '@/types/game';
 
 interface SettingsState extends SettingsData {
   hydrated: boolean;
@@ -14,6 +14,7 @@ interface SettingsState extends SettingsData {
   setSfxVolume: (value: number) => void;
   setHapticsEnabled: (value: boolean) => void;
   setRelaxedMode: (value: boolean) => void;
+  setLanguage: (value: LanguagePreference) => void;
   resetSettings: () => void;
 }
 
@@ -30,6 +31,7 @@ function pickData(state: SettingsState): SettingsData {
     sfxVolume: state.sfxVolume,
     hapticsEnabled: state.hapticsEnabled,
     relaxedMode: state.relaxedMode,
+    language: state.language,
   };
 }
 
@@ -58,6 +60,10 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
   setSfxVolume: (value) => commit(set, get, { sfxVolume: clamp01(value) }),
   setHapticsEnabled: (value) => commit(set, get, { hapticsEnabled: value }),
   setRelaxedMode: (value) => commit(set, get, { relaxedMode: value }),
+  setLanguage: (value) => {
+    set({ language: value });
+    void saveSettings(pickData(get()));
+  },
   resetSettings: () => {
     commit(set, get, { ...DEFAULT_SETTINGS });
   },

@@ -4,6 +4,7 @@ import { Animated, Pressable, StyleSheet, View, type StyleProp, type ViewStyle }
 
 import { AppText } from '@/components/common/AppText';
 import { Gradients, Palette, Radius, Shadows } from '@/constants/theme';
+import { useMotionPlan } from '@/services/motion';
 
 type Variant = 'coral' | 'mint' | 'sun' | 'lavender' | 'ghost';
 
@@ -45,16 +46,19 @@ export function PrimaryButton({
   accessibilityLabel,
 }: PrimaryButtonProps) {
   const scale = useRef(new Animated.Value(1)).current;
+  const motion = useMotionPlan();
 
   const pressIn = () => {
+    if (!motion.springs) return;
     Animated.spring(scale, { toValue: 0.955, useNativeDriver: true, speed: 40, bounciness: 0 }).start();
   };
   const pressOut = () => {
+    if (!motion.springs) return;
     Animated.spring(scale, { toValue: 1, useNativeDriver: true, speed: 22, bounciness: 10 }).start();
   };
 
   const height = size === 'lg' ? 62 : size === 'md' ? 52 : 42;
-  const paddingH = size === 'lg' ? 28 : size === 'md' ? 22 : 16;
+  const paddingH = size === 'lg' ? 24 : size === 'md' ? 14 : 14;
   const fontSizeStyle = size === 'lg' ? styles.textLg : size === 'md' ? styles.textMd : styles.textSm;
 
   return (

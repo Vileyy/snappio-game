@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/common/AppText';
 import { Palette } from '@/constants/theme';
+import { useT } from '@/i18n/useTranslation';
 
 export interface StarRatingProps {
   stars: number;
@@ -12,12 +13,14 @@ export interface StarRatingProps {
 }
 
 export function StarRating({ stars, size = 18, max = 3, dimUnfilled = true }: StarRatingProps) {
+  const { t } = useT();
   const items = [];
   for (let i = 0; i < max; i++) {
     const filled = i < stars;
     items.push(
       <AppText
         key={i}
+        allowFontScaling={false}
         style={[
           styles.star,
           { fontSize: size, lineHeight: size * 1.15 },
@@ -29,7 +32,7 @@ export function StarRating({ stars, size = 18, max = 3, dimUnfilled = true }: St
     );
   }
   return (
-    <View style={styles.row} accessibilityLabel={`${stars} of ${max} stars`}>
+    <View style={styles.row} accessibilityLabel={t('levels.starsA11y', { stars, max })}>
       {items}
     </View>
   );

@@ -74,9 +74,13 @@ export interface LevelProgress {
   timesPlayed: number;
 }
 
+export type LanguagePreference = 'system' | 'en' | 'vi';
+
 export interface ProgressData {
   version: number;
   levels: Record<string, LevelProgress>;
+  /** True once the Level 1 first-run coach cue has been completed or skipped. */
+  tutorialSeen?: boolean;
 }
 
 export interface SettingsData {
@@ -87,6 +91,7 @@ export interface SettingsData {
   sfxVolume: number;
   hapticsEnabled: boolean;
   relaxedMode: boolean;
+  language: LanguagePreference;
 }
 
 export interface LevelResult {

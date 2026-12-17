@@ -29,7 +29,9 @@ import { CompletionModal } from '@/features/gameplay/CompletionModal';
 import { CountdownPill } from '@/features/gameplay/CountdownPill';
 import { PauseModal } from '@/features/gameplay/PauseModal';
 import { TimeUpModal } from '@/features/gameplay/TimeUpModal';
+import { TutorialCoach } from '@/features/gameplay/TutorialCoach';
 import { Palette, Radius, Shadows } from '@/constants/theme';
+import { useT } from '@/i18n/useTranslation';
 import { audioManager } from '@/services/audio/audio-manager';
 import { haptics } from '@/services/haptics';
 import { useProgressStore } from '@/stores/progress.store';
@@ -41,16 +43,22 @@ export default function GameScreen() {
   const levelId = Number(Array.isArray(params.id) ? params.id[0] : params.id);
   const level = Number.isInteger(levelId) ? getLevelById(levelId) : undefined;
   const router = useRouter();
+  const { t } = useT();
   const progress = useProgressStore((s) => s.progress);
 
   if (level && !isLevelUnlocked(progress, level.id)) {
     return (
       <View style={styles.invalidRoot}>
-        <AppText variant="title">Level locked</AppText>
+        <AppText variant="title">{t('game.levelLockedTitle')}</AppText>
         <AppText variant="body" color={Palette.inkSoft} style={{ marginTop: 8, marginBottom: 20, textAlign: 'center' }}>
-          Finish the earlier levels to unlock Level {level.id}.
+          {t('game.levelLockedBody', { id: level.id })}
         </AppText>
-        <PrimaryButton title="Back to Levels" onPress={() => router.replace('/levels')} variant="coral" size="md" />
+        <PrimaryButton
+          title={t('game.backToLevels')}
+          onPress={() => router.replace('/levels')}
+          variant="coral"
+          size="md"
+        />
       </View>
     );
   }
@@ -58,11 +66,16 @@ export default function GameScreen() {
   if (!level) {
     return (
       <View style={styles.invalidRoot}>
-        <AppText variant="title">Level not found</AppText>
+        <AppText variant="title">{t('game.levelNotFoundTitle')}</AppText>
         <AppText variant="body" color={Palette.inkSoft} style={{ marginTop: 8, marginBottom: 20 }}>
-          That level does not exist yet.
+          {t('game.levelNotFoundBody')}
         </AppText>
-        <PrimaryButton title="Back to Levels" onPress={() => router.replace('/levels')} variant="coral" size="md" />
+        <PrimaryButton
+          title={t('game.backToLevels')}
+          onPress={() => router.replace('/levels')}
+          variant="coral"
+          size="md"
+        />
       </View>
     );
   }
@@ -74,8 +87,13 @@ function GameLevel({ level }: { level: LevelDef }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const layout = useMemo(() => generateLevelLayout(level), [level]);
+  const { t, itemLabel, themeName, levelName } = useT();
+  const localizedThemeName = themeName(theme.id, theme.name);
+  const localizedLevelName = levelName(level.id, level.name);
 
   const progress = useProgressStore((s) => s.progress);
+  const markTutorialSeen = useProgressStore((s) => s.markTutorialSeen);
+  const tutorialSeen = progress.tutorialSeen === true;
   const relaxedMode = useSettingsStore((s) => s.relaxedMode);
   const nextLevelId = getNextLevelId(progress, level.id, TOTAL_LEVELS);
 
@@ -183,6 +201,7 @@ function GameLevel({ level }: { level: LevelDef }) {
 
       if (outcome.result === 'snap') {
         setPlaced((prev) => ({ ...prev, [objectId]: true }));
+        if (level.id === 1) markTutorialSeen();
         audioManager.playThemeSfx(level.theme, 'snap');
         audioManager.playThemeSfx(level.theme, 'correct');
         haptics[themeAudio.haptic]();
@@ -198,7 +217,7 @@ function GameLevel({ level }: { level: LevelDef }) {
         if (outcome.mistake) haptics.warning();
       }
     },
-    [level, layout, clearHintTimer, showCompletion, themeAudio.haptic],
+    [level, layout, clearHintTimer, showCompletion, themeAudio.haptic, markTutorialSeen],
   );
 
   const onHint = useCallback(() => {
@@ -211,17 +230,18 @@ function GameLevel({ level }: { level: LevelDef }) {
     haptics.light();
     const index = objectIndexFromId(hint.objectId);
     const item = level.items[index];
+    const localizedItem = itemLabel(item.label).toLowerCase();
     setHintLabel(
       ordered
-        ? `Next up: the ${item.label.toLowerCase()} goes in slot ${index + 1}`
-        : `Look for the glowing cutout for the ${item.label.toLowerCase()}`,
+        ? t('game.hintOrder', { item: localizedItem, n: index + 1 })
+        : t('game.hintLook', { item: localizedItem }),
     );
     clearHintTimer();
     hintTimerRef.current = setTimeout(() => {
       setHintLabel(null);
       setHintObjectId(null);
     }, 3800);
-  }, [level, clearHintTimer, ordered]);
+  }, [level, clearHintTimer, ordered, itemLabel, t]);
 
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => {
@@ -278,6 +298,7 @@ function GameLevel({ level }: { level: LevelDef }) {
   }, []);
 
   const progressValue = hud.total > 0 ? hud.placed / hud.total : 0;
+  const showTutorial = level.id === 1 && !tutorialSeen && !paused && !completionVisible && !failed;
 
   return (
     <View style={styles.root}>
@@ -309,7 +330,7 @@ function GameLevel({ level }: { level: LevelDef }) {
             onPress={openPause}
             style={({ pressed }) => [styles.roundButton, Shadows.soft, pressed && styles.pressed]}
             accessibilityRole="button"
-            accessibilityLabel="Pause game"
+            accessibilityLabel={t('game.pauseA11y')}
             hitSlop={8}
           >
             <View style={styles.pauseBar} />
@@ -318,11 +339,11 @@ function GameLevel({ level }: { level: LevelDef }) {
 
           <View style={[styles.levelPill, Shadows.soft]}>
             <AppText variant="label" color={Palette.ink} numberOfLines={1}>
-              Level {level.id}
+              {t('game.levelTitle', { id: level.id })}
             </AppText>
             <View style={[styles.dot, { backgroundColor: theme.accent }]} />
             <AppText variant="caption" color={Palette.inkSoft} numberOfLines={1} style={styles.themeName}>
-              {theme.name}
+              {localizedThemeName}
             </AppText>
           </View>
 
@@ -340,7 +361,7 @@ function GameLevel({ level }: { level: LevelDef }) {
           {relaxedMode ? (
             <View style={styles.relaxedPill}>
               <AppText variant="caption" color={Palette.inkSoft}>
-                {hud.total - hud.placed} to go
+                {t('game.remaining', { count: hud.total - hud.placed })}
               </AppText>
             </View>
           ) : (
@@ -364,26 +385,28 @@ function GameLevel({ level }: { level: LevelDef }) {
               <AppText variant="label" color={hintLabel ? theme.accent : Palette.ink} style={styles.tipText}>
                 {hintLabel ??
                   (ordered
-                    ? `Snap items in order 1 → ${level.items.length}`
-                    : 'Drag each item to its matching cutout')}
+                    ? t('game.orderTip', { count: level.items.length })
+                    : t('game.dragTip'))}
               </AppText>
             </View>
             <PrimaryButton
-              title="Hint"
+              title={t('game.hintButton')}
               onPress={onHint}
               variant="sun"
               size="md"
               icon={<AppText variant="button" color="#5A3A12">✦</AppText>}
-              accessibilityLabel="Show a hint"
+              accessibilityLabel={t('game.hintButtonA11y')}
             />
           </View>
         )}
       </View>
 
+      {showTutorial && <TutorialCoach accent={theme.accent} onSkip={markTutorialSeen} />}
+
       <PauseModal
         visible={paused && !completionVisible}
-        levelTitle={level.name}
-        themeName={theme.name}
+        levelTitle={localizedLevelName}
+        themeName={localizedThemeName}
         accent={theme.accent}
         placed={hud.placed}
         total={hud.total}
@@ -396,7 +419,7 @@ function GameLevel({ level }: { level: LevelDef }) {
         visible={completionVisible}
         result={result}
         level={level}
-        themeName={theme.name}
+        themeName={localizedThemeName}
         hasNext={nextLevelId !== null}
         onReplay={restart}
         onNext={goNext}
@@ -406,7 +429,7 @@ function GameLevel({ level }: { level: LevelDef }) {
       <TimeUpModal
         visible={failed && !completionVisible}
         levelId={level.id}
-        levelTitle={level.name}
+        levelTitle={localizedLevelName}
         placed={hud.placed}
         total={hud.total}
         onRetry={restart}

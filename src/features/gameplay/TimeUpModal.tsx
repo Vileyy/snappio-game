@@ -4,6 +4,7 @@ import { AppText } from '@/components/common/AppText';
 import { ModalCard } from '@/components/common/ModalCard';
 import { PrimaryButton } from '@/components/common/PrimaryButton';
 import { Palette, Spacing } from '@/constants/theme';
+import { useT } from '@/i18n/useTranslation';
 
 export interface TimeUpModalProps {
   visible: boolean;
@@ -24,6 +25,7 @@ export function TimeUpModal({
   onRetry,
   onHome,
 }: TimeUpModalProps) {
+  const { t } = useT();
   return (
     <ModalCard visible={visible} onRequestClose={onHome} dismissOnBackdrop={false}>
       <View style={styles.content}>
@@ -33,16 +35,16 @@ export function TimeUpModal({
           </AppText>
         </View>
         <AppText variant="title" style={styles.title}>
-          Time&apos;s up!
+          {t('game.timeUpTitle')}
         </AppText>
         <AppText variant="body" color={Palette.inkSoft} style={styles.subtitle}>
-          Level {levelId} · {levelTitle}
+          {t('game.levelSubtitle', { id: levelId, title: levelTitle })}
         </AppText>
         <AppText variant="body" color={Palette.inkSoft} style={styles.subtitle}>
-          You organized {placed} of {total} items. Give it another go!
+          {t('game.timeUpBody', { placed, total })}
         </AppText>
-        <PrimaryButton title="Try Again" onPress={onRetry} variant="coral" size="lg" style={styles.full} />
-        <PrimaryButton title="Home" onPress={onHome} variant="ghost" size="md" style={styles.home} />
+        <PrimaryButton title={t('game.tryAgain')} onPress={onRetry} variant="coral" size="lg" style={styles.full} />
+        <PrimaryButton title={t('common.home')} onPress={onHome} variant="ghost" size="md" style={styles.home} />
       </View>
     </ModalCard>
   );

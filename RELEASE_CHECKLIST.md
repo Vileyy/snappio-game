@@ -137,6 +137,32 @@ Tidy up. Snap. Relax.
 First release! 60 cozy puzzles across 20 rooms. Drag, snap, relax.
 ```
 
+### Vietnamese listing copy (draft)
+
+Short description (≤80 chars):
+```
+Dọn gọn góc nhỏ: kéo, xếp khớp và thư giãn. 60 câu đố sắp xếp vui tay.
+```
+
+Full description:
+```
+SNAPPIO là trò chơi xếp gọn thư giãn, màu sắc ấm áp. Mỗi màn là một khay đồ
+theo chủ đề — bàn học, mặt bếp, túi du lịch — với những món đồ xinh xắn nằm rải rác.
+Chạm để nhấc một món, kéo vào ô bóng tương ứng và xem nó khớp vào chỗ với hiệu ứng
+nảy nhẹ, tia lấp lánh và tiếng chuông dịu tai.
+
+• 60 màn thủ công trong 20 căn phòng theo chủ đề
+• Đồ vật minh hoạ dễ thương, kéo thả và xếp khớp bằng một ngón tay
+• Chơi bằng một tay, thoải mái trên điện thoại
+• Đua với đồng hồ đếm ngược hoặc bật Chế độ thư giãn không giới hạn thời gian
+• Gợi ý giúp bạn tìm đúng ô khi bí
+• Nhạc nền thư giãn và hiệu ứng âm thanh dễ chịu
+• Lưu sao và tiến độ khi chơi offline
+• Không quảng cáo, không tài khoản, không theo dõi, không mua trong ứng dụng
+
+Dọn gọn. Xếp khớp. Thư giãn.
+```
+
 ## 6. Declarations (verify against actual behavior)
 
 | Declaration | Answer |

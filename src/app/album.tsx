@@ -7,11 +7,13 @@ import { AppText } from '@/components/common/AppText';
 import { RoundButton } from '@/components/common/RoundButton';
 import { ScreenBackground } from '@/components/common/ScreenBackground';
 import { Gradients, Palette, Radius, Shadows, Spacing } from '@/constants/theme';
+import { useT } from '@/i18n/useTranslation';
 import { buildAlbum, summarizeAlbum, type AlbumEntry } from '@/game/album';
 import { useProgressStore } from '@/stores/progress.store';
 
 export default function AlbumScreen() {
   const router = useRouter();
+  const { t } = useT();
   const progress = useProgressStore((s) => s.progress);
   const entries = useMemo(() => buildAlbum(progress), [progress]);
   const summary = useMemo(() => summarizeAlbum(entries), [entries]);
@@ -21,11 +23,11 @@ export default function AlbumScreen() {
     <ScreenBackground colors={Gradients.levels}>
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <View style={styles.header}>
-          <RoundButton glyph="‹" onPress={() => router.back()} accessibilityLabel="Go back" />
+          <RoundButton glyph="‹" onPress={() => router.back()} accessibilityLabel={t('common.back')} />
           <View style={styles.headerText}>
-            <AppText variant="title">Tidy Album</AppText>
+            <AppText variant="title">{t('album.title')}</AppText>
             <AppText variant="caption" color={Palette.inkSoft}>
-              {summary.stamps} of {summary.total} room stamps earned
+              {t('album.stampsSummary', { stamps: summary.stamps, total: summary.total })}
             </AppText>
           </View>
           <View style={[styles.stampPill, Shadows.soft]}>
@@ -62,18 +64,19 @@ function AlbumHint({
   summary: { stamps: number; total: number; nextThemeId: string | null };
   nextEntry: AlbumEntry | null;
 }) {
+  const { t, themeName } = useT();
   let title: string;
   let body: string;
   if (summary.stamps === 0) {
-    title = 'Your stamp album is waiting';
-    body = 'Complete all 3 levels in a room to earn its stamp. Start with Study Desk!';
+    title = t('album.hintEmptyTitle');
+    body = t('album.hintEmptyBody');
   } else if (nextEntry) {
     const remaining = nextEntry.levels.length - nextEntry.completedCount;
-    title = `Next stamp · ${nextEntry.name}`;
-    body = `Tidy ${remaining} more ${remaining === 1 ? 'level' : 'levels'} in this room to fill the page.`;
+    title = t('album.hintNextTitle', { name: themeName(nextEntry.themeId, nextEntry.name) });
+    body = t(remaining === 1 ? 'album.hintNextBodyOne' : 'album.hintNextBodyMany', { count: remaining });
   } else {
-    title = 'Every room stamped!';
-    body = 'Your whole home is tidy. Replay any room for 3 stars and admire your collection.';
+    title = t('album.hintDoneTitle');
+    body = t('album.hintDoneBody');
   }
   return (
     <View style={[styles.hintCard, Shadows.soft]}>
@@ -88,14 +91,24 @@ function AlbumHint({
 }
 
 function AlbumCard({ entry, isNext }: { entry: AlbumEntry; isNext: boolean }) {
+  const { t, themeName, themeTagline } = useT();
   const status = entry.stampEarned
-    ? 'Stamped'
+    ? t('album.statusStamped')
     : !entry.unlocked
-      ? 'Locked'
+      ? t('album.statusLocked')
       : entry.completedCount > 0
-        ? 'In progress'
-        : 'Ready to tidy';
-  const label = `${entry.name}, ${status}, ${entry.completedCount} of ${entry.levels.length} levels, ${entry.stars} of ${entry.maxStars} stars${entry.stampEarned ? ', stamp earned' : ''}`;
+        ? t('album.statusInProgress')
+        : t('album.statusReady');
+  const name = themeName(entry.themeId, entry.name);
+  const label =
+    t('album.cardA11y', {
+      name,
+      status,
+      completed: entry.completedCount,
+      total: entry.levels.length,
+      stars: entry.stars,
+      maxStars: entry.maxStars,
+    }) + (entry.stampEarned ? t('album.stampEarned') : '');
 
   return (
     <View
@@ -135,25 +148,31 @@ function AlbumCard({ entry, isNext }: { entry: AlbumEntry; isNext: boolean }) {
       <View style={styles.cardText}>
         <View style={styles.cardTitleRow}>
           <AppText variant="label" color={Palette.ink} style={styles.cardTitle}>
-            {entry.name}
+            {name}
           </AppText>
           {isNext && (
             <View style={[styles.nextPill, { backgroundColor: entry.accentSoft }]}>
               <AppText variant="tiny" color={entry.accent}>
-                NEXT
+                {t('album.next')}
               </AppText>
             </View>
           )}
         </View>
         <AppText variant="caption" color={Palette.inkSoft} style={styles.blurb}>
-          {entry.blurb}
+          {themeTagline(entry.themeId, entry.blurb)}
         </AppText>
         <AppText
           variant="tiny"
           color={entry.stampEarned ? Palette.success : Palette.inkSoft}
           style={styles.status}
         >
-          {status} · {entry.completedCount}/{entry.levels.length} levels · ★ {entry.stars}/{entry.maxStars}
+          {t('album.meta', {
+            status,
+            completed: entry.completedCount,
+            total: entry.levels.length,
+            stars: entry.stars,
+            maxStars: entry.maxStars,
+          })}
         </AppText>
       </View>
     </View>

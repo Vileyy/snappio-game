@@ -5,6 +5,7 @@ import { ModalCard } from '@/components/common/ModalCard';
 import { PrimaryButton } from '@/components/common/PrimaryButton';
 import { ProgressBar } from '@/components/common/ProgressBar';
 import { Palette, Spacing } from '@/constants/theme';
+import { useT } from '@/i18n/useTranslation';
 
 export interface PauseModalProps {
   visible: boolean;
@@ -29,6 +30,7 @@ export function PauseModal({
   onRestart,
   onHome,
 }: PauseModalProps) {
+  const { t } = useT();
   return (
     <ModalCard visible={visible} onRequestClose={onResume}>
       <View style={styles.content}>
@@ -38,7 +40,7 @@ export function PauseModal({
           </AppText>
         </View>
         <AppText variant="title" style={styles.title}>
-          Paused
+          {t('game.pauseTitle')}
         </AppText>
         <AppText variant="body" color={Palette.inkSoft} style={styles.subtitle}>
           {themeName} · {levelTitle}
@@ -47,7 +49,7 @@ export function PauseModal({
         <View style={styles.progressBox}>
           <View style={styles.progressLabelRow}>
             <AppText variant="label" color={Palette.inkSoft}>
-              Organized
+              {t('game.organized')}
             </AppText>
             <AppText variant="label" color={Palette.ink}>
               {placed} / {total}
@@ -56,10 +58,10 @@ export function PauseModal({
           <ProgressBar value={total > 0 ? placed / total : 0} color={accent} trackColor={Palette.creamDeep} height={10} />
         </View>
 
-        <PrimaryButton title="Resume" onPress={onResume} variant="coral" size="lg" style={styles.full} />
+        <PrimaryButton title={t('game.resume')} onPress={onResume} variant="coral" size="lg" style={styles.full} />
         <View style={styles.row}>
-          <PrimaryButton title="Restart" onPress={onRestart} variant="sun" size="md" style={styles.flex} />
-          <PrimaryButton title="Home" onPress={onHome} variant="ghost" size="md" style={styles.flex} />
+          <PrimaryButton title={t('game.restart')} onPress={onRestart} variant="sun" size="md" style={styles.flex} />
+          <PrimaryButton title={t('common.home')} onPress={onHome} variant="ghost" size="md" style={styles.flex} />
         </View>
       </View>
     </ModalCard>

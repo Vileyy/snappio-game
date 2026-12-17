@@ -1,6 +1,8 @@
 import { PROGRESS_VERSION, SETTINGS_VERSION, TOTAL_LEVELS } from '@/game/constants';
 import { createDefaultProgress } from '@/game/engine/progression';
-import type { LevelProgress, ProgressData, SettingsData } from '@/types/game';
+import type { LanguagePreference, LevelProgress, ProgressData, SettingsData } from '@/types/game';
+
+const LANGUAGES: readonly LanguagePreference[] = ['system', 'en', 'vi'];
 
 export const DEFAULT_SETTINGS: SettingsData = {
   version: SETTINGS_VERSION,
@@ -10,6 +12,7 @@ export const DEFAULT_SETTINGS: SettingsData = {
   sfxVolume: 0.85,
   hapticsEnabled: true,
   relaxedMode: false,
+  language: 'system',
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -73,7 +76,10 @@ export function parseProgress(raw: string | null | undefined, totalLevels: numbe
     if (!entry) break;
     sanitized[String(id)] = entry;
   }
-  return { version: PROGRESS_VERSION, levels: sanitized };
+  // Legacy saves with play history predate the cue; never show onboarding to them.
+  const tutorialSeen =
+    typeof parsed.tutorialSeen === 'boolean' ? parsed.tutorialSeen : Object.keys(sanitized).length > 0;
+  return { version: PROGRESS_VERSION, levels: sanitized, tutorialSeen };
 }
 
 export function serializeProgress(progress: ProgressData): string {
@@ -88,10 +94,13 @@ export function parseSettings(raw: string | null | undefined): SettingsData {
   } catch {
     return { ...DEFAULT_SETTINGS };
   }
-  // v1 predates relaxedMode; accept it and fill the new field with its default.
+  // v1 predates relaxedMode and language; accept it and fill missing fields with defaults.
   if (!isRecord(parsed) || (parsed.version !== SETTINGS_VERSION && parsed.version !== 1)) {
     return { ...DEFAULT_SETTINGS };
   }
+  const language = LANGUAGES.includes(parsed.language as LanguagePreference)
+    ? (parsed.language as LanguagePreference)
+    : DEFAULT_SETTINGS.language;
   return {
     version: SETTINGS_VERSION,
     musicEnabled: typeof parsed.musicEnabled === 'boolean' ? parsed.musicEnabled : DEFAULT_SETTINGS.musicEnabled,
@@ -101,6 +110,7 @@ export function parseSettings(raw: string | null | undefined): SettingsData {
     hapticsEnabled:
       typeof parsed.hapticsEnabled === 'boolean' ? parsed.hapticsEnabled : DEFAULT_SETTINGS.hapticsEnabled,
     relaxedMode: typeof parsed.relaxedMode === 'boolean' ? parsed.relaxedMode : DEFAULT_SETTINGS.relaxedMode,
+    language,
   };
 }
 

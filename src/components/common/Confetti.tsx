@@ -1,6 +1,8 @@
 import { useEffect, useMemo } from 'react';
 import { Animated, Dimensions, Easing, StyleSheet, View } from 'react-native';
 
+import { useMotionPlan } from '@/services/motion';
+
 const COLORS = ['#FF7A5C', '#FFC94D', '#4FD1B0', '#6FB7FF', '#A98BFF', '#FF8FB3'];
 const PIECES = 26;
 
@@ -17,6 +19,7 @@ interface Piece {
 
 /** Lightweight looping confetti overlay (native driver, no per-frame JS work). */
 export function Confetti() {
+  const motion = useMotionPlan();
   const { width, height } = Dimensions.get('window');
   const pieces = useMemo<Piece[]>(() => {
     const arr: Piece[] = [];
@@ -36,6 +39,7 @@ export function Confetti() {
   }, [width]);
 
   useEffect(() => {
+    if (!motion.confetti) return;
     const animations = pieces.map((p) =>
       Animated.loop(
         Animated.timing(p.value, {
@@ -52,7 +56,9 @@ export function Confetti() {
     return () => {
       animations.forEach((a) => a.stop());
     };
-  }, [pieces]);
+  }, [pieces, motion.confetti]);
+
+  if (!motion.confetti) return null;
 
   return (
     <View

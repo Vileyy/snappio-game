@@ -12,7 +12,7 @@ All three pass in the current tree. ESLint must remain on v9 (v10 is incompatibl
 `eslint-config-expo@58`'s plugin stack). Roadmap tooling also runs via `bun run todo check`
 and `bun run test:roadmap`.
 
-## 2. Unit tests (bun:test, 74 tests across 9 files)
+## 2. Unit tests (bun:test, 86 tests across 11 files)
 
 | File | Coverage |
 | --- | --- |
@@ -22,16 +22,18 @@ and `bun run test:roadmap`.
 | `src/game/levels/__tests__/chapters.test.ts` (6) | 20 chapters in theme order, all 60 level ids, per-room completion/stars/9 max, chapter unlock boundaries, star clamping, custom level sets |
 | `src/game/levels/__tests__/themeAudio.test.ts` (4) | 20 themes ↔ profile map sync with `THEMES`, distinct snap/correct variants per profile, haptic style validity, asset files present on disk, unknown-theme fallback |
 | `src/game/__tests__/album.test.ts` (6) | 20 album entries from progress, empty/partial/complete states, stamp requires 3/3 completed with ≥1 star, next-goal summary, corrupt progress fallback, star clamping |
-| `src/services/persistence/__tests__/codec.test.ts` (9) | Progress round-trip, corrupt JSON/versions/arrays fallback, star/score clamping, impossible unlock gaps dropped, level cap; settings round-trip/clamping, `relaxedMode` v2 round-trip, v1 → v2 migration, corrupt field defaults |
+| `src/services/persistence/__tests__/codec.test.ts` (13) | Progress round-trip, corrupt JSON/versions/arrays fallback, star/score clamping, impossible unlock gaps dropped, level cap, `tutorialSeen` legacy/default/corrupt handling; settings round-trip/clamping, `relaxedMode` v2 round-trip, v1 → v2 migration, language validation, corrupt field defaults |
+| `src/i18n/__tests__/i18n.test.ts` (6) | en/vi key parity, interpolation, English fallback, device-locale detection and preference resolution, full item-label/theme/level Vietnamese coverage |
+| `src/services/__tests__/motion-plan.test.ts` (2) | Reduce Motion plan keeps all animations when off; disables confetti/snap burst/loops/springs/star reveal/splash/toggle motion when on |
 | `scripts/roadmap.test.mjs` (14) | Roadmap parser/renderer/claim/check tests (`bun run test:roadmap`) |
 
 Current result:
 
 ```
-74 pass
+86 pass
 0 fail
 8797 expect() calls
-Ran 74 tests across 9 files.
+Ran 86 tests across 11 files.
 ```
 
 Run a single file with `bun test src/game/engine/__tests__/session.test.ts`.
@@ -221,6 +223,47 @@ coordinates because uiautomator dumps are slow/flaky on the software emulator):
 - [ ] Android back on Home exits, in gameplay opens pause, in modal closes modal.
 - [ ] Airplane mode / no network (game is fully offline).
 - [ ] 20+ stress loops with memory dumps.
+
+### Localization + first-run tutorial QA (Redmi 12, debug build, Android 15)
+
+- Device locale `vi-VN` defaults to Vietnamese; explicit English in Settings applies
+  immediately, survives relaunch even with a Vietnamese device locale, and switching
+  back to "Theo hệ thống" restores Vietnamese.
+- Vietnamese layout checked at font scale 1.0 and 1.5 across Home, Levels, Tidy Album,
+  Settings, gameplay HUD/tips, first-run coach cue, Pause and Time-up modals. Fixed two
+  clips found during QA: language chips (now wrap to two lines) and modal row buttons
+  (`PrimaryButton` md/lg horizontal padding reduced so "Trang chủ" fits at 1.5).
+- Fresh profile on Level 1 shows the non-blocking coach cue + Hint callout; a real drag
+  passes through the cue and snaps the pencil (0/5 → 1/5), which dismisses the cue and
+  persists `tutorialSeen: true`; Skip also dismisses/persists; relaunch does not show it
+  again. Legacy saves with progress auto-mark the cue as seen.
+- Reduce Motion is read via `AccessibilityInfo` for the coach hand; the static cue stays
+  visible when motion is reduced.
+
+### Accessibility QA (TODO-009 — Redmi 12, debug build)
+
+- Reduce Motion driven by Android `transition_animation_scale = 0` (RN
+  `AccessibilityInfo.isReduceMotionEnabled`): confetti, snap sparkle bursts, splash
+  pulse, home/modal/button/item/toggle springs and the tutorial hand loop are skipped;
+  drag/snap, static hint highlight, sound and haptics still work. Screenshots 1.3 s apart
+  on Level 1 show the tutorial hand static; changing the scale back to 1.0 updated the
+  hand animation live without restarting the app (scale restored to original 0.5 after).
+- Font scale 2.0 (AppText caps at 1.25) checked on Home, Level 1 HUD/tip, relaxed pill,
+  and the Completion modal: no clipped buttons or overlapping text. Star glyphs and
+  round-button icons use `allowFontScaling={false}`; star rating accessibility labels
+  localized. Pause/Time-up/Completion rows fit after the `PrimaryButton` md/lg padding
+  fix (`Trang chủ` previously clipped at 1.5).
+- On-device test data was backed up and restored afterwards (progress 2/60, 6 stars,
+  settings 70%/20%, Vietnamese system language; screen font_scale 1.0 and animation
+  scales 0.5 restored).
+
+### Lag check (Redmi 12, 60 Hz, `dumpsys gfxinfo`)
+
+- Metro/debug dev build: median ~25–27 ms/frame (~40 fps), 7.7% janky frames on Home
+  scroll and gameplay drags — Expo dev-mode JS overhead, amplified on this budget phone.
+- Release build (current tree, R8, bundled JS): median 17 ms/frame (~59 fps), 3.4% janky
+  frames over 292 frames / 8 gameplay drags (90th 23 ms). Use a release build for real
+  feel/perf checks; dev builds are only for iteration.
 
 ## 6. Known limitations
 
