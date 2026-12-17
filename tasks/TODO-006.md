@@ -1,12 +1,12 @@
 +++
 id = "TODO-006"
 title = "Add a consistency test for level counts, level names and store copy"
-status = "open"
+status = "wip"
 prio = "P6"
 bucket = "Prevention"
 area = "Tests"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-17"
 updated = "2026-12-17"
 +++
