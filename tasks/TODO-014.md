@@ -1,12 +1,12 @@
 +++
 id = "TODO-014"
 title = "Expand with new themed level packs beyond 60"
-status = "wip"
+status = "done"
 prio = "P3"
 bucket = "Architecture"
 area = "Content"
 agent = "Vileyy"
-commit = "WIP"
+commit = "df36fe6"
 created = "2026-12-17"
 updated = "2026-12-17"
 +++
@@ -21,16 +21,16 @@ and store copy currently assume 60.
 
 ## Acceptance criteria
 
-- [ ] **AC-1 —** Define and implement a new themed pack (e.g. 2–3 themes × 3 levels,
+- [x] **AC-1 —** Define and implement a new themed pack (e.g. 2–3 themes × 3 levels,
       9–12 new levels) with distinct items/themes and generated tray textures,
       following the existing 5–8 item and tolerance curve.
-- [ ] **AC-2 —** `TOTAL_LEVELS`, `levels.ts`, progress codec cap/unlock sanitization,
+- [x] **AC-2 —** `TOTAL_LEVELS`, `levels.ts`, progress codec cap/unlock sanitization,
       Home totals/"Up next", Levels grid and completion flow handle levels beyond
       60; existing 1–60 saved progress loads unchanged (version bump only if
       needed, migration tested).
-- [ ] **AC-3 —** Layout tests cover every new level (non-overlap/clearance, unique
+- [x] **AC-3 —** Layout tests cover every new level (non-overlap/clearance, unique
       themes, item art coverage) with no regression on levels 1–60.
-- [ ] **AC-4 —** Docs (`GAME_DESIGN.md`, README, store copy), credits and store
+- [x] **AC-4 —** Docs (`GAME_DESIGN.md`, README, store copy), credits and store
       listing updated for the new total; device QA covers first and last new level.
 
 ## Notes
