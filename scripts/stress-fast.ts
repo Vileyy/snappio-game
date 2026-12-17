@@ -1,6 +1,6 @@
 /**
  * Fixed-coordinate release stress test (no uiautomator, robust on slow emulators).
- * Covers scene create/dispose churn, restarts, background/foreground and cold starts,
+ * Covers 2D board session create/dispose churn, restarts, background/foreground and cold starts,
  * while printing Pss memory and checking for fatal exceptions.
  *
  * Usage: bun scripts/stress-fast.ts [cycles=10]
@@ -38,7 +38,7 @@ async function main() {
   console.log('[stress] start', memInfo());
 
   for (let i = 1; i <= CYCLES; i++) {
-    // Scene create/dispose: pause → Home → Play creates a brand-new GL scene.
+    // Board session create/dispose: pause → Home → Play mounts a fresh 2D board.
     tap(PAUSE.x, PAUSE.y);
     await sleep(1300);
     if (i === 1) await screenshot('stress-pause');
@@ -51,7 +51,7 @@ async function main() {
   await screenshot('stress-after-churn');
 
   for (let i = 1; i <= CYCLES; i++) {
-    // In-scene restart resets objects, animations, hint timers and progress.
+    // In-level restart resets objects, animations, hint timers and progress.
     tap(PAUSE.x, PAUSE.y);
     await sleep(1300);
     tap(RESTART.x, RESTART.y);

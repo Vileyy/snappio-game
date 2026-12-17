@@ -8,8 +8,8 @@ module.exports = defineConfig([
     ignores: ['dist/*', 'android/*', 'ios/*', 'node_modules/*', '.expo/*'],
     rules: {
       // SNAPPIO deliberately uses React Native's Animated API and imperative
-      // Three.js/renderer code. The React Compiler's ref/purity heuristics flag
-      // these well-established patterns, and the compiler is disabled in app.json.
+      // PanResponder/board refs for 2D drag & snap. The React Compiler's ref/purity
+      // heuristics flag these well-established patterns, and the compiler is disabled in app.json.
       'react-hooks/refs': 'off',
       'react-hooks/purity': 'off',
       'react-hooks/preserve-manual-memoization': 'off',
