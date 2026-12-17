@@ -154,8 +154,11 @@ bun run test:roadmap              # roadmap tooling tests (also picked up by bun
      green.
   5. Merge into `main` (PR via `gh` when available, otherwise local `--no-ff` merge), wait
      for `main` CI, delete the feature branch locally + remotely, update local `main`.
-  6. `bun run todo done TODO-NNN --commit <merge-hash>`, commit the done update and push
-     `main` so others know the task is finished. Final concise Vietnamese report.
+  6. Verify every acceptance criterion against the merged code/tests; tick `- [x]` in
+     `tasks/TODO-NNN.md` only for ACs fully met (never tick partial/unverified ones; stop
+     and report if any AC cannot be met). Then `bun run todo done TODO-NNN --commit
+     <merge-hash>`, commit the done update + ticked ACs and push `main` so others know the
+     task is finished. Final concise Vietnamese report.
 
 Rules:
 
@@ -165,6 +168,8 @@ Rules:
 - One task per file, `id` always equals the filename; never reuse a number (mark
   abandoned work `obsolete` instead of deleting it).
 - Claim before working; `done` only after the change is committed/merged.
+- Acceptance criteria are checkboxes (`- [ ] **AC-1 —** ...`). Before marking a task
+  `done`, verify each one against code/tests/QA and tick `- [x]` only for fully met items.
 - After creating one or more `tasks/TODO-NNN.md` files, summarize what was captured
   in chat (id, title, priority, bucket, gist of acceptance criteria) and stop — leave
   the roadmap files **uncommitted** until the user asks to commit/push or runs `/claim-task`.

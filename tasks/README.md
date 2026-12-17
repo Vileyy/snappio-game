@@ -43,7 +43,8 @@ When you start work via OpenCode:
   with a short title + content summary.
 - `/claim-task TODO-NNN` — claim (`wip`, push `main`), branch
   `feature/TODO-NNN-<slug>`, implement + test, push, wait CI, merge to `main`, delete the
-  branch, then `done` + push `main`. Full steps: `.opencode/skills/claim-task/SKILL.md`.
+  branch, then verify/tick every acceptance criterion (`- [x]`) before `done` + push
+  `main`. Full steps: `.opencode/skills/claim-task/SKILL.md`.
 
 ## Rules
 

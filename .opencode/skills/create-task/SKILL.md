@@ -30,8 +30,9 @@ captures work; it NEVER implements, claims, commits, or pushes anything.
 3. Replace the placeholder body with real content:
    - `## Context`: why the task exists, current behaviour, what is missing (reference
      concrete files/commands where useful).
-   - `## Acceptance criteria`: 3–4 verifiable, checkbox items (`AC-1`, `AC-2`, …) covering
-     behaviour, edge cases, tests and docs/QA as relevant.
+   - `## Acceptance criteria`: 3–4 verifiable checkbox items in the form
+     `- [ ] **AC-1 —** ...` (`AC-1`, `AC-2`, …), covering behaviour, edge cases, tests and
+     docs/QA as relevant. They start unchecked and are ticked only when verified done.
    - Optional `## Notes` for constraints, dependencies or why scope is bounded.
    - Keep `id` equal to the filename and leave `status = "open"` (never claim on capture).
 4. Run `bun run todo check` and `bun run test:roadmap` to confirm the roadmap is valid and
