@@ -66,6 +66,10 @@ scripts/
   is muted/paused on background and never throws into gameplay.
 - **Persistence is defensive.** All saved JSON goes through `codec.ts` (pure, tested):
   corrupt data, wrong versions, NaN and impossible unlock gaps fall back safely.
+- **Use standard libraries before building custom UI.** Prefer maintained React Native / Expo /
+  community packages for standard controls (e.g. `@react-native-community/slider` behind
+  `VolumeSlider`) and install them with `bunx expo install <pkg>`; hand-roll only when no
+  maintained option fits.
 - **Design tokens** live in `src/constants/theme.ts`. Use `AppText`, `PrimaryButton`
   and shared components instead of ad-hoc styles.
 - **React Compiler is intentionally disabled** (`app.json` experiments). The game uses
