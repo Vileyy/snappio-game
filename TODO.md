@@ -2,13 +2,12 @@
 
 # SNAPPIO roadmap
 
-_Generated 2026-12-17 · 30 tasks: 12 open · 18 done_
+_Generated 2026-12-17 · 30 tasks: 11 open · 19 done_
 
-## Open (12)
+## Open (11)
 
 | ID       | Prio | Bucket       | Area        | Title                                                                               |
 | -------- | ---- | ------------ | ----------- | ----------------------------------------------------------------------------------- |
-| TODO-002 | P8   | Migration    | Release     | Complete Play Console declarations and closed testing                               |
 | TODO-004 | P8   | Hardening    | Release QA  | Verify the signed Play build on a physical device and update release checklist      |
 | TODO-021 | P5   | Architecture | Gameplay    | Add Zen Endless tray mode with random generated levels                              |
 | TODO-025 | P5   | Hardening    | UX          | Soften first time-up with a Relaxed Mode nudge                                      |
@@ -21,11 +20,12 @@ _Generated 2026-12-17 · 30 tasks: 12 open · 18 done_
 | TODO-024 | P3   | Architecture | Progression | Add achievements and play-stats derived from progress                               |
 | TODO-030 | P3   | Architecture | Gameplay    | Add time-attack speed medals and escalating Daily/Endless difficulty                |
 
-## Done (18)
+## Done (19)
 
 | ID       | Prio | Bucket       | Title                                                                           | Commit  |
 | -------- | ---- | ------------ | ------------------------------------------------------------------------------- | ------- |
 | TODO-001 | P9   | Security     | Configure Play upload signing and build the first signed AAB                    | fd8c05c |
+| TODO-002 | P8   | Migration    | Complete Play Console declarations and closed testing                           | 9cc2618 |
 | TODO-003 | P8   | Correctness  | Refresh Play store listing copy and screenshots for 60 levels / 20 themes       | 446d940 |
 | TODO-016 | P7   | Architecture | Add optional Relaxed Mode without the countdown                                 | 02ad788 |
 | TODO-005 | P6   | Docs         | Sync GAME_DESIGN, ASSET_GUIDE, TESTING and RELEASE_CHECKLIST with current board | cb82619 |
