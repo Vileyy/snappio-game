@@ -1,12 +1,12 @@
 +++
 id = "TODO-015"
 title = "Remove leftover expo-gl config and 3D-era comments"
-status = "open"
+status = "wip"
 prio = "P5"
 bucket = "Cleanup"
 area = "Cleanup"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-17"
 updated = "2026-12-17"
 +++

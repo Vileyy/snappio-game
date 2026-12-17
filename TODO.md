@@ -2,15 +2,16 @@
 
 # SNAPPIO roadmap
 
-_Generated 2026-12-17 · 30 tasks: 1 in progress · 19 open · 10 done_
+_Generated 2026-12-17 · 30 tasks: 2 in progress · 18 open · 10 done_
 
-## In progress (1)
+## In progress (2)
 
 | ID       | Prio | Bucket      | Title                                                                     | Agent  | Since      |
 | -------- | ---- | ----------- | ------------------------------------------------------------------------- | ------ | ---------- |
 | TODO-003 | P8   | Correctness | Refresh Play store listing copy and screenshots for 60 levels / 20 themes | Vileyy | 2026-12-17 |
+| TODO-015 | P5   | Cleanup     | Remove leftover expo-gl config and 3D-era comments                        | Vileyy | 2026-12-17 |
 
-## Open (19)
+## Open (18)
 
 | ID       | Prio | Bucket       | Area        | Title                                                                               |
 | -------- | ---- | ------------ | ----------- | ----------------------------------------------------------------------------------- |
@@ -19,7 +20,6 @@ _Generated 2026-12-17 · 30 tasks: 1 in progress · 19 open · 10 done_
 | TODO-005 | P6   | Docs         | Docs        | Sync GAME_DESIGN, ASSET_GUIDE, TESTING and RELEASE_CHECKLIST with current board     |
 | TODO-006 | P6   | Prevention   | Tests       | Add a consistency test for level counts, level names and store copy                 |
 | TODO-008 | P5   | Hardening    | QA tooling  | Make adb E2E and stress scripts work on any device resolution                       |
-| TODO-015 | P5   | Cleanup      | Cleanup     | Remove leftover expo-gl config and 3D-era comments                                  |
 | TODO-021 | P5   | Architecture | Gameplay    | Add Zen Endless tray mode with random generated levels                              |
 | TODO-025 | P5   | Hardening    | UX          | Soften first time-up with a Relaxed Mode nudge                                      |
 | TODO-027 | P5   | Correctness  | Scoring     | Tighten star and hint rules and count empty-table drops as mistakes                 |
