@@ -8,6 +8,7 @@ import { PrimaryButton } from '@/components/common/PrimaryButton';
 import { ProgressBar } from '@/components/common/ProgressBar';
 import { ScreenBackground } from '@/components/common/ScreenBackground';
 import { TOTAL_LEVELS } from '@/game/constants';
+import { displayStreak, generateDailyLevel, isDailyCompleted, localDateKey } from '@/game/daily';
 import { buildAlbum, summarizeAlbum } from '@/game/album';
 import { getCompletedCount, getContinueLevelId, getTotalStars } from '@/game/engine/progression';
 import { getLevelById } from '@/game/levels/levels';
@@ -17,6 +18,7 @@ import { useT } from '@/i18n/useTranslation';
 import { useMotionPlan } from '@/services/motion';
 import { audioManager } from '@/services/audio/audio-manager';
 import { haptics } from '@/services/haptics';
+import { useDailyStore } from '@/stores/daily.store';
 import { useProgressStore } from '@/stores/progress.store';
 
 const LOGO = require('../../assets/images/icon.png') as number;
@@ -25,6 +27,13 @@ export default function HomeScreen() {
   const router = useRouter();
   const { t, themeName, levelName } = useT();
   const progress = useProgressStore((s) => s.progress);
+  const daily = useDailyStore((s) => s.daily);
+  const todayKey = localDateKey();
+  const dailyDone = isDailyCompleted(daily, todayKey);
+  const dailyStreak = displayStreak(daily, todayKey);
+  const dailyLevel = generateDailyLevel(todayKey);
+  const dailyTheme = getTheme(dailyLevel.theme);
+  const dailyThemeName = themeName(dailyLevel.theme, dailyTheme.name);
   const totalStars = getTotalStars(progress);
   const completed = getCompletedCount(progress);
   const continueId = getContinueLevelId(progress, TOTAL_LEVELS);
@@ -56,6 +65,11 @@ export default function HomeScreen() {
   const goAlbum = () => {
     audioManager.playSfx('tap');
     router.push('/album');
+  };
+  const goDaily = () => {
+    audioManager.playSfx('tap');
+    haptics.light();
+    router.push({ pathname: '/game/[id]', params: { id: 'daily' } });
   };
   const goSettings = () => {
     audioManager.playSfx('tap');
@@ -112,6 +126,33 @@ export default function HomeScreen() {
                     })}
               </AppText>
             </View>
+          </View>
+
+          <View style={[styles.dailyCard, Shadows.soft]}>
+            <View style={styles.dailyTitleRow}>
+              <AppText variant="body" color={Palette.ink}>
+                {t('daily.title')}
+              </AppText>
+              {dailyStreak > 0 && (
+                <View style={[styles.streakPill, { backgroundColor: `${dailyTheme.accent}1F` }]}>
+                  <AppText variant="caption" color={dailyTheme.accent}>
+                    {t('daily.streak', { count: dailyStreak })}
+                  </AppText>
+                </View>
+              )}
+            </View>
+            <AppText variant="caption" color={Palette.inkSoft} style={{ marginTop: 2 }}>
+              {dailyDone
+                ? t('daily.doneSubtitle', { theme: dailyThemeName })
+                : t('daily.subtitle', { theme: dailyThemeName })}
+            </AppText>
+            <PrimaryButton
+              title={dailyDone ? t('daily.replay') : t('daily.play')}
+              onPress={goDaily}
+              variant={dailyDone ? 'ghost' : 'mint'}
+              size="md"
+              style={{ marginTop: Spacing.md }}
+            />
           </View>
 
           <View style={styles.actions}>
@@ -201,6 +242,14 @@ const styles = StyleSheet.create({
   progressHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   nextRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   themeDot: { width: 9, height: 9, borderRadius: 5 },
+  dailyCard: {
+    marginTop: Spacing.lg,
+    backgroundColor: 'rgba(255,255,255,0.92)',
+    borderRadius: Radius.lg,
+    padding: Spacing.lg,
+  },
+  dailyTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
+  streakPill: { borderRadius: Radius.pill, paddingHorizontal: 10, paddingVertical: 3 },
   actions: { marginTop: Spacing.xl, gap: Spacing.md },
   playButton: { marginBottom: 2 },
   playTriangle: {

@@ -5,6 +5,7 @@ export const TOTAL_LEVELS = 60;
 export const STORAGE_KEYS = {
   progress: 'snappio:progress:v1',
   settings: 'snappio:settings:v1',
+  daily: 'snappio:daily:v1',
 } as const;
 
 /** Player performance targets (documented in PERFORMANCE.md). */

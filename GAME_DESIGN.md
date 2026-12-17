@@ -44,6 +44,22 @@
 default tolerance; levels 31–60 use 6 → 7 → 8 objects with progressively tighter drop
 tolerance (0.56 → 0.41, default 0.62).
 
+### Daily Tidy
+
+- Home shows a **Daily Tidy** card with today's state (Play daily / Done today · Replay
+  today), current theme and active streak. Tapping opens `/game/daily`, a deterministic
+  date-seeded level generated from the local `YYYY-MM-DD` date: 7 unique items from one
+  of the 20 themes, tolerance 0.52, 75 s countdown (Relaxed Mode still removes it).
+- Daily levels use reserved ids `10000 + dayNumber`; they never unlock or modify the
+  60-level story progress. Completing the same day is idempotent (replay keeps state);
+  consecutive local days increment the streak, a missed day resets it to 1 on the next
+  completion, and `bestStreak` / `totalCompleted` are tracked.
+- Daily state is persisted separately (`snappio:daily:v1`, versioned defensive codec in
+  `src/game/daily.ts`): `lastCompletedDate`, `streak`, `bestStreak`, `totalCompleted`.
+  Corrupt/version-mismatched data falls back to the empty state. **Reset Progress** also
+  clears the Daily Tidy streak/completion along with story progress; audio/settings are
+  kept.
+
 ### Room chapters & Tidy Album
 
 - **Levels screen**: a single virtualized list groups the 60 levels into the 20 theme

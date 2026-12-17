@@ -18,6 +18,7 @@ import { useT } from '@/i18n/useTranslation';
 import { audioManager } from '@/services/audio/audio-manager';
 import { createBackup, parseBackup, type BackupError, type BackupSnapshot, type BackupSummary } from '@/services/persistence/backup';
 import { haptics } from '@/services/haptics';
+import { useDailyStore } from '@/stores/daily.store';
 import { useProgressStore } from '@/stores/progress.store';
 import { useSettingsStore } from '@/stores/settings.store';
 import type { LanguagePreference, SettingsData } from '@/types/game';
@@ -32,6 +33,7 @@ export default function SettingsScreen() {
   const progress = useProgressStore((s) => s.progress);
   const resetProgress = useProgressStore((s) => s.resetProgress);
   const replaceProgress = useProgressStore((s) => s.replaceProgress);
+  const resetDaily = useDailyStore((s) => s.resetDaily);
   const replaceSettings = useSettingsStore((s) => s.replaceSettings);
   const [confirmReset, setConfirmReset] = useState(false);
   const [backupError, setBackupError] = useState<string | null>(null);
@@ -47,6 +49,7 @@ export default function SettingsScreen() {
 
   const doReset = () => {
     resetProgress();
+    resetDaily();
     setConfirmReset(false);
     haptics.light();
   };

@@ -10,6 +10,7 @@ export interface TimeUpModalProps {
   visible: boolean;
   levelId: number;
   levelTitle: string;
+  subtitleOverride?: string;
   placed: number;
   total: number;
   onRetry: () => void;
@@ -20,6 +21,7 @@ export function TimeUpModal({
   visible,
   levelId,
   levelTitle,
+  subtitleOverride,
   placed,
   total,
   onRetry,
@@ -38,7 +40,7 @@ export function TimeUpModal({
           {t('game.timeUpTitle')}
         </AppText>
         <AppText variant="body" color={Palette.inkSoft} style={styles.subtitle}>
-          {t('game.levelSubtitle', { id: levelId, title: levelTitle })}
+          {subtitleOverride ?? t('game.levelSubtitle', { id: levelId, title: levelTitle })}
         </AppText>
         <AppText variant="body" color={Palette.inkSoft} style={styles.subtitle}>
           {t('game.timeUpBody', { placed, total })}

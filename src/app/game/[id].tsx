@@ -8,6 +8,7 @@ import { AppText } from '@/components/common/AppText';
 import { PrimaryButton } from '@/components/common/PrimaryButton';
 import { ProgressBar } from '@/components/common/ProgressBar';
 import { TOTAL_LEVELS } from '@/game/constants';
+import { DAILY_TIME_LIMIT_MS, generateDailyLevel, localDateKey } from '@/game/daily';
 import { getNextLevelId, isLevelUnlocked } from '@/game/engine/progression';
 import {
   applyDrop,
@@ -34,19 +35,27 @@ import { Palette, Radius, Shadows } from '@/constants/theme';
 import { useT } from '@/i18n/useTranslation';
 import { audioManager } from '@/services/audio/audio-manager';
 import { haptics } from '@/services/haptics';
+import { useDailyStore } from '@/stores/daily.store';
 import { useProgressStore } from '@/stores/progress.store';
 import { useSettingsStore } from '@/stores/settings.store';
 import type { LevelDef, LevelResult } from '@/types/game';
 
 export default function GameScreen() {
   const params = useLocalSearchParams<{ id: string }>();
-  const levelId = Number(Array.isArray(params.id) ? params.id[0] : params.id);
-  const level = Number.isInteger(levelId) ? getLevelById(levelId) : undefined;
+  const rawId = Array.isArray(params.id) ? params.id[0] : params.id;
+  const isDaily = rawId === 'daily';
+  const dailyKey = useMemo(() => (isDaily ? localDateKey(new Date()) : null), [isDaily]);
+  const levelId = Number(rawId);
+  const level = isDaily
+    ? generateDailyLevel(dailyKey as string)
+    : Number.isInteger(levelId)
+      ? getLevelById(levelId)
+      : undefined;
   const router = useRouter();
   const { t } = useT();
   const progress = useProgressStore((s) => s.progress);
 
-  if (level && !isLevelUnlocked(progress, level.id)) {
+  if (!isDaily && level && !isLevelUnlocked(progress, level.id)) {
     return (
       <View style={styles.invalidRoot}>
         <AppText variant="title">{t('game.levelLockedTitle')}</AppText>
@@ -79,10 +88,17 @@ export default function GameScreen() {
       </View>
     );
   }
-  return <GameLevel key={level.id} level={level} />;
+  return (
+    <GameLevel
+      key={isDaily ? `daily-${dailyKey}` : level.id}
+      level={level}
+      dailyKey={dailyKey ?? undefined}
+    />
+  );
 }
 
-function GameLevel({ level }: { level: LevelDef }) {
+function GameLevel({ level, dailyKey }: { level: LevelDef; dailyKey?: string }) {
+  const isDaily = dailyKey !== undefined;
   const theme = getTheme(level.theme);
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -95,11 +111,11 @@ function GameLevel({ level }: { level: LevelDef }) {
   const markTutorialSeen = useProgressStore((s) => s.markTutorialSeen);
   const tutorialSeen = progress.tutorialSeen === true;
   const relaxedMode = useSettingsStore((s) => s.relaxedMode);
-  const nextLevelId = getNextLevelId(progress, level.id, TOTAL_LEVELS);
+  const nextLevelId = isDaily ? null : getNextLevelId(progress, level.id, TOTAL_LEVELS);
 
   const ordered = isOrderTwist(level);
   const themeAudio = getThemeAudio(level.theme);
-  const limitMs = timeLimitMs(level.id);
+  const limitMs = isDaily ? DAILY_TIME_LIMIT_MS : timeLimitMs(level.id);
   const sessionRef = useRef<GameSessionState>(createSession(level, Date.now()));
   const pausedRef = useRef(false);
   const completionShownRef = useRef(false);
@@ -129,12 +145,13 @@ function GameLevel({ level }: { level: LevelDef }) {
     if (completionShownRef.current) return;
     completionShownRef.current = true;
     const res = computeResult(sessionRef.current, level, Date.now());
-    useProgressStore.getState().completeLevel(res);
+    if (dailyKey) useDailyStore.getState().completeDaily(dailyKey);
+    else useProgressStore.getState().completeLevel(res);
     setResult(res);
     setCompletionVisible(true);
     audioManager.playSfx('complete');
     haptics.success();
-  }, [level]);
+  }, [level, dailyKey]);
 
   const openPause = useCallback(() => {
     if (pausedRef.current || completionShownRef.current || failedRef.current) return;
@@ -277,7 +294,8 @@ function GameLevel({ level }: { level: LevelDef }) {
         return true;
       }
       if (completionShownRef.current) {
-        goLevels();
+        if (isDaily) goHome();
+        else goLevels();
         return true;
       }
       if (pausedRef.current) {
@@ -288,7 +306,7 @@ function GameLevel({ level }: { level: LevelDef }) {
       return true;
     });
     return () => sub.remove();
-  }, [openPause, resume, goLevels, goHome]);
+  }, [openPause, resume, goLevels, goHome, isDaily]);
 
   useEffect(() => {
     return () => {
@@ -339,7 +357,7 @@ function GameLevel({ level }: { level: LevelDef }) {
 
           <View style={[styles.levelPill, Shadows.soft]}>
             <AppText variant="label" color={Palette.ink} numberOfLines={1}>
-              {t('game.levelTitle', { id: level.id })}
+              {isDaily ? t('daily.title') : t('game.levelTitle', { id: level.id })}
             </AppText>
             <View style={[styles.dot, { backgroundColor: theme.accent }]} />
             <AppText variant="caption" color={Palette.inkSoft} numberOfLines={1} style={styles.themeName}>
@@ -405,7 +423,7 @@ function GameLevel({ level }: { level: LevelDef }) {
 
       <PauseModal
         visible={paused && !completionVisible}
-        levelTitle={localizedLevelName}
+        levelTitle={isDaily ? t('daily.title') : localizedLevelName}
         themeName={localizedThemeName}
         accent={theme.accent}
         placed={hud.placed}
@@ -420,7 +438,12 @@ function GameLevel({ level }: { level: LevelDef }) {
         result={result}
         level={level}
         themeName={localizedThemeName}
-        hasNext={nextLevelId !== null}
+        hasNext={!isDaily && nextLevelId !== null}
+        titleOverride={isDaily ? t('daily.completeTitle') : undefined}
+        subtitleOverride={
+          isDaily ? t('daily.completeSubtitle', { theme: localizedThemeName }) : undefined
+        }
+        footerNote={isDaily ? t('daily.completeBody') : undefined}
         onReplay={restart}
         onNext={goNext}
         onHome={goHome}
@@ -429,7 +452,10 @@ function GameLevel({ level }: { level: LevelDef }) {
       <TimeUpModal
         visible={failed && !completionVisible}
         levelId={level.id}
-        levelTitle={localizedLevelName}
+        levelTitle={isDaily ? t('daily.title') : localizedLevelName}
+        subtitleOverride={
+          isDaily ? t('daily.completeSubtitle', { theme: localizedThemeName }) : undefined
+        }
         placed={hud.placed}
         total={hud.total}
         onRetry={restart}

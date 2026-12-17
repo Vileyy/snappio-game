@@ -8,7 +8,9 @@ import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-c
 import { SplashOverlay } from '@/components/common/SplashOverlay';
 import { audioManager } from '@/services/audio/audio-manager';
 import { DEFAULT_SETTINGS, parseProgress } from '@/services/persistence/codec';
-import { loadProgress, loadSettings } from '@/services/persistence/storage';
+import { parseDailyProgress } from '@/game/daily';
+import { loadDailyProgress, loadProgress, loadSettings } from '@/services/persistence/storage';
+import { useDailyStore } from '@/stores/daily.store';
 import { useProgressStore } from '@/stores/progress.store';
 import { useSettingsStore } from '@/stores/settings.store';
 
@@ -24,21 +26,25 @@ export default function RootLayout() {
     (async () => {
       let settings = { ...DEFAULT_SETTINGS };
       let progress = parseProgress(null);
+      let daily = parseDailyProgress(null);
       try {
         // Never block the first frame on storage or native audio initialisation:
         // the splash must always resolve quickly, even on slow/odd devices.
-        const [loadedSettings, loadedProgress] = await Promise.all([
+        const [loadedSettings, loadedProgress, loadedDaily] = await Promise.all([
           withTimeout(loadSettings(), 1500, { ...DEFAULT_SETTINGS }),
           withTimeout(loadProgress(), 1500, parseProgress(null)),
+          withTimeout(loadDailyProgress(), 1500, parseDailyProgress(null)),
         ]);
         settings = loadedSettings;
         progress = loadedProgress;
+        daily = loadedDaily;
       } catch (error) {
         console.warn('[app] bootstrap failed, continuing with defaults', error);
       }
       if (!mounted) return;
       useProgressStore.getState().hydrate(progress);
       useSettingsStore.getState().hydrate(settings);
+      useDailyStore.getState().hydrate(daily);
       setReady(true);
       SplashScreen.hideAsync().catch(() => undefined);
       audioManager

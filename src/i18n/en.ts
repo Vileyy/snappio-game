@@ -80,7 +80,7 @@ export const en = {
   'settings.privacyPolicy': 'Privacy Policy',
   'settings.resetModalTitle': 'Reset all progress?',
   'settings.resetModalBody':
-    'This clears every star and best score and re-locks levels 2–{totalLevels}. Your audio and haptics settings are kept.',
+    'This clears every star and best score, re-locks levels 2–{totalLevels}, and clears your Daily Tidy streak. Your audio and haptics settings are kept.',
 
   'settings.backupSection': 'Backup',
   'settings.backupTitle': 'Progress backup',
@@ -105,6 +105,17 @@ export const en = {
   'settings.backupErrorUnsupportedVersion': 'This backup version is not supported.',
   'settings.backupErrorInvalidProgress': 'The backup progress data is damaged or incomplete.',
   'settings.backupErrorInvalidSettings': 'The backup settings data is damaged or incomplete.',
+
+  'daily.title': 'Daily Tidy',
+  'daily.subtitle': 'A fresh seeded tray every day · {theme}',
+  'daily.doneSubtitle': 'Done today · {theme}',
+  'daily.play': 'Play daily',
+  'daily.replay': 'Replay today',
+  'daily.streak': '{count} day streak',
+  'daily.streakBest': 'Best: {count}',
+  'daily.completeTitle': 'Daily Tidy Complete',
+  'daily.completeSubtitle': '{theme} · today’s tray',
+  'daily.completeBody': 'Come back tomorrow for a fresh daily tray!',
 
   'game.levelLockedTitle': 'Level locked',
   'game.levelLockedBody': 'Finish the earlier levels to unlock Level {id}.',

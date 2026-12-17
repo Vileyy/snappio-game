@@ -17,6 +17,10 @@ export interface CompletionModalProps {
   level: LevelDef;
   themeName: string;
   hasNext: boolean;
+  /** Optional overrides used by Daily Tidy (no story level id/name). */
+  titleOverride?: string;
+  subtitleOverride?: string;
+  footerNote?: string;
   onReplay: () => void;
   onNext: () => void;
   onHome: () => void;
@@ -35,6 +39,9 @@ export function CompletionModal({
   level,
   themeName,
   hasNext,
+  titleOverride,
+  subtitleOverride,
+  footerNote,
   onReplay,
   onNext,
   onHome,
@@ -98,10 +105,11 @@ export function CompletionModal({
           </AppText>
         </View>
         <AppText variant="title" style={styles.title}>
-          {t('game.levelCompleteTitle', { id: level.id })}
+          {titleOverride ?? t('game.levelCompleteTitle', { id: level.id })}
         </AppText>
         <AppText variant="body" color={Palette.inkSoft} style={styles.subtitle}>
-          {t('game.completionSubtitle', { theme: themeName, level: levelName(level.id, level.name) })}
+          {subtitleOverride ??
+            t('game.completionSubtitle', { theme: themeName, level: levelName(level.id, level.name) })}
         </AppText>
 
         <View style={styles.starsRow}>
@@ -144,7 +152,7 @@ export function CompletionModal({
         ) : (
           <View style={styles.finishedBox}>
             <AppText variant="label" color={Palette.success} style={{ textAlign: 'center' }}>
-              {t('game.finishedAll')}
+              {footerNote ?? t('game.finishedAll')}
             </AppText>
           </View>
         )}
