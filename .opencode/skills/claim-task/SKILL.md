@@ -34,11 +34,12 @@ given, run `bun run todo list --status open` and ask which one (or take the user
    This sets `status = "wip"` and records our agent id (`$AGENT_ID`, fallback `git user.name`).
 2. Sync and push the claim to `main` so others see it immediately:
    ```bash
-   git fetch origin
-   git rebase origin/main
    bun run todo check
    git add tasks/TODO-NNN.md TODO.md
    git commit -m "chore(todo): claim TODO-NNN"
+   git fetch origin
+   git rebase origin/main
+   bun run todo check
    git push origin main
    ```
    Follow the repo push rule: fetch → rebase `origin/main` → re-run gates → push; use
