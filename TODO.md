@@ -2,21 +2,21 @@
 
 # SNAPPIO roadmap
 
-_Generated 2026-12-17 · 30 tasks: 1 in progress · 18 open · 11 done_
+_Generated 2026-12-17 · 30 tasks: 2 in progress · 17 open · 11 done_
 
-## In progress (1)
+## In progress (2)
 
-| ID       | Prio | Bucket      | Title                                                                     | Agent  | Since      |
-| -------- | ---- | ----------- | ------------------------------------------------------------------------- | ------ | ---------- |
-| TODO-003 | P8   | Correctness | Refresh Play store listing copy and screenshots for 60 levels / 20 themes | Vileyy | 2026-12-17 |
+| ID       | Prio | Bucket      | Title                                                                           | Agent  | Since      |
+| -------- | ---- | ----------- | ------------------------------------------------------------------------------- | ------ | ---------- |
+| TODO-003 | P8   | Correctness | Refresh Play store listing copy and screenshots for 60 levels / 20 themes       | Vileyy | 2026-12-17 |
+| TODO-005 | P6   | Docs        | Sync GAME_DESIGN, ASSET_GUIDE, TESTING and RELEASE_CHECKLIST with current board | Vileyy | 2026-12-17 |
 
-## Open (18)
+## Open (17)
 
 | ID       | Prio | Bucket       | Area        | Title                                                                               |
 | -------- | ---- | ------------ | ----------- | ----------------------------------------------------------------------------------- |
 | TODO-002 | P8   | Migration    | Release     | Complete Play Console declarations and closed testing                               |
 | TODO-004 | P8   | Hardening    | Release QA  | Verify the signed Play build on a physical device and update release checklist      |
-| TODO-005 | P6   | Docs         | Docs        | Sync GAME_DESIGN, ASSET_GUIDE, TESTING and RELEASE_CHECKLIST with current board     |
 | TODO-006 | P6   | Prevention   | Tests       | Add a consistency test for level counts, level names and store copy                 |
 | TODO-008 | P5   | Hardening    | QA tooling  | Make adb E2E and stress scripts work on any device resolution                       |
 | TODO-021 | P5   | Architecture | Gameplay    | Add Zen Endless tray mode with random generated levels                              |

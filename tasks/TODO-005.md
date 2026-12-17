@@ -1,12 +1,12 @@
 +++
 id = "TODO-005"
 title = "Sync GAME_DESIGN, ASSET_GUIDE, TESTING and RELEASE_CHECKLIST with current board"
-status = "open"
+status = "wip"
 prio = "P6"
 bucket = "Docs"
 area = "Docs"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-17"
 updated = "2026-12-17"
 +++
