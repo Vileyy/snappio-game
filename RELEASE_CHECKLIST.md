@@ -2,8 +2,8 @@
 
 > Status reflects this workspace. Items marked **USER ACTION** cannot be completed by
 > the agent (credentials, Play Console account, irreversible publishing decisions).
-> A debug-signed QA AAB exists locally for build verification only — it must not be
-> uploaded to Play. See §3–§4 and §9.
+> The Play AAB is signed with the upload key created locally outside the repo; the QA
+> release APK remains debug-signed and must not be uploaded. See §3–§4 and §9.
 
 ## 1. Application identity
 
@@ -37,12 +37,13 @@
 
 ### Local release APK (testing only)
 
-The generated `android/app/build.gradle` signs **release with the debug keystore**.
+`SNAPPIO_QA_RELEASE=1` is the explicit opt-in that lets a release build use the debug
+keystore for QA; without it, release builds fail until upload env vars are present.
 That build is for QA only and must never be uploaded to Play.
 
 ```bash
 bunx expo prebuild -p android --no-install
-cd android && ./gradlew assembleRelease          # or -PreactNativeArchitectures=arm64-v8a
+cd android && SNAPPIO_QA_RELEASE=1 ./gradlew assembleRelease   # or -PreactNativeArchitectures=arm64-v8a
 adb install -r app/build/outputs/apk/release/app-release.apk
 ```
 
@@ -57,9 +58,54 @@ All native libraries are 16 KB page-size aligned (verified with ELF program head
 
 ## 3. Signing — **USER ACTION**
 
-No keystore, password or Play credential exists in this repo (by design).
+No keystore, password or Play credential is committed to this repo (by design).
+The signing block is injected into the generated `android/app/build.gradle` on every
+prebuild by `plugins/withReleaseSigning.js` (registered in `app.json`), so a clean
+`expo prebuild -p android --clean` keeps it.
 
-**Option A — EAS-managed (recommended, no local secrets):**
+**One-time upload keystore setup (outside the repo):**
+
+```bash
+keytool -genkeypair -v -storetype PKCS12 -keystore ~/snappio-upload.keystore \
+  -alias snappio -keyalg RSA -keysize 2048 -validity 10000
+```
+
+- Store the keystore + passwords in a password manager / secure backup (losing it blocks
+  all future updates unless Play App Signing key reset is approved). Do not commit it:
+  `.gitignore` excludes `*.jks`, `*.keystore`, `*.p8`, `*.p12`, `*.key`, `*.pem`.
+- Save the four env vars in a private file outside the repo (e.g.
+  `~/.config/snappio/upload-signing.env`, `chmod 600`):
+  `SNAPPIO_UPLOAD_STORE_FILE`, `SNAPPIO_UPLOAD_STORE_PASSWORD`,
+  `SNAPPIO_UPLOAD_KEY_ALIAS`, `SNAPPIO_UPLOAD_KEY_PASSWORD`.
+  Load it with `set -a; source ~/.config/snappio/upload-signing.env; set +a`.
+  Never paste passwords into CI logs or commit the file.
+
+**Build the Play AAB:**
+
+```bash
+bunx expo prebuild -p android --clean --no-install
+set -a; source ~/.config/snappio/upload-signing.env; set +a
+cd android && ./gradlew bundleRelease
+# → app/build/outputs/bundle/release/app-release.aab
+```
+
+**Verify before upload:**
+
+```bash
+keytool -printcert -jarfile android/app/build/outputs/bundle/release/app-release.aab
+jarsigner -verify android/app/build/outputs/bundle/release/app-release.aab
+zipalign -c -P 16 4 android/app/build/outputs/bundle/release/app-release.aab
+```
+
+The AAB SHA-256 certificate fingerprint must match `keytool -list -v` on the upload
+keystore; version name/code come from `app.json` (`1.0.1` / `2`).
+
+**Local QA release exception:** `SNAPPIO_QA_RELEASE=1 ./gradlew assembleRelease`
+produces a debug-signed APK for device testing. The production guard still refuses
+`bundleRelease`/`assembleRelease` when the upload env vars are missing and the QA flag
+is not set.
+
+**Option A alternative — EAS-managed:**
 
 ```bash
 bunx eas-cli login
@@ -69,28 +115,13 @@ bunx eas-cli submit --platform android
 
 Requires an `eas.json` with a production profile (add when the account is available).
 
-**Option B — local upload keystore:**
-
-```bash
-keytool -genkeypair -v -storetype PKCS12 -keystore snappio-upload.keystore \
-  -alias snappio -keyalg RSA -keysize 2048 -validity 10000
-```
-
-- Store the keystore + passwords in a password manager / secure backup (losing it blocks
-  all future updates unless Play App Signing key reset is approved).
-- Never commit it (`.gitignore` excludes `*.jks`, `*.keystore`, `*.p8`, `*.p12`, `*.key`,
-  `*.pem`) and never paste passwords into CI logs.
-- Configure `android/app/build.gradle` signing via environment variables in a **local,
-  uncommitted** file, then `./gradlew bundleRelease`.
-
 ## 4. Artifacts
 
 | Artifact | Status |
 | --- | --- |
-| Release APK (arm64, local QA) | ✅ 27.79 MB built, installed, E2E-tested on emulator (debug cert — not for upload) |
+| Release APK (arm64, local QA) | ✅ debug-signed QA only (`SNAPPIO_QA_RELEASE=1 ./gradlew assembleRelease`) — not for upload |
 | Universal APK | ⬜ optional for sideload QA |
-| QA AAB (all ABIs) | ⚠️ 55.87 MB built locally (`android/app/build/outputs/bundle/release/app-release.aab`) for verification only — **debug-signed, do NOT upload** |
-| Signed AAB for Play | ⛔ Build with `./gradlew bundleRelease` after configuring upload key/EAS credentials (§3) |
+| Signed AAB for Play | ✅ `android/app/build/outputs/bundle/release/app-release.aab` + copy `~/SNAPPIO-upload/snappio-1.0.2-upload-vi.aab` (56.9 MB, v1.0.2 / code 3) signed with upload cert `CN=SNAPPIO Upload` (SHA1 `6E:83:FE:D7:…:5D:99`), jarsigner verified, 16 KB `zipalign -P 16 4` OK — ready to upload to closed testing |
 | Debug APK | ✅ used for Metro iteration only |
 
 ## 5. Store listing assets
@@ -213,8 +244,9 @@ Console.
 
 ## 9. Known release blockers (as of this workspace)
 
-1. Upload keystore / EAS credentials not configured; local QA APK/AAB are **debug-signed**
-   (`CN=Android Debug`) and must NOT be uploaded (user action).
+1. Upload keystore exists locally (outside the repo) and the signed AAB is built; the
+   user must back up the keystore + passwords and upload the AAB in Play Console. Local
+   QA APK remains **debug-signed** and must NOT be uploaded (user action).
 2. Play Console declarations still to complete: privacy URL, contact email, ads = No, app
    access = fully available without login, target audience (13+ recommended to avoid Families
    requirements), content rating questionnaire, Data safety = no collection/sharing (user action).

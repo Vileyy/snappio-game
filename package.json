@@ -42,7 +42,7 @@
     "test:roadmap": "node --test scripts/roadmap.test.mjs",
     "todo": "node scripts/roadmap.mjs",
     "typecheck": "tsc --noEmit",
-    "android:release": "expo run:android --variant release"
+    "android:release": "SNAPPIO_QA_RELEASE=1 expo run:android --variant release"
   },
   "private": true
 }

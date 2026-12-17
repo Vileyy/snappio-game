@@ -47,6 +47,10 @@ bun test
 bun run todo check
 ```
 
+CI runs the same gates on pushes and pull requests to `main`
+(`.github/workflows/ci.yml`, Bun 1.4.0 with dependency caching, no Android SDK
+or secrets required).
+
 ## Android builds
 
 Native project files are generated from `app.json` (Continuous Native Generation):
@@ -55,22 +59,27 @@ Native project files are generated from `app.json` (Continuous Native Generation
 bunx expo prebuild -p android --no-install
 ```
 
-**Local standalone release APK** (for testing; generated `android/` signs release with
-the debug keystore by default — do not upload this APK to Play):
+**Local standalone QA release APK** (debug-signed, never upload to Play). The
+release guard requires an explicit QA opt-in:
 
 ```bash
-cd android && ./gradlew assembleRelease
+cd android && SNAPPIO_QA_RELEASE=1 ./gradlew assembleRelease
 adb install -r app/build/outputs/apk/release/app-release.apk
 ```
 
 or `bun run android:release` to build and install in one step.
 
-**Production/Play build** (requires your own upload keystore or EAS credentials — see
-`RELEASE_CHECKLIST.md`; not configured in this repo on purpose):
+**Production/Play AAB** (signed with your Play upload keystore, provisioned
+outside the repo via the four `SNAPPIO_UPLOAD_*` env vars — full setup and
+verification steps in `RELEASE_CHECKLIST.md` §3):
 
 ```bash
 cd android && ./gradlew bundleRelease      # AAB for Google Play
 ```
+
+The signing block is injected on every prebuild by
+`plugins/withReleaseSigning.js`; release builds fail without the upload env vars
+unless `SNAPPIO_QA_RELEASE=1` is set.
 
 ## Regenerating original assets
 

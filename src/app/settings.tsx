@@ -21,7 +21,7 @@ import { useProgressStore } from '@/stores/progress.store';
 import { useSettingsStore } from '@/stores/settings.store';
 import type { LanguagePreference } from '@/types/game';
 
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.0.2';
 const LANGUAGE_OPTIONS: LanguagePreference[] = ['system', 'en', 'vi'];
 
 export default function SettingsScreen() {

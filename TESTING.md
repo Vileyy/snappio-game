@@ -12,7 +12,13 @@ All three pass in the current tree. ESLint must remain on v9 (v10 is incompatibl
 `eslint-config-expo@58`'s plugin stack). Roadmap tooling also runs via `bun run todo check`
 and `bun run test:roadmap`.
 
-## 2. Unit tests (bun:test, 86 tests across 11 files)
+GitHub Actions CI (`.github/workflows/ci.yml`) runs on `push`/`pull_request` to `main`:
+Bun 1.4.0, cached `bun install --frozen-lockfile`, then `typecheck`, `lint`, `bun test`
+(unit + plugin + roadmap tests) and `todo check`. It needs no Android SDK, device or
+secrets, and stays fast because it only runs pure tests. The workflow YAML is validated
+by a YAML parser; run `actionlint` locally if available.
+
+## 2. Unit tests (bun:test, 89 tests across 12 files)
 
 | File | Coverage |
 | --- | --- |
@@ -26,14 +32,15 @@ and `bun run test:roadmap`.
 | `src/i18n/__tests__/i18n.test.ts` (6) | en/vi key parity, interpolation, English fallback, device-locale detection and preference resolution, full item-label/theme/level Vietnamese coverage |
 | `src/services/__tests__/motion-plan.test.ts` (2) | Reduce Motion plan keeps all animations when off; disables confetti/snap burst/loops/springs/star reveal/splash/toggle motion when on |
 | `scripts/roadmap.test.mjs` (14) | Roadmap parser/renderer/claim/check tests (`bun run test:roadmap`) |
+| `plugins/__tests__/releaseSigningGradle.test.mjs` (3) | Release signing Gradle injector: env-driven signing config + release guard injected, idempotent prebuild reruns, loud failure on missing template blocks |
 
 Current result:
 
 ```
-86 pass
+89 pass
 0 fail
 8797 expect() calls
-Ran 86 tests across 11 files.
+Ran 89 tests across 12 files.
 ```
 
 Run a single file with `bun test src/game/engine/__tests__/session.test.ts`.
