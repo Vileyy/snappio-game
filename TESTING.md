@@ -18,7 +18,7 @@ Bun 1.4.0, cached `bun install --frozen-lockfile`, then `typecheck`, `lint`, `bu
 secrets, and stays fast because it only runs pure tests. The workflow YAML is validated
 by a YAML parser; run `actionlint` locally if available.
 
-## 2. Unit tests (bun:test, 89 tests across 12 files)
+## 2. Unit tests (bun:test, 93 tests across 13 files)
 
 | File | Coverage |
 | --- | --- |
@@ -31,16 +31,17 @@ by a YAML parser; run `actionlint` locally if available.
 | `src/services/persistence/__tests__/codec.test.ts` (13) | Progress round-trip, corrupt JSON/versions/arrays fallback, star/score clamping, impossible unlock gaps dropped, level cap, `tutorialSeen` legacy/default/corrupt handling; settings round-trip/clamping, `relaxedMode` v2 round-trip, v1 → v2 migration, language validation, corrupt field defaults |
 | `src/i18n/__tests__/i18n.test.ts` (6) | en/vi key parity, interpolation, English fallback, device-locale detection and preference resolution, full item-label/theme/level Vietnamese coverage |
 | `src/services/__tests__/motion-plan.test.ts` (2) | Reduce Motion plan keeps all animations when off; disables confetti/snap burst/loops/springs/star reveal/splash/toggle motion when on |
+| `src/game/__tests__/content-consistency.test.ts` (4) | Store listing copy blocks quote real level/theme counts (EN + VI), release checklist points to the single source, `GAME_DESIGN` theme table matches `LEVELS`/`THEMES` names, store feature-graphic script uses `TOTAL_LEVELS` |
 | `scripts/roadmap.test.mjs` (14) | Roadmap parser/renderer/claim/check tests (`bun run test:roadmap`) |
 | `plugins/__tests__/releaseSigningGradle.test.mjs` (3) | Release signing Gradle injector: env-driven signing config + release guard injected, idempotent prebuild reruns, loud failure on missing template blocks |
 
 Current result:
 
 ```
-89 pass
+93 pass
 0 fail
-8797 expect() calls
-Ran 89 tests across 12 files.
+9544 expect() calls
+Ran 93 tests across 13 files.
 ```
 
 Run a single file with `bun test src/game/engine/__tests__/session.test.ts`.
