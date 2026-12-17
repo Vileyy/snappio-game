@@ -27,7 +27,8 @@ bun run todo check                # fail if TODO.md is stale or a task is invali
 ```
 
 `--git` also commits the roadmap files (`chore(todo): ...`); use it only when the
-user explicitly asked to commit.
+user explicitly asked to commit, or follow the `/claim-task` skill which handles the
+commit/push/feature-branch/merge/done loop.
 
 ## Capture a task or idea
 
@@ -36,8 +37,13 @@ user explicitly asked to commit.
 3. Commit `tasks/TODO-NNN.md` + regenerated `TODO.md` with the feature/idea PR, or
    `bun run todo new …` alone if it is just an idea.
 
-When you start work: `bun run todo claim TODO-NNN`, work on a branch, then
-`bun run todo done TODO-NNN --commit <hash>` after the merge.
+When you start work via OpenCode:
+
+- `/create-task <idea>` — capture only (`status = "open"`), never commit or push; reply
+  with a short title + content summary.
+- `/claim-task TODO-NNN` — claim (`wip`, push `main`), branch
+  `feature/TODO-NNN-<slug>`, implement + test, push, wait CI, merge to `main`, delete the
+  branch, then `done` + push `main`. Full steps: `.opencode/skills/claim-task/SKILL.md`.
 
 ## Rules
 

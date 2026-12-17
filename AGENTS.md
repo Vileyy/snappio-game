@@ -47,6 +47,9 @@ scripts/
   generate-icons.py       Generates original brand icons (Pillow)
   generate-store-assets.py Builds Play listing graphics from real screenshots
   e2e-smoke.ts / stress-fast.ts  adb-driven release E2E + stress tests
+.opencode/
+  commands/               Slash commands: /create-task, /claim-task
+  skills/                 create-task, claim-task workflow skills (loaded by the commands)
 ```
 
 ## Architecture rules
@@ -85,7 +88,8 @@ scripts/
   Items" (CC0) copied into `assets/items` (see `CREDITS.md`).
 - Do not commit keystores or passwords. Local release tests use the generated debug
   signing config; see `RELEASE_CHECKLIST.md` for Play signing steps.
-- Complete tasks leave changes **uncommitted** unless the user asks to commit/push.
+- Complete tasks leave changes **uncommitted** unless the user asks to commit/push, or
+  the work is running through the `/claim-task` workflow (see Roadmap workflow below).
 
 ## Expo SDK 58 specifics (verified, not from memory)
 
@@ -130,6 +134,29 @@ bun run todo check                # gate: TODO.md fresh + frontmatter valid
 bun run test:roadmap              # roadmap tooling tests (also picked up by bun test)
 ```
 
+### Slash commands (OpenCode)
+
+- **`/create-task <idea>`** — loads `.opencode/skills/create-task/SKILL.md`:
+  capture the task (`bun run todo new`), fill `## Context` + `## Acceptance criteria`,
+  render/check the roadmap, **never commit or push**, then reply with a short Vietnamese
+  summary (title + content). Leave files uncommitted for review.
+- **`/claim-task TODO-NNN`** — loads `.opencode/skills/claim-task/SKILL.md`:
+  1. `bun run todo claim TODO-NNN`, commit the wip claim and **push `main`** immediately
+     so other devs/agents see it is claimed by our agent id.
+  2. Create `feature/TODO-NNN-<short-slug>` off `origin/main`.
+  3. Implement strictly per acceptance criteria; prefer maintained libraries/existing
+     helpers, optimize code/perf, add unit tests + coverage (`bun test --coverage`), run
+     `typecheck` / `lint` / tests / `todo check`, and proactively regression-test related
+     flows. Use Playwright when a web surface/Playwright exists; for this RN app use
+     bun tests + adb/emulator smoke.
+  4. Confirm briefly in Vietnamese what is done + test results/gaps, then push the feature
+     branch, wait for CI on the branch (`feature/**` is CI-enabled), fix failures until
+     green.
+  5. Merge into `main` (PR via `gh` when available, otherwise local `--no-ff` merge), wait
+     for `main` CI, delete the feature branch locally + remotely, update local `main`.
+  6. `bun run todo done TODO-NNN --commit <merge-hash>`, commit the done update and push
+     `main` so others know the task is finished. Final concise Vietnamese report.
+
 Rules:
 
 - **Capture immediately** whenever you find a bug, gap or new idea during work:
@@ -140,7 +167,10 @@ Rules:
 - Claim before working; `done` only after the change is committed/merged.
 - After creating one or more `tasks/TODO-NNN.md` files, summarize what was captured
   in chat (id, title, priority, bucket, gist of acceptance criteria) and stop — leave
-  the roadmap files **uncommitted** until the user asks to commit/push.
+  the roadmap files **uncommitted** until the user asks to commit/push or runs `/claim-task`.
+- Every push follows the repo push workflow: `git fetch origin` → `git rebase origin/main`
+  → re-run gates → `git push` (never push a branch behind `origin/main`; use
+  `--force-with-lease` only on a rewritten feature branch, never on `main`).
 
 ## Docs
 
