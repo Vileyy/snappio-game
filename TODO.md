@@ -2,14 +2,13 @@
 
 # SNAPPIO roadmap
 
-_Generated 2026-12-17 · 30 tasks: 2 in progress · 14 open · 14 done_
+_Generated 2026-12-17 · 30 tasks: 1 in progress · 14 open · 15 done_
 
-## In progress (2)
+## In progress (1)
 
-| ID       | Prio | Bucket       | Title                                                                     | Agent  | Since      |
-| -------- | ---- | ------------ | ------------------------------------------------------------------------- | ------ | ---------- |
-| TODO-003 | P8   | Correctness  | Refresh Play store listing copy and screenshots for 60 levels / 20 themes | Vileyy | 2026-12-17 |
-| TODO-013 | P4   | Architecture | Add progress backup export and import                                     | Vileyy | 2026-12-17 |
+| ID       | Prio | Bucket      | Title                                                                     | Agent  | Since      |
+| -------- | ---- | ----------- | ------------------------------------------------------------------------- | ------ | ---------- |
+| TODO-003 | P8   | Correctness | Refresh Play store listing copy and screenshots for 60 levels / 20 themes | Vileyy | 2026-12-17 |
 
 ## Open (14)
 
@@ -30,7 +29,7 @@ _Generated 2026-12-17 · 30 tasks: 2 in progress · 14 open · 14 done_
 | TODO-024 | P3   | Architecture | Progression | Add achievements and play-stats derived from progress                               |
 | TODO-030 | P3   | Architecture | Gameplay    | Add time-attack speed medals and escalating Daily/Endless difficulty                |
 
-## Done (14)
+## Done (15)
 
 | ID       | Prio | Bucket       | Title                                                                           | Commit  |
 | -------- | ---- | ------------ | ------------------------------------------------------------------------------- | ------- |
@@ -47,4 +46,5 @@ _Generated 2026-12-17 · 30 tasks: 2 in progress · 14 open · 14 done_
 | TODO-018 | P5   | Architecture | Add Tidy Album with room stamps and theme blurbs                                | 02ad788 |
 | TODO-019 | P5   | Cleanup      | Add per-theme snap sound and haptic variation                                   | 02ad788 |
 | TODO-012 | P4   | Architecture | Add localization support and Vietnamese strings                                 | 7cc3e95 |
+| TODO-013 | P4   | Architecture | Add progress backup export and import                                           | 420c99e |
 | TODO-020 | P4   | Architecture | Add special twist levels for variety within drag-snap                           | 02ad788 |

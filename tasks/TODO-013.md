@@ -1,12 +1,12 @@
 +++
 id = "TODO-013"
 title = "Add progress backup export and import"
-status = "wip"
+status = "done"
 prio = "P4"
 bucket = "Architecture"
 area = "Persistence"
 agent = "Vileyy"
-commit = "WIP"
+commit = "420c99e"
 created = "2026-12-17"
 updated = "2026-12-17"
 +++
@@ -20,17 +20,17 @@ snapshot in Settings is the offline-safe backup path.
 
 ## Acceptance criteria
 
-- [ ] **AC-1 —** Settings gains a Backup section: Export Progress produces a
+- [x] **AC-1 —** Settings gains a Backup section: Export Progress produces a
       versioned JSON snapshot (progress plus settings, with app version/date) and
       shares/copies it via the system share sheet or clipboard — no network.
-- [ ] **AC-2 —** Import Progress accepts pasted/shared JSON, validates it through
+- [x] **AC-2 —** Import Progress accepts pasted/shared JSON, validates it through
       the existing codec (schema, version, ranges, unlock gaps), shows a summary and
       requires confirmation before replacing; cancel or invalid/corrupt input leaves
       current progress untouched.
-- [ ] **AC-3 —** Codec remains defensive and pure; add encode/decode, round-trip and
+- [x] **AC-3 —** Codec remains defensive and pure; add encode/decode, round-trip and
       corrupt/version-mismatch tests; avoid new native dependencies unless a file
       picker is truly required (`bunx expo install`, never `bun add`).
-- [ ] **AC-4 —** Redmi 12 QA: export → reset progress → import restores stars and
+- [x] **AC-4 —** Redmi 12 QA: export → reset progress → import restores stars and
       unlocks; Cancel and corrupted paste leave progress unchanged; docs updated.
 
 ## Notes
