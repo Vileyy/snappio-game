@@ -2,14 +2,13 @@
 
 # SNAPPIO roadmap
 
-_Generated 2026-12-17 · 30 tasks: 2 in progress · 16 open · 12 done_
+_Generated 2026-12-17 · 30 tasks: 1 in progress · 16 open · 13 done_
 
-## In progress (2)
+## In progress (1)
 
 | ID       | Prio | Bucket      | Title                                                                     | Agent  | Since      |
 | -------- | ---- | ----------- | ------------------------------------------------------------------------- | ------ | ---------- |
 | TODO-003 | P8   | Correctness | Refresh Play store listing copy and screenshots for 60 levels / 20 themes | Vileyy | 2026-12-17 |
-| TODO-006 | P6   | Prevention  | Add a consistency test for level counts, level names and store copy       | Vileyy | 2026-12-17 |
 
 ## Open (16)
 
@@ -32,13 +31,14 @@ _Generated 2026-12-17 · 30 tasks: 2 in progress · 16 open · 12 done_
 | TODO-024 | P3   | Architecture | Progression | Add achievements and play-stats derived from progress                               |
 | TODO-030 | P3   | Architecture | Gameplay    | Add time-attack speed medals and escalating Daily/Endless difficulty                |
 
-## Done (12)
+## Done (13)
 
 | ID       | Prio | Bucket       | Title                                                                           | Commit  |
 | -------- | ---- | ------------ | ------------------------------------------------------------------------------- | ------- |
 | TODO-001 | P9   | Security     | Configure Play upload signing and build the first signed AAB                    | fd8c05c |
 | TODO-016 | P7   | Architecture | Add optional Relaxed Mode without the countdown                                 | 02ad788 |
 | TODO-005 | P6   | Docs         | Sync GAME_DESIGN, ASSET_GUIDE, TESTING and RELEASE_CHECKLIST with current board | cb82619 |
+| TODO-006 | P6   | Prevention   | Add a consistency test for level counts, level names and store copy             | 6d4f00c |
 | TODO-007 | P6   | Hardening    | Add GitHub Actions CI for typecheck, lint, tests and roadmap check              | fd8c05c |
 | TODO-017 | P6   | Architecture | Group Levels screen into 20 room chapters with per-room progress                | 02ad788 |
 | TODO-009 | P5   | Hardening    | Respect system Reduce Motion and large font scale                               | 7cc3e95 |
