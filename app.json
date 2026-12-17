@@ -52,14 +52,6 @@
         }
       ],
       "expo-asset",
-      [
-        "expo-build-properties",
-        {
-          "android": {
-            "extraProguardRules": "\n# Expo view managers create GLView through reflection; keep it and its constructors.\n-keep class expo.modules.gl.** { *; }\n-keep class expo.modules.kotlin.views.** { *; }\n-keep class * extends expo.modules.kotlin.views.ExpoView { *; }\n-keepclassmembers class * extends android.view.View {\n  public <init>(android.content.Context);\n  public <init>(android.content.Context, android.util.AttributeSet);\n}\n"
-          }
-        }
-      ],
       "./plugins/withReleaseSigning"
     ],
     "experiments": {

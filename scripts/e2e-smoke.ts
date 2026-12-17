@@ -14,7 +14,7 @@ const levelId = Number(process.argv[2] ?? '1');
 const useExpoGo = process.env.E2E_EXPO === '1';
 const pkg = useExpoGo ? 'host.exp.exponent' : 'com.snappio.game';
 // HUD controls tick every second while the countdown runs, so uiautomator dumps
-// cannot go idle mid-level; fixed coordinates cover gameplay taps.
+// cannot go idle mid-level; coordinates are resolved from the device geometry.
 const PAUSE = { x: 101, y: 230 };
 const HINT = { x: 895, y: 2195 };
 
