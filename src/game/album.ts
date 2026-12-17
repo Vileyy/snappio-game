@@ -30,7 +30,7 @@ function safeStars(stars: unknown): number {
     : 0;
 }
 
-/** Derives the 20-room stamp album from existing progress only. Pure. */
+/** Derives the room stamp album from existing progress only. Pure. */
 export function buildAlbum(progress: ProgressData, levels: LevelDef[] = LEVELS): AlbumEntry[] {
   const entries: AlbumEntry[] = [];
   for (const themeId of Object.keys(THEMES) as ThemeId[]) {

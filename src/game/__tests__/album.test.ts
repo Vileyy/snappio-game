@@ -25,14 +25,14 @@ function withLevels(entries: Record<number, LevelProgress>): ProgressData {
 }
 
 describe('tidy album', () => {
-  test('shows all 20 rooms locked and unstamped on empty progress', () => {
+  test('shows all 23 rooms locked and unstamped on empty progress', () => {
     const entries = buildAlbum(createDefaultProgress());
-    expect(entries.length).toBe(20);
+    expect(entries.length).toBe(23);
     expect(entries.every((e) => !e.stampEarned)).toBe(true);
     expect(entries[0].unlocked).toBe(true);
     expect(entries[1].unlocked).toBe(false);
     expect(entries.every((e) => e.blurb.length > 0 && e.maxStars === 9)).toBe(true);
-    expect(summarizeAlbum(entries)).toEqual({ stamps: 0, total: 20, nextThemeId: 'study' });
+    expect(summarizeAlbum(entries)).toEqual({ stamps: 0, total: 23, nextThemeId: 'study' });
   });
 
   test('partial room progress tracks count and stars without a stamp', () => {
@@ -41,7 +41,7 @@ describe('tidy album', () => {
     expect(study.completedCount).toBe(2);
     expect(study.stars).toBe(5);
     expect(study.stampEarned).toBe(false);
-    expect(summarizeAlbum(entries)).toEqual({ stamps: 0, total: 20, nextThemeId: 'study' });
+    expect(summarizeAlbum(entries)).toEqual({ stamps: 0, total: 23, nextThemeId: 'study' });
   });
 
   test('awarding a stamp requires all 3 levels completed with at least 1 star', () => {
@@ -51,21 +51,21 @@ describe('tidy album', () => {
 
     const earned = buildAlbum(withLevels({ 1: completed(3), 2: completed(3), 3: completed(1) }));
     expect(earned[0].stampEarned).toBe(true);
-    expect(summarizeAlbum(earned)).toEqual({ stamps: 1, total: 20, nextThemeId: 'bedroom' });
+    expect(summarizeAlbum(earned)).toEqual({ stamps: 1, total: 23, nextThemeId: 'bedroom' });
   });
 
-  test('full 60-level progress earns every stamp and clears the next-goal hint', () => {
+  test('full 69-level progress earns every stamp and clears the next-goal hint', () => {
     const all: Record<number, LevelProgress> = {};
-    for (let id = 1; id <= 60; id++) all[id] = completed(3);
+    for (let id = 1; id <= 69; id++) all[id] = completed(3);
     const entries = buildAlbum(withLevels(all));
     expect(entries.every((e) => e.stampEarned && e.unlocked && e.completedCount === 3 && e.stars === 9)).toBe(true);
-    expect(summarizeAlbum(entries)).toEqual({ stamps: 20, total: 20, nextThemeId: null });
+    expect(summarizeAlbum(entries)).toEqual({ stamps: 23, total: 23, nextThemeId: null });
   });
 
   test('corrupt saved progress falls back to an empty album via parseProgress', () => {
     const progress = parseProgress('{corrupt');
     const entries = buildAlbum(progress);
-    expect(entries.length).toBe(20);
+    expect(entries.length).toBe(23);
     expect(summarizeAlbum(entries).stamps).toBe(0);
     expect(parseProgress(JSON.stringify({ version: 99, levels: { 1: completed(3) } })).levels).toEqual({});
   });

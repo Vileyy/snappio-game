@@ -29,7 +29,7 @@
    **Home**.
 8. Pause any time (button or Android back): Resume / Restart / Home. Backgrounding the
    app auto-pauses, stops rendering and pauses music, and freezes the countdown.
-9. Home → **Tidy Album** opens the 20-room stamp collection (see below).
+9. Home → **Tidy Album** opens the 23-room stamp collection (see below).
 
 ## Controls
 
@@ -40,18 +40,18 @@
 
 ## Levels & themes
 
-60 data-driven levels: 20 themes × 3 levels. Levels 1–30 ramp 5 → 6–7 → 8 objects at
-default tolerance; levels 31–60 use 6 → 7 → 8 objects with progressively tighter drop
-tolerance (0.56 → 0.41, default 0.62).
+69 data-driven levels: 23 themes × 3 levels. Levels 1–30 ramp 5 → 6–7 → 8 objects at
+default tolerance; levels 31–69 use 6 → 7 → 8 objects with progressively tighter drop
+tolerance (0.56 → 0.41 floor, default 0.62).
 
 ### Daily Tidy
 
 - Home shows a **Daily Tidy** card with today's state (Play daily / Done today · Replay
   today), current theme and active streak. Tapping opens `/game/daily`, a deterministic
   date-seeded level generated from the local `YYYY-MM-DD` date: 7 unique items from one
-  of the 20 themes, tolerance 0.52, 75 s countdown (Relaxed Mode still removes it).
+  of the 23 themes, tolerance 0.52, 75 s countdown (Relaxed Mode still removes it).
 - Daily levels use reserved ids `10000 + dayNumber`; they never unlock or modify the
-  60-level story progress. Completing the same day is idempotent (replay keeps state);
+  69-level story progress. Completing the same day is idempotent (replay keeps state);
   consecutive local days increment the streak, a missed day resets it to 1 on the next
   completion, and `bestStreak` / `totalCompleted` are tracked.
 - Daily state is persisted separately (`snappio:daily:v1`, versioned defensive codec in
@@ -62,12 +62,12 @@ tolerance (0.56 → 0.41, default 0.62).
 
 ### Room chapters & Tidy Album
 
-- **Levels screen**: a single virtualized list groups the 60 levels into the 20 theme
+- **Levels screen**: a single virtualized list groups the 69 levels into the 23 theme
   chapters (3 cards per room, existing two-line card style). Each chapter header shows
   the room name, tagline, completion (0–3), star total (0–9) and a complete checkmark.
   Sequential unlocking, continue highlight, locked taps and Reset Progress are unchanged.
 - **Tidy Album** (Home → Tidy Album): read-only view derived from saved progress with no
-  extra storage or schema change. Lists all 20 rooms with blurb, levels done, stars and
+  extra storage or schema change. Lists all 23 rooms with blurb, levels done, stars and
   a distinct stamp when all 3 levels are completed with at least 1 star each; in-progress
   and locked rooms are dimmed, and the empty state explains how to earn the first stamp.
   Reset Progress clears stamps automatically. Stamps are static (no motion, safe for
@@ -80,7 +80,7 @@ Level 16 (Travel Packing), 26 (Toy Room), 37 (Café Counter) and 46 (Science Lab
 Slots show numbered badges 1→N; items must be snapped in slot order. Dropping an item
 out of order (even on its own slot) is rejected as a mistake, hints always point at the
 next required item ("Next up: … goes in slot N"), and scoring, stars, tolerance and
-completion are unchanged. The other 56 levels keep free-order drag & snap.
+completion are unchanged. The other 65 levels keep free-order drag & snap.
 
 | # | Theme | Levels | Identity | Items (shared across the room's 3 levels) |
 | --- | --- | --- | --- | --- |
@@ -104,6 +104,9 @@ completion are unchanged. The other 56 levels keep free-order drag & snap.
 | 52–54 | Beach Vacation | Shoreline Shuffle, Boardwalk Bags, Sunset Pack-Up | Sun, sand and tidy bags | Camera, Passport, Wallet, Tote Bag, Bottle, Glass, Handbag, Headphones |
 | 55–57 | Winter Cabin | Fireside Tidy, Cocoa Corner, Snowed In | Firelight and tidy shelves | Mug, Book, Open Book, Teapot, Clock, Headphones, Gamepad, Music Disc |
 | 58–60 | Game Night | Player Ready, High Score, Final Boss Tidy | Power up, tidy up | Gamepad, Music Disc, Walkman, Headphones, Phone, Microphone, Camera, Laptop |
+| 61–63 | Cozy Library | Shelf Rescue, Quiet Chapters, Library Night | Book nook, neatly shelved | Open Book, Book, Notepad, Clipboard, Pen, Pencil, Teapot, Mug |
+| 64–66 | Garden Shed | Potting Bench, Seed & Saw, Garden Glory | Green thumbs, tidy tools | Pot, Flask, Cutting Board, Saw, Pliers, Flat Brush, Tote Bag, Bottle |
+| 67–69 | Pantry Shelf | Pantry Prep, Spice & Sip, Pantry Perfection | Warm jars, tidy shelves | Pan, Pot, Cutting Board, Teapot, Mug, Glass, Fork, Knife |
 
 Each level item references a flat art key from `assets/items` (Kenney "Generic Items",
 CC0; `model` in `LevelDef` is the historical field name for that art key). Themes are

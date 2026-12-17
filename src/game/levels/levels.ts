@@ -4,15 +4,15 @@ function item(model: ModelId, label: string): LevelItemDef {
   return { model, label };
 }
 
-/** Late-game levels demand tighter snap precision (0.56 → 0.41). */
+/** Late-game levels demand tighter snap precision (0.56 → 0.41 floor). */
 function lateTolerance(levelId: number): number {
-  return Number((0.56 - Math.floor((levelId - 31) / 5) * 0.03).toFixed(2));
+  return Math.max(0.41, Number((0.56 - Math.floor((levelId - 31) / 5) * 0.03).toFixed(2)));
 }
 
 /**
- * 60 levels across 20 themed rooms (3 per room).
- * Levels 1–30: 5, 6–7 and 8 objects. Levels 31–60: 6, 7 and 8 objects
- * with progressively tighter drop tolerance.
+ * 69 levels across 23 themed rooms (3 per room).
+ * Levels 1–30: 5, 6–7 and 8 objects. Levels 31–69: 6, 7 and 8 objects
+ * with progressively tighter drop tolerance (floored at 0.41).
  * Pure data: adding a level only requires adding an entry here.
  * Item ids are flat 2D art keys from Kenney "Generic Items" (CC0).
  */
@@ -968,6 +968,155 @@ export const LEVELS: LevelDef[] = [
       item('mic', 'Microphone'),
       item('camera', 'Camera'),
       item('laptop', 'Laptop'),
+    ],
+  },
+  // 61–63 Cozy Library — books and quiet corners
+  {
+    id: 61,
+    name: 'Shelf Rescue',
+    theme: 'library',
+    difficulty: 1,
+    tolerance: lateTolerance(61),
+    items: [
+      item('openBook', 'Open Book'),
+      item('book', 'Book'),
+      item('notepad', 'Notepad'),
+      item('clipboard', 'Clipboard'),
+      item('pen', 'Pen'),
+      item('pencil', 'Pencil'),
+    ],
+  },
+  {
+    id: 62,
+    name: 'Quiet Chapters',
+    theme: 'library',
+    difficulty: 2,
+    tolerance: lateTolerance(62),
+    items: [
+      item('openBook', 'Open Book'),
+      item('book', 'Book'),
+      item('notepad', 'Notepad'),
+      item('clipboard', 'Clipboard'),
+      item('pen', 'Pen'),
+      item('pencil', 'Pencil'),
+      item('teapot', 'Teapot'),
+    ],
+  },
+  {
+    id: 63,
+    name: 'Library Night',
+    theme: 'library',
+    difficulty: 3,
+    tolerance: lateTolerance(63),
+    items: [
+      item('openBook', 'Open Book'),
+      item('book', 'Book'),
+      item('notepad', 'Notepad'),
+      item('clipboard', 'Clipboard'),
+      item('pen', 'Pen'),
+      item('pencil', 'Pencil'),
+      item('teapot', 'Teapot'),
+      item('mug', 'Mug'),
+    ],
+  },
+
+  // 64–66 Garden Shed — pots and tools
+  {
+    id: 64,
+    name: 'Potting Bench',
+    theme: 'garden',
+    difficulty: 1,
+    tolerance: lateTolerance(64),
+    items: [
+      item('pot', 'Pot'),
+      item('flask', 'Flask'),
+      item('cuttingBoard', 'Cutting Board'),
+      item('saw', 'Saw'),
+      item('pliers', 'Pliers'),
+      item('brush2', 'Flat Brush'),
+    ],
+  },
+  {
+    id: 65,
+    name: 'Seed & Saw',
+    theme: 'garden',
+    difficulty: 2,
+    tolerance: lateTolerance(65),
+    items: [
+      item('pot', 'Pot'),
+      item('flask', 'Flask'),
+      item('cuttingBoard', 'Cutting Board'),
+      item('saw', 'Saw'),
+      item('pliers', 'Pliers'),
+      item('brush2', 'Flat Brush'),
+      item('tote', 'Tote Bag'),
+    ],
+  },
+  {
+    id: 66,
+    name: 'Garden Glory',
+    theme: 'garden',
+    difficulty: 3,
+    tolerance: lateTolerance(66),
+    items: [
+      item('pot', 'Pot'),
+      item('flask', 'Flask'),
+      item('cuttingBoard', 'Cutting Board'),
+      item('saw', 'Saw'),
+      item('pliers', 'Pliers'),
+      item('brush2', 'Flat Brush'),
+      item('tote', 'Tote Bag'),
+      item('bottle', 'Bottle'),
+    ],
+  },
+
+  // 67–69 Pantry Shelf — warm jars and cookware
+  {
+    id: 67,
+    name: 'Pantry Prep',
+    theme: 'pantry',
+    difficulty: 1,
+    tolerance: lateTolerance(67),
+    items: [
+      item('pan', 'Pan'),
+      item('pot', 'Pot'),
+      item('cuttingBoard', 'Cutting Board'),
+      item('teapot', 'Teapot'),
+      item('mug', 'Mug'),
+      item('glass', 'Glass'),
+    ],
+  },
+  {
+    id: 68,
+    name: 'Spice & Sip',
+    theme: 'pantry',
+    difficulty: 2,
+    tolerance: lateTolerance(68),
+    items: [
+      item('pan', 'Pan'),
+      item('pot', 'Pot'),
+      item('cuttingBoard', 'Cutting Board'),
+      item('teapot', 'Teapot'),
+      item('mug', 'Mug'),
+      item('glass', 'Glass'),
+      item('fork', 'Fork'),
+    ],
+  },
+  {
+    id: 69,
+    name: 'Pantry Perfection',
+    theme: 'pantry',
+    difficulty: 3,
+    tolerance: lateTolerance(69),
+    items: [
+      item('pan', 'Pan'),
+      item('pot', 'Pot'),
+      item('cuttingBoard', 'Cutting Board'),
+      item('teapot', 'Teapot'),
+      item('mug', 'Mug'),
+      item('glass', 'Glass'),
+      item('fork', 'Fork'),
+      item('knife', 'Knife'),
     ],
   },
 ];

@@ -42,6 +42,9 @@ MATERIAL = {
     "beach": "paint",
     "cabin": "wood",
     "arcade": "metal",
+    "library": "wood",
+    "garden": "wood",
+    "pantry": "paint",
 }
 
 THEME_RE = re.compile(r"^\s{2}(\w+): \{", re.M)

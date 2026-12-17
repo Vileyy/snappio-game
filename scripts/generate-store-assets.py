@@ -66,7 +66,7 @@ def feature_graphic():
     d.text((62, 84), "SNAPPIO", font=font(92), fill=(232, 93, 66, 255))
     d.text((66, 196), "TIDY UP · SNAP · RELAX", font=tag_font(26), fill=(122, 104, 137, 255))
     d.rounded_rectangle([64, 262, 546, 392], radius=34, fill=(255, 255, 255, 215))
-    d.text((94, 288), "60 Cozy Organizing Puzzles", font=font(28), fill=(59, 42, 74, 255))
+    d.text((94, 288), "69 Cozy Organizing Puzzles", font=font(28), fill=(59, 42, 74, 255))
     d.text((94, 332), "Drag it. Snap it. Feel the calm.", font=font(25), fill=(232, 93, 66, 255))
 
     icon = Image.open(os.path.join(IMG, "icon.png")).convert("RGBA").resize((300, 300), Image.LANCZOS)

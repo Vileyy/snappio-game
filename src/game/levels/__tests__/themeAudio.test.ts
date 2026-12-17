@@ -21,7 +21,7 @@ const PROFILES = Object.keys(THEME_SOUND_PROFILES) as ThemeSoundProfile[];
 describe('theme audio profiles', () => {
   test('every theme has a valid sound/haptic profile and is in sync with THEMES', () => {
     const themeIds = Object.keys(THEMES) as ThemeId[];
-    expect(themeIds.length).toBe(20);
+    expect(themeIds.length).toBe(23);
     expect(Object.keys(THEME_SOUND).sort()).toEqual([...themeIds].sort());
     expect(Object.keys(THEME_SOUND_PROFILES).sort()).toEqual(['airy', 'ceramic', 'fabric', 'wood']);
     for (const themeId of themeIds) {

@@ -21,7 +21,10 @@ export type ThemeId =
   | 'camping'
   | 'beach'
   | 'cabin'
-  | 'arcade';
+  | 'arcade'
+  | 'library'
+  | 'garden'
+  | 'pantry';
 
 /** Flat 2D item art keys (Kenney Generic Items, CC0). */
 export type ModelId = ItemId;

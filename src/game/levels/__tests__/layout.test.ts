@@ -5,10 +5,10 @@ import { LEVELS } from '@/game/levels/levels';
 import { THEMES } from '@/game/levels/themes';
 
 describe('level content', () => {
-  test('60 levels with unique ascending ids and valid themes', () => {
-    expect(LEVELS.length).toBe(60);
+  test('69 levels with unique ascending ids and valid themes', () => {
+    expect(LEVELS.length).toBe(69);
     const ids = LEVELS.map((l) => l.id);
-    expect(new Set(ids).size).toBe(60);
+    expect(new Set(ids).size).toBe(69);
     expect(ids).toEqual([...ids].sort((a, b) => a - b));
     for (const level of LEVELS) {
       expect(THEMES[level.theme]).toBeDefined();
@@ -22,7 +22,7 @@ describe('level content', () => {
   });
 
   test('every theme has exactly three levels, ramping in size', () => {
-    expect(Object.keys(THEMES).length).toBe(20);
+    expect(Object.keys(THEMES).length).toBe(23);
     for (const theme of Object.keys(THEMES)) {
       const ofTheme = LEVELS.filter((l) => l.theme === theme);
       expect(ofTheme.length).toBe(3);

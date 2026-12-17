@@ -129,8 +129,8 @@ Requires an `eas.json` with a production profile (add when the account is availa
 | Asset | Status |
 | --- | --- |
 | App icon 512×512 | ✅ derive from `assets/images/icon.png` (`store/icon-512.png` generated) |
-| Feature graphic 1024×500 | ✅ `store/feature-graphic.png` regenerated from the current 60-level script |
-| Phone screenshots (min 2, 1080×1920 9:16) | ⚠️ 5 files exist in `store/screenshots/` but are **stale captures from the old 30-puzzle build** (Home/Levels still show the old progress total and first 10 room themes) — must recapture from the current 60-level release build on a physical device |
+| Feature graphic 1024×500 | ✅ `store/feature-graphic.png` regenerated from the current 69-level script |
+| Phone screenshots (min 2, 1080×1920 9:16) | ⚠️ 5 files exist in `store/screenshots/` but are **stale captures from the old 30-puzzle build** (Home/Levels still show the old progress total and first 10 room themes) — must recapture from the current 69-level release build on a physical device |
 | Short description (≤80 chars) | ✅ in `store/STORE_LISTING.md` (EN + VI) |
 | Full description (≤4000 chars) | ✅ in `store/STORE_LISTING.md` (EN + VI) |
 | Release notes (v1.0.2) | ✅ in `store/STORE_LISTING.md` |
@@ -142,7 +142,7 @@ Requires an `eas.json` with a production profile (add when the account is availa
 ### Listing copy (source of truth: `store/STORE_LISTING.md`)
 
 The English and Vietnamese short/full descriptions and release notes are kept verbatim
-in `store/STORE_LISTING.md` (60 levels / 20 themed rooms, Relaxed Mode, Tidy Album,
+in `store/STORE_LISTING.md` (69 levels / 23 themed rooms, Relaxed Mode, Tidy Album,
 order-twist levels, v1.0.2 release notes). Copy them from there into Play Console —
 do not maintain a second copy in this checklist.
 
@@ -183,8 +183,8 @@ Console.
 - [x] Verify targetSdk 36 and 16 KB page-size support (ELF alignment + `zipalign -P 16 4`; ran on 16 KB emulator).
 - [x] Check `adb logcat` for zero crashes/JS exceptions during E2E smoke + stress run.
 - [x] Confirm package name `com.snappio.game` with the user.
-- [x] Refresh store icon and feature graphic to the current 60-level copy; privacy policy linked in app.
-- [ ] Recapture the 5 phone screenshots from the current 60-level release build (the existing files predate the 60-level expansion).
+- [x] Refresh store icon and feature graphic to the current 69-level copy; privacy policy linked in app.
+- [ ] Recapture the 5 phone screenshots from the current 69-level release build (the existing files predate the 69-level pack).
 - [x] Version code/name `3` / `1.0.2` matches `app.json` / `build.gradle`.
 - [ ] Install the **signed AAB/APK** on a physical device; complete at least Level 1–3.
 - [ ] Verify audio, haptics, pause, background/foreground, kill+relaunch persistence on a physical device.
@@ -203,7 +203,7 @@ Console.
 2. Play Console declarations still to complete: privacy URL, contact email, ads = No, app
    access = fully available without login, target audience (13+ recommended to avoid Families
    requirements), content rating questionnaire, Data safety = no collection/sharing (user action).
-3. Redmi 12 physical-device QA was completed for the 60-level updated build (Relaxed Mode,
+3. Redmi 12 physical-device QA was completed for the 60-level updated build before the 69-level pack (Relaxed Mode,
    chapters, Tidy Album, theme audio, i18n, tutorial, Reduce Motion, order twist — see
    `TESTING.md`); the signed Play AAB still needs install/verification on the device
    (TODO-004) and Play Console closed testing remains user action (TODO-002).
