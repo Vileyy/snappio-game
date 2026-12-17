@@ -1,12 +1,12 @@
 +++
 id = "TODO-008"
 title = "Make adb E2E and stress scripts work on any device resolution"
-status = "open"
+status = "wip"
 prio = "P5"
 bucket = "Hardening"
 area = "QA tooling"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-17"
 updated = "2026-12-17"
 +++
