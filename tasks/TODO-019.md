@@ -1,12 +1,12 @@
 +++
 id = "TODO-019"
 title = "Add per-theme snap sound and haptic variation"
-status = "wip"
+status = "done"
 prio = "P5"
 bucket = "Cleanup"
 area = "Audio & Haptics"
 agent = "Vileyy"
-commit = "WIP"
+commit = "02ad788"
 created = "2026-12-17"
 updated = "2026-12-17"
 +++

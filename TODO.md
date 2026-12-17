@@ -2,17 +2,7 @@
 
 # SNAPPIO roadmap
 
-_Generated 2026-12-17 · 20 tasks: 5 in progress · 15 open · 0 done_
-
-## In progress (5)
-
-| ID       | Prio | Bucket       | Title                                                            | Agent  | Since      |
-| -------- | ---- | ------------ | ---------------------------------------------------------------- | ------ | ---------- |
-| TODO-016 | P7   | Architecture | Add optional Relaxed Mode without the countdown                  | Vileyy | 2026-12-17 |
-| TODO-017 | P6   | Architecture | Group Levels screen into 20 room chapters with per-room progress | Vileyy | 2026-12-17 |
-| TODO-018 | P5   | Architecture | Add Tidy Album with room stamps and theme blurbs                 | Vileyy | 2026-12-17 |
-| TODO-019 | P5   | Cleanup      | Add per-theme snap sound and haptic variation                    | Vileyy | 2026-12-17 |
-| TODO-020 | P4   | Architecture | Add special twist levels for variety within drag-snap            | Vileyy | 2026-12-17 |
+_Generated 2026-12-17 · 20 tasks: 15 open · 5 done_
 
 ## Open (15)
 
@@ -33,3 +23,13 @@ _Generated 2026-12-17 · 20 tasks: 5 in progress · 15 open · 0 done_
 | TODO-012 | P4   | Architecture | i18n          | Add localization support and Vietnamese strings                                 |
 | TODO-013 | P4   | Architecture | Persistence   | Add progress backup export and import                                           |
 | TODO-014 | P3   | Architecture | Content       | Expand with new themed level packs beyond 60                                    |
+
+## Done (5)
+
+| ID       | Prio | Bucket       | Title                                                            | Commit  |
+| -------- | ---- | ------------ | ---------------------------------------------------------------- | ------- |
+| TODO-016 | P7   | Architecture | Add optional Relaxed Mode without the countdown                  | 02ad788 |
+| TODO-017 | P6   | Architecture | Group Levels screen into 20 room chapters with per-room progress | 02ad788 |
+| TODO-018 | P5   | Architecture | Add Tidy Album with room stamps and theme blurbs                 | 02ad788 |
+| TODO-019 | P5   | Cleanup      | Add per-theme snap sound and haptic variation                    | 02ad788 |
+| TODO-020 | P4   | Architecture | Add special twist levels for variety within drag-snap            | 02ad788 |

@@ -1,12 +1,12 @@
 +++
 id = "TODO-020"
 title = "Add special twist levels for variety within drag-snap"
-status = "wip"
+status = "done"
 prio = "P4"
 bucket = "Architecture"
 area = "Content"
 agent = "Vileyy"
-commit = "WIP"
+commit = "02ad788"
 created = "2026-12-17"
 updated = "2026-12-17"
 +++

@@ -1,12 +1,12 @@
 +++
 id = "TODO-018"
 title = "Add Tidy Album with room stamps and theme blurbs"
-status = "wip"
+status = "done"
 prio = "P5"
 bucket = "Architecture"
 area = "Retention"
 agent = "Vileyy"
-commit = "WIP"
+commit = "02ad788"
 created = "2026-12-17"
 updated = "2026-12-17"
 +++

@@ -1,12 +1,12 @@
 +++
 id = "TODO-017"
 title = "Group Levels screen into 20 room chapters with per-room progress"
-status = "wip"
+status = "done"
 prio = "P6"
 bucket = "Architecture"
 area = "UX"
 agent = "Vileyy"
-commit = "WIP"
+commit = "02ad788"
 created = "2026-12-17"
 updated = "2026-12-17"
 +++

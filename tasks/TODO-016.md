@@ -1,12 +1,12 @@
 +++
 id = "TODO-016"
 title = "Add optional Relaxed Mode without the countdown"
-status = "wip"
+status = "done"
 prio = "P7"
 bucket = "Architecture"
 area = "Gameplay"
 agent = "Vileyy"
-commit = "WIP"
+commit = "02ad788"
 created = "2026-12-17"
 updated = "2026-12-17"
 +++
