@@ -4,20 +4,43 @@
  * while printing Pss memory and checking for fatal exceptions.
  *
  * Usage: bun scripts/stress-fast.ts [cycles=10]
- * Requires standalone app installed on 1080x2424 device (tested emulator size).
+ * Requires standalone app installed on any connected device/emulator; coordinates come
+ * from `hudPoints()` (device size/density/insets) and modal buttons from UI text.
  */
-import { adb, screenshot, sleep, tap } from './e2e-lib';
+import { adb, findElementBounds, hudPoints, screenshot, sleep, tap, uiDump } from './e2e-lib';
 
 const CYCLES = Number(process.argv[2] ?? '10');
 const pkg = 'com.snappio.game';
-const PAUSE = { x: 101, y: 230 };
-const PLAY = { x: 540, y: 1348 };
-const RESUME = { x: 540, y: 1396 };
-const RESTART = { x: 250, y: 1557 };
-const MODAL_HOME = { x: 760, y: 1557 };
-
 function startApp() {
   adb('shell', 'am', 'start', '-W', '-n', `${pkg}/.MainActivity`);
+}
+
+/** Waits for visible accessibility text and taps its center (safe while paused/home). */
+async function tapText(contains: string, timeoutMs = 15000) {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    const bounds = findElementBounds(uiDump(), contains);
+    if (bounds) {
+      tap(bounds.x, bounds.y);
+      return;
+    }
+    await sleep(350);
+  }
+  throw new Error(`timed out waiting for "${contains}"`);
+}
+
+async function tapPlay() {
+  const start = Date.now();
+  while (Date.now() - start < 15000) {
+    const dump = uiDump();
+    const play = findElementBounds(dump, 'Play ·') ?? findElementBounds(dump, 'Play Again');
+    if (play) {
+      tap(play.x, play.y);
+      return;
+    }
+    await sleep(350);
+  }
+  throw new Error('timed out waiting for Play button on Home');
 }
 
 function memInfo(): string {
@@ -28,23 +51,24 @@ function memInfo(): string {
 }
 
 async function main() {
-  console.log(`[stress] fixed-coordinate cycles=${CYCLES}`);
+  const { pause } = hudPoints();
+  console.log(`[stress] geometry-derived cycles=${CYCLES}`);
   adb('shell', 'am', 'force-stop', pkg);
   await sleep(600);
   startApp();
   await sleep(7000);
-  tap(PLAY.x, PLAY.y);
+  await tapPlay();
   await sleep(8000);
   console.log('[stress] start', memInfo());
 
   for (let i = 1; i <= CYCLES; i++) {
     // Board session create/dispose: pause → Home → Play mounts a fresh 2D board.
-    tap(PAUSE.x, PAUSE.y);
+    tap(pause.x, pause.y);
     await sleep(1300);
     if (i === 1) await screenshot('stress-pause');
-    tap(MODAL_HOME.x, MODAL_HOME.y);
+    await tapText('Home');
     await sleep(1600);
-    tap(PLAY.x, PLAY.y);
+    await tapPlay();
     await sleep(7500);
     if (i % 5 === 0) console.log(`[stress] scene-churn ${i}/${CYCLES}`, memInfo());
   }
@@ -52,9 +76,9 @@ async function main() {
 
   for (let i = 1; i <= CYCLES; i++) {
     // In-level restart resets objects, animations, hint timers and progress.
-    tap(PAUSE.x, PAUSE.y);
+    tap(pause.x, pause.y);
     await sleep(1300);
-    tap(RESTART.x, RESTART.y);
+    await tapText('Restart');
     await sleep(2200);
     if (i % 5 === 0) console.log(`[stress] restart ${i}/${CYCLES}`, memInfo());
   }
@@ -66,7 +90,7 @@ async function main() {
     startApp();
     await sleep(2200);
     if (i === 1) await screenshot('stress-foreground');
-    tap(RESUME.x, RESUME.y);
+    await tapText('Resume');
     await sleep(1500);
     if (i % 5 === 0) console.log(`[stress] bg-fg ${i}/${CYCLES}`, memInfo());
   }
