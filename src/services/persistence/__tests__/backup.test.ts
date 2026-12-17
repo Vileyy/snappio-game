@@ -55,9 +55,9 @@ describe('progress backup', () => {
     expect(result.snapshot.settings).toEqual(settings);
     expect(result.summary).toEqual({
       completed: 2,
-      totalLevels: 60,
+      totalLevels: 69,
       stars: 5,
-      maxStars: 180,
+      maxStars: 207,
       exportedAt: '2026-12-17T12:00:00.000Z',
       appVersion: '1.0.2',
     });

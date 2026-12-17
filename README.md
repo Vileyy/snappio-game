@@ -5,10 +5,10 @@ organizer tray (Study Desk, Bedroom, Kitchen, Travel Packing…) with 5–8 flat
 illustrations. Drag each item to its matching cutout, watch it snap into place, and
 tidy every tray to earn up to three stars.
 
-- **60 levels** across **20 themes**, grouped into 20 room chapters with per-room progress
+- **69 levels** across **23 themes**, grouped into 23 room chapters with per-room progress
 - **Daily Tidy**: a date-seeded 7-item tray every day with a streak (offline)
 - **Relaxed Mode**: optional toggle removes the countdown (off by default)
-- **Tidy Album**: earn a stamp for each of the 20 rooms (completing its 3 levels)
+- **Tidy Album**: earn a stamp for each of the 23 rooms (completing its 3 levels)
 - **Backup**: export/import progress + settings as versioned JSON (offline)
 - **Order-twist levels** (4 across different rooms): snap items in numbered sequence
 - **Per-theme sound & haptics**: wood, ceramic, fabric and airy snap/correct variants

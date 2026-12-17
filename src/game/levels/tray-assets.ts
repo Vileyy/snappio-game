@@ -85,6 +85,18 @@ export const TRAY_ASSETS: Record<ThemeId, { frame: number; insert: number }> = {
     frame: require('../../../assets/trays/arcade-frame.png'),
     insert: require('../../../assets/trays/arcade-insert.png'),
   },
+  library: {
+    frame: require('../../../assets/trays/library-frame.png'),
+    insert: require('../../../assets/trays/library-insert.png'),
+  },
+  garden: {
+    frame: require('../../../assets/trays/garden-frame.png'),
+    insert: require('../../../assets/trays/garden-insert.png'),
+  },
+  pantry: {
+    frame: require('../../../assets/trays/pantry-frame.png'),
+    insert: require('../../../assets/trays/pantry-insert.png'),
+  },
 };
 
 export function getTrayAssets(theme: ThemeId): { frame: number; insert: number } {

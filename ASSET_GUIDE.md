@@ -29,7 +29,7 @@ Adding an item:
 
 ## 1b. Tray textures (`assets/trays/`)
 
-Each of the 20 themes has a generated 160×160 frame + insert texture
+Each of the 23 themes has a generated 160×160 frame + insert texture
 (`<theme>-frame.png`, `<theme>-insert.png`) produced by `scripts/generate-trays.py`
 from the palette in `themes.ts` (project-owned, CC0). FlatBoard tiles them behind
 the tray frame/insert and draws each target as a tinted item silhouette instead of a

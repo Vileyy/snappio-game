@@ -23,11 +23,11 @@ by a YAML parser; run `actionlint` locally if available.
 | File | Coverage |
 | --- | --- |
 | `src/game/engine/__tests__/session.test.ts` (21) | Own-target snapping, tolerance boundary, wrong-target mistake flag, out-of-range release, already-placed/unknown ids ignored, exactly-once state transitions, completion once, moves/mistakes accounting, hint preference/counting, 1–3 star scoring + floor, countdown budget, Relaxed Mode expiry no-op + unchanged scoring, order twist rejection/sequence/hints + valid twist content |
-| `src/game/engine/__tests__/progression.test.ts` (5) | Sequential unlocking, continue/next logic, totals, best-record merging, 60-level completion |
-| `src/game/levels/__tests__/layout.test.ts` (9) | 60 unique levels, theme counts (3/theme, ramping to 8 objects), tighter tolerance for late levels, deterministic layout, in-bounds poses, target separation, scatter non-overlap, odd-count centering, seeded PRNG |
-| `src/game/levels/__tests__/chapters.test.ts` (6) | 20 chapters in theme order, all 60 level ids, per-room completion/stars/9 max, chapter unlock boundaries, star clamping, custom level sets |
-| `src/game/levels/__tests__/themeAudio.test.ts` (4) | 20 themes ↔ profile map sync with `THEMES`, distinct snap/correct variants per profile, haptic style validity, asset files present on disk, unknown-theme fallback |
-| `src/game/__tests__/album.test.ts` (6) | 20 album entries from progress, empty/partial/complete states, stamp requires 3/3 completed with ≥1 star, next-goal summary, corrupt progress fallback, star clamping |
+| `src/game/engine/__tests__/progression.test.ts` (5) | Sequential unlocking, continue/next logic, totals, best-record merging, 69-level completion |
+| `src/game/levels/__tests__/layout.test.ts` (9) | 69 unique levels, 23 theme counts (3/theme, ramping to 8 objects), tighter tolerance for late levels (0.41 floor), deterministic layout, in-bounds poses, target separation, scatter non-overlap, odd-count centering, seeded PRNG |
+| `src/game/levels/__tests__/chapters.test.ts` (6) | 23 chapters in theme order, all 69 level ids, per-room completion/stars/9 max, chapter unlock boundaries, star clamping, custom level sets |
+| `src/game/levels/__tests__/themeAudio.test.ts` (4) | 23 themes ↔ profile map sync with `THEMES`, distinct snap/correct variants per profile, haptic style validity, asset files present on disk, unknown-theme fallback |
+| `src/game/__tests__/album.test.ts` (6) | 23 album entries from progress, empty/partial/complete states, stamp requires 3/3 completed with ≥1 star, next-goal summary, corrupt progress fallback, star clamping |
 | `src/services/persistence/__tests__/codec.test.ts` (13) | Progress round-trip, corrupt JSON/versions/arrays fallback, star/score clamping, impossible unlock gaps dropped, level cap, `tutorialSeen` legacy/default/corrupt handling; settings round-trip/clamping, `relaxedMode` v2 round-trip, v1 → v2 migration, language validation, corrupt field defaults |
 | `src/i18n/__tests__/i18n.test.ts` (6) | en/vi key parity, interpolation, English fallback, device-locale detection and preference resolution, full item-label/theme/level Vietnamese coverage |
 | `src/services/__tests__/motion-plan.test.ts` (2) | Reduce Motion plan keeps all animations when off; disables confetti/snap burst/loops/springs/star reveal/splash/toggle motion when on |
@@ -85,7 +85,7 @@ zero `FATAL EXCEPTION` or `ReactNativeJS` error lines in logcat. After the TODO-
 script update, `e2e-coords.ts 1`, `e2e-smoke.ts 1` and `stress-fast.ts 2` all passed on
 the same emulator using device-derived geometry (top inset 142 px, bottom 63 px).
 
-### Redmi 12 physical-device QA (2026-12-17, Android 15, 1080×2460, release QA APK)
+### Redmi 12 physical-device QA (2026-12-17, Android 15, 1080×2460, release QA APK — 60-level build)
 
 Tested with a debug-signed release APK (`app-release.apk`). Real device storage
 (`/tmp/snappio-realbak/RKStorage`) was backed up before QA and restored afterwards
@@ -273,7 +273,7 @@ buttons because uiautomator dumps are unreliable while the countdown runs):
 - Unit tests cover valid snapshot round-trip, clamping/unlock-gap sanitization, v1
   settings migration, corrupt/future/incomplete backups and source immutability.
 
-### Localization + first-run tutorial QA (Redmi 12, debug build, Android 15)
+### Localization + first-run tutorial QA (Redmi 12, debug build, Android 15 — 60-level build)
 
 - Device locale `vi-VN` defaults to Vietnamese; explicit English in Settings applies
   immediately, survives relaunch even with a Vietnamese device locale, and switching
@@ -289,7 +289,7 @@ buttons because uiautomator dumps are unreliable while the countdown runs):
 - Reduce Motion is read via `AccessibilityInfo` for the coach hand; the static cue stays
   visible when motion is reduced.
 
-### Accessibility QA (TODO-009 — Redmi 12, debug build)
+### Accessibility QA (TODO-009 — Redmi 12, debug build — 60-level build)
 
 - Reduce Motion driven by Android `transition_animation_scale = 0` (RN
   `AccessibilityInfo.isReduceMotionEnabled`): confetti, snap sparkle bursts, splash
@@ -306,13 +306,26 @@ buttons because uiautomator dumps are unreliable while the countdown runs):
   settings 70%/20%, Vietnamese system language; screen font_scale 1.0 and animation
   scales 0.5 restored).
 
-### Lag check (Redmi 12, 60 Hz, `dumpsys gfxinfo`)
+### Lag check (Redmi 12, 60 Hz, `dumpsys gfxinfo` — 60-level build)
 
 - Metro/debug dev build: median ~25–27 ms/frame (~40 fps), 7.7% janky frames on Home
   scroll and gameplay drags — Expo dev-mode JS overhead, amplified on this budget phone.
 - Release build (current tree, R8, bundled JS): median 17 ms/frame (~59 fps), 3.4% janky
   frames over 292 frames / 8 gameplay drags (90th 23 ms). Use a release build for real
   feel/perf checks; dev builds are only for iteration.
+
+### TODO-014 new themed pack (Cozy Library 61–63, Garden Shed 64–66, Pantry Shelf 67–69)
+
+- Added 9 late levels (6 → 7 → 8 items, tolerance floor 0.41, order-twist none) with three
+  new themes and generated tray textures (`46` files = 23 themes × 2).
+- Pure tests cover all 69 levels' unique ids/theme counts/ramping, per-theme 3 levels,
+  tolerance floor, deterministic layout, target separation, scatter clearance, chapters
+  (23) and album (23); `content-consistency` checks the updated 69/23 docs/store copy.
+- Device QA (Pixel 9 emulator, QA release APK, 2026-12-17): with a 68/69 unlocked test
+  progress fixture, deep-linked Levels 61 and 69 both loaded their 6/8-item layouts and
+  completed via device-projected drags (`Level 61 Complete`, `Level 69 Complete`), with
+  0 fatal exceptions in logcat. Legacy Redmi 12 QA above was performed on the earlier
+  60-level build.
 
 ## 6. Known limitations
 

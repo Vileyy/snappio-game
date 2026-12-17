@@ -26,15 +26,15 @@ function withLevels(entries: Record<number, LevelProgress>): ProgressData {
 }
 
 describe('level chapters', () => {
-  test('builds 20 themed chapters in theme order with all 60 levels', () => {
+  test('builds 23 themed chapters in theme order with all 69 levels', () => {
     const chapters = buildLevelChapters(createDefaultProgress());
     const themeIds = Object.keys(THEMES);
-    expect(chapters.length).toBe(20);
+    expect(chapters.length).toBe(23);
     expect(chapters.map((c) => c.themeId)).toEqual(themeIds as (keyof typeof THEMES)[]);
     expect(chapters.map((c) => c.name)).toEqual(themeIds.map((id) => THEMES[id as keyof typeof THEMES].name));
 
     const ids = chapters.flatMap((c) => c.levels.map((l) => l.id));
-    expect(ids).toEqual(Array.from({ length: 60 }, (_, i) => i + 1));
+    expect(ids).toEqual(Array.from({ length: 69 }, (_, i) => i + 1));
     for (const chapter of chapters) {
       expect(chapter.levels.length).toBe(3);
       expect(chapter.levels.every((l) => l.theme === chapter.themeId)).toBe(true);

@@ -89,6 +89,9 @@ export const THEME_TEXT_VI: Record<string, { name: string; tagline: string }> = 
   beach: { name: 'Kỳ Nghỉ Biển', tagline: 'Nắng, cát và túi gọn gàng' },
   cabin: { name: 'Cabin Mùa Đông', tagline: 'Ánh lửa và kệ ngăn nắp' },
   arcade: { name: 'Đêm Game', tagline: 'Nạp năng lượng, dọn gọn' },
+  library: { name: 'Thư Viện Ấm', tagline: 'Góc sách gọn gàng' },
+  garden: { name: 'Nhà Kho Làm Vườn', tagline: 'Vườn xanh, dụng cụ gọn' },
+  pantry: { name: 'Kệ Tủ Bếp', tagline: 'Hũ lọ ấm áp, kệ ngăn nắp' },
 };
 
 export const LEVEL_NAMES_VI: Record<number, string> = {
@@ -152,6 +155,15 @@ export const LEVEL_NAMES_VI: Record<number, string> = {
   58: 'Sẵn sàng chơi',
   59: 'Điểm cao',
   60: 'Trùm cuối gọn gàng',
+  61: 'Giải cứu kệ sách',
+  62: 'Chương yên ả',
+  63: 'Đêm thư viện',
+  64: 'Bàn ươm cây',
+  65: 'Hạt giống & cưa',
+  66: 'Khu vườn rạng rỡ',
+  67: 'Chuẩn bị tủ bếp',
+  68: 'Gia vị & nhâm nhi',
+  69: 'Tủ bếp hoàn hảo',
 };
 
 export function localizedItemLabel(locale: Locale, englishLabel: string): string {

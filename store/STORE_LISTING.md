@@ -9,7 +9,7 @@ SNAPPIO: Cozy Organizing
 
 ## Short description (80 chars max)
 ```
-Tidy cozy trays: drag, snap and relax. 60 satisfying organizing puzzles.
+Tidy cozy trays: drag, snap and relax. 69 satisfying organizing puzzles.
 ```
 
 ## Full description (4000 chars max)
@@ -19,9 +19,9 @@ a study desk, a kitchen counter, a travel bag — filled with cute objects scatt
 Pick one up, drag it to its matching slot and watch it snap into place with a
 satisfying bounce, sparkles and a gentle chime.
 
-• 60 hand-crafted levels across 20 themed rooms, grouped into room chapters
+• 69 hand-crafted levels across 23 themed rooms, grouped into room chapters
 • Relaxed Mode: turn off the countdown and tidy at your own pace
-• Collect 20 room stamps in your Tidy Album as you finish each room
+• Collect 23 room stamps in your Tidy Album as you finish each room
 • Cute illustrated objects you can pick up, drag and snap
 • One-finger, one-hand friendly controls
 • Beat the countdown — 90 seconds on Level 1, tighter every level
@@ -36,7 +36,7 @@ Tidy up. Snap. Relax.
 
 ## Release notes — v1.0.2
 ```
-First release! 60 cozy puzzles across 20 rooms, with Relaxed Mode, room chapters, a
+First release! 69 cozy puzzles across 23 rooms, with Relaxed Mode, room chapters, a
 Tidy Album of stamps, per-room sound and feel, and order-twist levels. Drag, snap, relax.
 ```
 
@@ -52,7 +52,7 @@ Tidy Album of stamps, per-room sound and feel, and order-twist levels. Drag, sna
 
 ### Short description (80 chars max)
 ```
-Dọn gọn góc nhỏ: kéo, xếp khớp và thư giãn. 60 câu đố sắp xếp vui tay.
+Dọn gọn góc nhỏ: kéo, xếp khớp và thư giãn. 69 câu đố sắp xếp vui tay.
 ```
 
 ### Full description (4000 chars max)
@@ -62,9 +62,9 @@ theo chủ đề — bàn học, mặt bếp, túi du lịch — với những m
 Chạm để nhấc một món, kéo vào ô bóng tương ứng và xem nó khớp vào chỗ với hiệu ứng
 nảy nhẹ, tia lấp lánh và tiếng chuông dịu tai.
 
-• 60 màn thủ công trong 20 căn phòng theo chủ đề, chia thành từng chương phòng
+• 69 màn thủ công trong 23 căn phòng theo chủ đề, chia thành từng chương phòng
 • Chế độ Thư giãn: tắt đồng hồ đếm ngược và thư giãn theo nhịp của bạn
-• Sưu tầm 20 con dấu căn phòng trong Album Gọn Gàng khi hoàn thành mỗi phòng
+• Sưu tầm 23 con dấu căn phòng trong Album Gọn Gàng khi hoàn thành mỗi phòng
 • Đồ vật minh hoạ dễ thương, kéo thả và xếp khớp bằng một ngón tay
 • Chơi một ngón, một tay thoải mái trên điện thoại
 • Thử thách đồng hồ đếm ngược — 90 giây ở màn 1, khó dần mỗi màn

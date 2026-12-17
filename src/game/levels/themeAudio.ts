@@ -37,6 +37,9 @@ export const THEME_SOUND: Record<ThemeId, ThemeSoundProfile> = {
   beach: 'airy',
   cabin: 'wood',
   arcade: 'airy',
+  library: 'wood',
+  garden: 'airy',
+  pantry: 'ceramic',
 };
 
 export function getThemeAudio(themeId: ThemeId): ThemeSoundDef & { profile: ThemeSoundProfile } {
