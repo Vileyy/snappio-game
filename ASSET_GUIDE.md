@@ -42,11 +42,11 @@ Layout math is shared between the game and the adb test helpers:
 
 | Constant | Value |
 | --- | --- |
-| World bounds (`FlatBoard.tsx`, `e2e-lib.ts`, `e2e-coords.ts`) | x ∈ [−1.9, 1.9], z ∈ [−3.75, 3.3] |
+| World bounds (`FlatBoard.tsx`, `e2e-lib.ts`, `e2e-coords.ts`) | render x ∈ [−1.9, 1.9], z ∈ [−3.75, 3.3]; playable table x ∈ [−1.8, 1.8], z ∈ [−3.6, 3.2] |
 | Target grid | x = ±0.74, Δz = 0.92, z start −2.95 |
-| Scatter zone | x ∈ [−1.18, 1.18], z from 0.30/0.75 to 2.78 |
-| Drop tolerance | 0.62 world units |
-| HUD reserved | insets.top + 96 dp, insets.bottom + 88 dp |
+| Scatter zone | 3-column jittered grid, x ∈ [−1.1, 1.1]; z ∈ [0.5, 2.86] (≤6 items) or [1.1, 2.86] (7–8 items) |
+| Drop tolerance | 0.62 world units default; late levels 0.56 → 0.41 |
+| HUD reserved | safe-area insets + 96 dp top / 88 dp bottom |
 | Item render size | 64 dp |
 
 ## 3. 2D brand assets (`scripts/generate-icons.py`)

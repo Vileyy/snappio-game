@@ -28,8 +28,8 @@
 - [x] `bunfig.toml` disables optional peer installs → unused Reanimated/Worklets/Gesture
       Handler native libs are not linked.
 - [x] Release build uses R8 minify + resource shrink (Expo template).
-- [x] expo-gl R8 keep rules via `expo-build-properties` (`extraProguardRules`) — without
-      these the release build crashed on the first GLView.
+- [x] Leftover expo-gl keep rules/`expo-build-properties` removed (`TODO-015`); the
+      flat-2D board builds clean with R8 and passes the release smoke test.
 - [x] Hermes enabled by Expo template.
 - [x] `reactCompiler` experiment disabled intentionally.
 - [x] Native folders are generated (CNG): `bunx expo prebuild -p android --no-install`.
@@ -179,7 +179,7 @@ Console.
 
 ## 8. Pre-upload verification
 
-- [x] `bun run typecheck`, `bun run lint`, `bun test` green (34 tests).
+- [x] `bun run typecheck`, `bun run lint`, `bun test` green (89 tests: unit + plugin + roadmap).
 - [x] Verify targetSdk 36 and 16 KB page-size support (ELF alignment + `zipalign -P 16 4`; ran on 16 KB emulator).
 - [x] Check `adb logcat` for zero crashes/JS exceptions during E2E smoke + stress run.
 - [x] Confirm package name `com.snappio.game` with the user.
@@ -203,7 +203,10 @@ Console.
 2. Play Console declarations still to complete: privacy URL, contact email, ads = No, app
    access = fully available without login, target audience (13+ recommended to avoid Families
    requirements), content rating questionnaire, Data safety = no collection/sharing (user action).
-3. No physical-device validation performed (emulator only, including 16 KB page-size emulator).
+3. Redmi 12 physical-device QA was completed for the 60-level updated build (Relaxed Mode,
+   chapters, Tidy Album, theme audio, i18n, tutorial, Reduce Motion, order twist — see
+   `TESTING.md`); the signed Play AAB still needs install/verification on the device
+   (TODO-004) and Play Console closed testing remains user action (TODO-002).
 4. New personal Play developer accounts created after Nov 13, 2023 require a closed test with
    12 testers opted in continuously for 14 days before applying for production access; org
    accounts need their own verification/D-U-N-S setup (user action).

@@ -10,8 +10,10 @@ measures on the Pixel 9 emulator (software GPU).
   active drag animate.
 - During a drag, one `Animated.ValueXY` (JS driver) moves a single item node; the tray,
   slots and other items are untouched. React re-renders only on drop/hint/pause.
-- Snaps animate one node with a spring; completion shows a modal and no longer runs a
-  render loop.
+- The static tray/ghost layer is rasterized once into an Android hardware texture
+  (`renderToHardwareTextureAndroid`); `SnapBurst` ring/sparkles animate on the native
+  driver. Snaps animate the one item node with a spring; completion shows a modal and
+  no longer runs a render loop.
 
 ## Launch
 
