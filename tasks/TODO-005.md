@@ -1,12 +1,12 @@
 +++
 id = "TODO-005"
 title = "Sync GAME_DESIGN, ASSET_GUIDE, TESTING and RELEASE_CHECKLIST with current board"
-status = "wip"
+status = "done"
 prio = "P6"
 bucket = "Docs"
 area = "Docs"
 agent = "Vileyy"
-commit = "WIP"
+commit = "cb82619"
 created = "2026-12-17"
 updated = "2026-12-17"
 +++
@@ -31,18 +31,18 @@ Docs drifted after the flat-2D rebuild and the 60-level expansion:
 
 ## Acceptance criteria
 
-- [ ] **AC-1 —** `GAME_DESIGN.md` level table names/themes/item lists match
+- [x] **AC-1 —** `GAME_DESIGN.md` level table names/themes/item lists match
       `src/game/levels/levels.ts`; layout section matches `layout.ts` (grid scatter,
       bounds, clearance); leftover model-pack references removed or marked historical.
-- [ ] **AC-2 —** `ASSET_GUIDE.md` geometry matches `layout.ts`/`FlatBoard.tsx`
+- [x] **AC-2 —** `ASSET_GUIDE.md` geometry matches `layout.ts`/`FlatBoard.tsx`
       (scatter bounds, HUD padding, tolerance, tray textures).
-- [ ] **AC-3 —** `TESTING.md` reflects the current flat-board test suite and counts
+- [x] **AC-3 —** `TESTING.md` reflects the current flat-board test suite and counts
       (`bun test`, `bun run test:roadmap`, `bun run todo check`), current adb flow
       and real-device results; stale current-state 3D/GL claims removed.
-- [ ] **AC-4 —** `RELEASE_CHECKLIST.md`, `README.md`, `ARCHITECTURE.md` and
+- [x] **AC-4 —** `RELEASE_CHECKLIST.md`, `README.md`, `ARCHITECTURE.md` and
       `PERFORMANCE.md` agree on 60 levels, test commands, signing guard and
       verified-device status.
-- [ ] **AC-5 —** No runtime code changes; `bun run todo check` passes and docs render
+- [x] **AC-5 —** No runtime code changes; `bun run todo check` passes and docs render
       cleanly.
 
 ## Notes
