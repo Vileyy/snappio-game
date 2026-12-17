@@ -1,12 +1,12 @@
 +++
 id = "TODO-011"
 title = "Add Daily Tidy seeded challenge with streak"
-status = "open"
+status = "wip"
 prio = "P4"
 bucket = "Architecture"
 area = "Gameplay"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-17"
 updated = "2026-12-17"
 +++
