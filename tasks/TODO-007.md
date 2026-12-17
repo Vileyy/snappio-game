@@ -1,12 +1,12 @@
 +++
 id = "TODO-007"
 title = "Add GitHub Actions CI for typecheck, lint, tests and roadmap check"
-status = "open"
+status = "done"
 prio = "P6"
 bucket = "Hardening"
 area = "CI"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "fd8c05c"
 created = "2026-12-17"
 updated = "2026-12-17"
 +++

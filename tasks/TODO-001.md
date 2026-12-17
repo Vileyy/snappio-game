@@ -1,12 +1,12 @@
 +++
 id = "TODO-001"
 title = "Configure Play upload signing and build the first signed AAB"
-status = "open"
+status = "done"
 prio = "P9"
 bucket = "Security"
 area = "Release"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "fd8c05c"
 created = "2026-12-17"
 updated = "2026-12-17"
 +++
