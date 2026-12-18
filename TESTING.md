@@ -250,8 +250,8 @@ buttons because uiautomator dumps are unreliable while the countdown runs):
 - [x] Music/SFX toggles + volumes during gameplay (Redmi 12 QA: TODO-019).
 - [x] Reset progress confirmation (verified with UI dumps).
 - [x] 720×1280 and 1440×3200 window sizes (`adb shell wm size`, per stress results table).
-- [ ] Android back on Home exits, in gameplay opens pause, in modal closes modal.
-- [ ] Airplane mode / no network (game is fully offline).
+- [x] Android back on Home exits, in gameplay opens pause, in modal closes modal.
+- [x] Airplane mode / no network (game is fully offline).
 - [ ] 20+ stress loops with memory dumps.
 
 ### Daily Tidy QA (Pixel 9 emulator, QA release APK, Android 16, 2026-12-17)
@@ -335,6 +335,54 @@ buttons because uiautomator dumps are unreliable while the countdown runs):
   0 fatal exceptions in logcat. Legacy Redmi 12 QA above was performed on the earlier
   60-level build.
 
+### Signed Play build QA — Redmi 12 (2026-12-18, TODO-004)
+
+Build under test: Play closed-testing v1.0.2 (versionCode 3, 60 levels / 20 rooms),
+clean install from Play Store (`installerPackageName=com.android.vending`, 4 splits:
+base + `config.arm64_v8a` + `config.vi` + `config.xxhdpi`). Source upload AAB
+`~/SNAPPIO-upload/snappio-1.0.2-upload-vi.aab` (SHA-256 `5c317a1e…f2bc`, upload key
+`CN=SNAPPIO Upload`, SHA-256 `65c52c73…311f`); Play re-signs it with Play App Signing:
+V3.0 signer `CN=Android, OU=Android, O=Google Inc., L=Mountain View, ST=California, C=US`,
+SHA-256 `8802ee1f4c7aab14c3322fa7d5fe9b71dc5504d862403ce943fe34a1ba643386`; Play source
+stamp signer SHA-256 `3257d599a49d2c961a471ca9843f59d341a405884583fc087df4237b733bbd6d`.
+Verified with `apksigner` 37.0.0 (`--min-sdk-version 24 --max-sdk-version 36`, rc=0;
+the APK also has a v3.2 hybrid PQC block for minSdk 37+ that local build-tools/JDK
+cannot parse — ML-DSA KeyFactory unavailable). Device: Redmi 12 `23053RN02A`, Android 15
+(SDK 35), 1080×2460, 440 dpi, vi-VN.
+
+- Airplane mode on: clean launch to Home; Level 1 (5 items) completed offline 3★; after
+  force-stop + relaunch Home showed `1/60`, `3/180`.
+- Levels 2 (6 items) and 3 (8 items) completed on the signed build: Home `3/60`, `9/180`;
+  completion modal, Next Level, back to Levels and Home all worked.
+- Pause → Restart → Resume; hardware back in gameplay opens pause, back while paused
+  resumes, background/foreground auto-pauses with Resume; back at Home exits to launcher.
+- Settings: Music/SFX/Haptics toggles off all persisted across force-stop + relaunch with
+  volume rows hidden; toggled back on and moved Music 25% → 20% and SFX 95% → 35%, values
+  persisted after relaunch. SFX on/off reflected in Media3 logs after a level-4 snap
+  (5 vs 1 `ExoPlayerImpl: Init` lines) while the snap still registered (1/5). Audio was
+  verified through UI/persisted settings + Media3 logs, not listened to by ear; haptics
+  toggle state/persistence verified, vibration intensity not instrumented.
+- No runtime permission prompt appeared; merged permissions remain normal/auto-granted
+  only. Logcat checks showed 0 fatal exceptions / JS error lines.
+- Update-over: bundletool universal APKs from upload-signed `snappio-1.0.1-upload-vi.aab`
+  (code 2) and `snappio-1.0.2-upload-vi.aab` (code 3), same `CN=SNAPPIO Upload` cert:
+  installed 1.0.1, completed Level 1 (`1/60`, `3/180`), then `adb install -r` 1.0.2
+  kept versionCode 3 / 1.0.2 and the same progress.
+- Layouts: levels 1 (5), 2 (6), 3 (8) checked on the signed Play build; levels 32 (7),
+  45 (8), 60 (8) checked on the upload-signed local 1.0.2 build after importing a
+  59-level fixture (levels 1–60 definitions and layout code unchanged since the 60-level
+  build). Screenshots `/tmp/redmi-signed-layout-{1,2,3,32,45,60}.png` showed targets and
+  items in-bounds with no overlap or clipping.
+- User data: the real Redmi profile (4 levels, 11 stars, 1 stamp; music 70%, SFX 35%,
+  haptics on, relaxed off, language system) was backed up before QA and restored after
+  QA through Settings → Import progress: final Home `4/69`, `11/207`, `1/23 stamps`
+  (equivalent `4/60`, `11/180`, `1/20` on the 60-level Play build). Backup JSON is kept
+  outside the repo at `~/SNAPPIO-upload/snappio-user-backup-2026-12-18.json`.
+- Device left on the upload-signed local 1.0.2 (69-level) build so the restored user
+  progress stays usable; the Play-signed 1.0.2 has no backup import and a different
+  signature, so migrating back to a future Play build requires export → uninstall →
+  install Play build → import.
+
 ## 6. Known limitations
 
 - **Single physical device tested**: Redmi 12 (Android 15, 1080×2460); thermal/battery,
@@ -345,3 +393,10 @@ buttons because uiautomator dumps are unreliable while the countdown runs):
 - Drag tolerance is covered by pure engine tests plus device drags on Redmi 12;
   sub-pixel pointer paths and audio/haptic intensity are not automatically measured.
 - No iOS testing (Android-only MVP by design).
+- Signed-build QA gaps: Play Store update-over was not tested (Play already served
+  1.0.2; update-over used bundletool universal APKs from the upload-signed AABs), and
+  late-level layout checks 32/45/60 used the upload-signed local 1.0.2 build with a
+  fixture because the live 60-level Play build predates backup import. Full `apksigner`
+  verification of the Play APK's v3.2 PQC signer is blocked on this workstation by the
+  JDK lacking ML-DSA support; the V3.0 signer and Play source stamp verify with
+  `--max-sdk-version 36`.

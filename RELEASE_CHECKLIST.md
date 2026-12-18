@@ -186,9 +186,14 @@ Console.
 - [x] Refresh store icon, feature graphic and screenshots to the current 69-level copy; privacy policy linked in app.
 - [x] Recaptured the 5 phone screenshots from the current 69-level release build (Home/Levels/store assets now show 69 levels / 23 rooms).
 - [x] Version code/name `3` / `1.0.2` matches `app.json` / `build.gradle`.
-- [ ] Install the **signed AAB/APK** on a physical device; complete at least Level 1–3.
-- [ ] Verify audio, haptics, pause, background/foreground, kill+relaunch persistence on a physical device.
-- [ ] Verify no permissions prompt appears (none needed).
+- [x] Install the **signed Play build** on a physical device (Redmi 12, Android 15, 2026-12-18);
+      complete at least Level 1–3. Clean install from closed testing: v1.0.2 / code 3,
+      installer `com.android.vending`, Play App Signing V3.0 cert
+      `CN=Android, OU=Android, O=Google Inc.` SHA-256 `8802ee1f…3386` (Play source stamp
+      SHA-256 `3257d599…bd6d`). See `TESTING.md`.
+- [x] Verify audio, haptics, pause, restart, background/foreground auto-pause, back behavior
+      and kill+relaunch persistence on the signed build (Redmi 12, 2026-12-18).
+- [x] Verify no permissions prompt appears (none needed).
 - [ ] Upload store icon, feature graphic, ≥2 phone screenshots, descriptions, privacy URL, contact email.
 - [ ] Complete Data safety (no collection/sharing) and content rating questionnaire.
 - [ ] Set up Play App Signing and build/upload the **signed** AAB (not the debug-signed QA file).
@@ -203,10 +208,21 @@ Console.
 2. Play Console declarations still to complete: privacy URL, contact email, ads = No, app
    access = fully available without login, target audience (13+ recommended to avoid Families
    requirements), content rating questionnaire, Data safety = no collection/sharing (user action).
-3. Redmi 12 physical-device QA was completed for the 60-level updated build before the 69-level pack (Relaxed Mode,
-   chapters, Tidy Album, theme audio, i18n, tutorial, Reduce Motion, order twist — see
-   `TESTING.md`); the signed Play AAB still needs install/verification on the device
-   (TODO-004) and Play Console closed testing remains user action (TODO-002).
+3. Signed-build QA on the Redmi 12 (Android 15, 2026-12-18) passed for the live
+   closed-testing build v1.0.2 / code 3 (`snappio-1.0.2-upload-vi.aab`, 60 levels /
+   20 rooms): clean Play install, offline Level 1–3, audio/haptics settings, pause/
+   restart/background/back, persistence and update-over (`1.0.1` → `1.0.2`, progress
+   preserved) verified — see `TESTING.md`. The repo now has 69 levels / 23 rooms
+   (TODO-014), which are not in that live AAB, so a new versionCode + AAB upload is
+   still needed before production rollout; closed-testing requirements (12 testers ×
+   14 days) remain in progress (TODO-002).
+   Remaining gaps from signed-build QA: update-over was tested with bundletool universal
+   APKs from the upload-signed 1.0.1/1.0.2 AABs rather than through Play Store (Play
+   already served 1.0.2), late-level layouts 32/45/60 were checked on the upload-signed
+   local 1.0.2 build with a fixture (the live 60-level Play build predates backup
+   import; levels 1–60/layout code are unchanged), and local `apksigner` 37.0.0 cannot
+   parse the Android 17+ v3.2 hybrid PQC signer (ML-DSA KeyFactory unavailable) — V3.0
+   signer + source stamp verified with `--max-sdk-version 36`.
 4. New personal Play developer accounts created after Nov 13, 2023 require a closed test with
    12 testers opted in continuously for 14 days before applying for production access; org
    accounts need their own verification/D-U-N-S setup (user action).
