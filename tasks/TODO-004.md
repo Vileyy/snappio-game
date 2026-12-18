@@ -1,14 +1,14 @@
 +++
 id = "TODO-004"
 title = "Verify the signed Play build on a physical device and update release checklist"
-status = "open"
+status = "wip"
 prio = "P8"
 bucket = "Hardening"
 area = "Release QA"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-17"
-updated = "2026-12-17"
+updated = "2026-12-18"
 +++
 # TODO-004 · Verify the signed Play build on a physical device and update release checklist
 

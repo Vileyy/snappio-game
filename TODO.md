@@ -2,13 +2,18 @@
 
 # SNAPPIO roadmap
 
-_Generated 2026-12-17 · 30 tasks: 11 open · 19 done_
+_Generated 2026-12-18 · 30 tasks: 1 in progress · 10 open · 19 done_
 
-## Open (11)
+## In progress (1)
+
+| ID       | Prio | Bucket    | Title                                                                          | Agent  | Since      |
+| -------- | ---- | --------- | ------------------------------------------------------------------------------ | ------ | ---------- |
+| TODO-004 | P8   | Hardening | Verify the signed Play build on a physical device and update release checklist | Vileyy | 2026-12-18 |
+
+## Open (10)
 
 | ID       | Prio | Bucket       | Area        | Title                                                                               |
 | -------- | ---- | ------------ | ----------- | ----------------------------------------------------------------------------------- |
-| TODO-004 | P8   | Hardening    | Release QA  | Verify the signed Play build on a physical device and update release checklist      |
 | TODO-021 | P5   | Architecture | Gameplay    | Add Zen Endless tray mode with random generated levels                              |
 | TODO-025 | P5   | Hardening    | UX          | Soften first time-up with a Relaxed Mode nudge                                      |
 | TODO-027 | P5   | Correctness  | Scoring     | Tighten star and hint rules and count empty-table drops as mistakes                 |
