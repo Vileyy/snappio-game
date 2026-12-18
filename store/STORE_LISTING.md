@@ -1,6 +1,6 @@
 # SNAPPIO — Google Play listing copy
 
-Package: `com.snappio.game` · Version: 1.0.2 (3) · Category: Puzzle
+Package: `com.snappio.game` · Version: 1.0.3 (4) · Category: Puzzle
 
 ## Title (30 chars max)
 ```
@@ -34,10 +34,20 @@ satisfying bounce, sparkles and a gentle chime.
 Tidy up. Snap. Relax.
 ```
 
-## Release notes — v1.0.2
+## Release notes — v1.0.3
 ```
-First release! 69 cozy puzzles across 23 rooms, with Relaxed Mode, room chapters, a
-Tidy Album of stamps, per-room sound and feel, and order-twist levels. Drag, snap, relax.
+<en-US>
+What's new in 1.0.3:
+• 9 new levels in 3 new rooms: Cozy Library, Garden Shed and Pantry Shelf (69 puzzles / 23 rooms)
+• Daily Tidy: a fresh daily puzzle with streak tracking
+• Progress backup: export or import your progress and settings in Settings
+</en-US>
+<vi-VN>
+Có gì mới trong 1.0.3:
+• Thêm 9 màn ở 3 căn phòng mới: Cozy Library, Garden Shed và Pantry Shelf (69 màn / 23 phòng)
+• Dọn mỗi ngày: thử thách mỗi ngày kèm theo dõi chuỗi ngày
+• Sao lưu tiến độ: xuất hoặc nhập tiến độ và cài đặt trong Cài đặt
+</vi-VN>
 ```
 
 ## Graphics

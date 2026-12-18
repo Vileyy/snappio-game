@@ -11,8 +11,8 @@
 | --- | --- | --- |
 | App name | SNAPPIO | ✅ `app.json` |
 | Android package | `com.snappio.game` | ✅ confirmed by the user — changing after release is impossible |
-| Version name | `1.0.2` | ✅ `app.json` |
-| Version code | `3` | ✅ `app.json` |
+| Version name | `1.0.3` | ✅ `app.json` |
+| Version code | `4` | ✅ `app.json` |
 | Orientation | portrait, locked | ✅ |
 | Min SDK | 24 (Android 7.0) | ✅ generated |
 | Target / compile SDK | target 36 (Android 16) / compile 37 | ✅ verified Play requires target ≥36 for new apps since 31 Aug 2026 |
@@ -98,7 +98,7 @@ zipalign -c -P 16 4 android/app/build/outputs/bundle/release/app-release.aab
 ```
 
 The AAB SHA-256 certificate fingerprint must match `keytool -list -v` on the upload
-keystore; version name/code come from `app.json` (`1.0.2` / `3`).
+keystore; version name/code come from `app.json` (`1.0.3` / `4`).
 
 **Local QA release exception:** `SNAPPIO_QA_RELEASE=1 ./gradlew assembleRelease`
 produces a debug-signed APK for device testing. The production guard still refuses
@@ -121,7 +121,7 @@ Requires an `eas.json` with a production profile (add when the account is availa
 | --- | --- |
 | Release APK (arm64, local QA) | ✅ debug-signed QA only (`SNAPPIO_QA_RELEASE=1 ./gradlew assembleRelease`) — not for upload |
 | Universal APK | ⬜ optional for sideload QA |
-| Signed AAB for Play | ✅ `android/app/build/outputs/bundle/release/app-release.aab` + copy `~/SNAPPIO-upload/snappio-1.0.2-upload-vi.aab` (56.9 MB, v1.0.2 / code 3) signed with upload cert `CN=SNAPPIO Upload` (SHA1 `6E:83:FE:D7:…:5D:99`), jarsigner verified, 16 KB `zipalign -P 16 4` OK — ready to upload to closed testing |
+| Signed AAB for Play | ✅ `android/app/build/outputs/bundle/release/app-release.aab` + copy `~/SNAPPIO-upload/snappio-1.0.3-upload-vi.aab` (56.6 MB, v1.0.3 / code 4, 69 levels / 23 rooms, SHA-256 `4178dc6d…44a3`) signed with upload cert `CN=SNAPPIO Upload` (SHA1 `6E:83:FE:D7:…:5D:99`), jarsigner verified, 16 KB `zipalign -P 16 4` OK — ready to upload to closed testing |
 | Debug APK | ✅ used for Metro iteration only |
 
 ## 5. Store listing assets
@@ -133,7 +133,7 @@ Requires an `eas.json` with a production profile (add when the account is availa
 | Phone screenshots (min 2, 1080×1920 9:16) | ✅ 5 fresh 1080×1920 captures from the current 69-level/23-room QA release build (Pixel 9 emulator, `scripts/store-capture.ts` + `generate-store-assets.py`): Gameplay (Level 2, 6 items), Complete, Home (Daily Tidy + 69 levels/23 rooms), Levels chapters, Settings |
 | Short description (≤80 chars) | ✅ in `store/STORE_LISTING.md` (EN + VI) |
 | Full description (≤4000 chars) | ✅ in `store/STORE_LISTING.md` (EN + VI) |
-| Release notes (v1.0.2) | ✅ in `store/STORE_LISTING.md` |
+| Release notes (v1.0.3) | ✅ in `store/STORE_LISTING.md` |
 | Category | Puzzle / Casual |
 | Tags | puzzle, organizing, relaxing, tidy-up, casual |
 | Contact email / website | ✅ `doanquochieu2104@gmail.com` |
@@ -185,7 +185,7 @@ Console.
 - [x] Confirm package name `com.snappio.game` with the user.
 - [x] Refresh store icon, feature graphic and screenshots to the current 69-level copy; privacy policy linked in app.
 - [x] Recaptured the 5 phone screenshots from the current 69-level release build (Home/Levels/store assets now show 69 levels / 23 rooms).
-- [x] Version code/name `3` / `1.0.2` matches `app.json` / `build.gradle`.
+- [x] Version code/name `4` / `1.0.3` matches `app.json` / `build.gradle`.
 - [x] Install the **signed Play build** on a physical device (Redmi 12, Android 15, 2026-12-18);
       complete at least Level 1–3. Clean install from closed testing: v1.0.2 / code 3,
       installer `com.android.vending`, Play App Signing V3.0 cert
@@ -213,9 +213,10 @@ Console.
    20 rooms): clean Play install, offline Level 1–3, audio/haptics settings, pause/
    restart/background/back, persistence and update-over (`1.0.1` → `1.0.2`, progress
    preserved) verified — see `TESTING.md`. The repo now has 69 levels / 23 rooms
-   (TODO-014), which are not in that live AAB, so a new versionCode + AAB upload is
-   still needed before production rollout; closed-testing requirements (12 testers ×
-   14 days) remain in progress (TODO-002).
+   (TODO-014), which are not in that live AAB; the new upload-signed 1.0.3 / code 4
+   AAB (`snappio-1.0.3-upload-vi.aab`, 69 levels / 23 rooms) is built and ready for
+   closed-testing upload (upload is user action), and closed-testing requirements
+   (12 testers × 14 days) remain in progress (TODO-002).
    Remaining gaps from signed-build QA: update-over was tested with bundletool universal
    APKs from the upload-signed 1.0.1/1.0.2 AABs rather than through Play Store (Play
    already served 1.0.2), late-level layouts 32/45/60 were checked on the upload-signed
