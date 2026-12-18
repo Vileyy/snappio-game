@@ -1,12 +1,12 @@
 +++
 id = "TODO-004"
 title = "Verify the signed Play build on a physical device and update release checklist"
-status = "wip"
+status = "done"
 prio = "P8"
 bucket = "Hardening"
 area = "Release QA"
 agent = "Vileyy"
-commit = "WIP"
+commit = "b0ad533"
 created = "2026-12-17"
 updated = "2026-12-18"
 +++
@@ -22,17 +22,17 @@ still says no physical-device validation was performed.
 
 ## Acceptance criteria
 
-- [ ] **AC-1 —** Signed build installed on the Redmi 12 from Play internal/closed
+- [x] **AC-1 —** Signed build installed on the Redmi 12 from Play internal/closed
       testing (or via bundletool) after a clean install; launches to Home and is
       fully playable offline.
-- [ ] **AC-2 —** Levels 1–3 completed on the signed build; music/SFX toggles and
+- [x] **AC-2 —** Levels 1–3 completed on the signed build; music/SFX toggles and
       volumes, haptics, pause/restart, background/foreground auto-pause,
       kill+relaunch persistence, no permission prompt and Android back behavior all
       verified.
-- [ ] **AC-3 —** Representative 5/6/7/8-item layouts across early and late themes
+- [x] **AC-3 —** Representative 5/6/7/8-item layouts across early and late themes
       (e.g. levels 1, 2, 3, 32, 45, 60) show no overlap or clipping; updating over
       the previous build preserves existing user progress.
-- [ ] **AC-4 —** `RELEASE_CHECKLIST.md` §8/§9 and `TESTING.md` device results updated
+- [x] **AC-4 —** `RELEASE_CHECKLIST.md` §8/§9 and `TESTING.md` device results updated
       with build signature, device model, Android version, date and remaining gaps.
 
 ## Notes
