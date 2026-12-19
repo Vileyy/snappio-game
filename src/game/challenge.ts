@@ -32,11 +32,24 @@ export function challengeTimeLimitMs(baseMs: number): number {
 }
 
 /** Pure per-level modifier resolver; returns the same level object in Normal. */
+/** Challenge adds a limited-tray twist on every 4th late level without a twist. */
+export function challengeLimitedCapacity(
+  level: Pick<LevelDef, 'id' | 'items' | 'twist'>,
+): number | null {
+  if (level.twist) return null;
+  if (level.id < 31 || level.id % 4 !== 2) return null;
+  return level.items.length >= 8 ? 3 : 2;
+}
+
 export function levelForMode(level: LevelDef, challenge: boolean): LevelDef {
   if (!challenge) return level;
+  const capacity = challengeLimitedCapacity(level);
   return {
     ...level,
     tolerance: challengeTolerance(level.tolerance ?? DEFAULT_TOLERANCE),
+    ...(capacity === null
+      ? null
+      : { twist: { kind: 'limited' as const, capacity } }),
   };
 }
 

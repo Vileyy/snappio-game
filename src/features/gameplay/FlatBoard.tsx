@@ -15,7 +15,9 @@ import { Palette, Radius, Shadows } from '@/constants/theme';
 import type { ThemeDef } from '@/game/levels/themes';
 import { getTrayAssets } from '@/game/levels/tray-assets';
 import {
+  activeLimitedSlots,
   isHiddenTwist,
+  isLimitedTwist,
   isOrderTwist,
   objectIdForIndex,
 } from '@/game/engine/session';
@@ -101,6 +103,9 @@ export function FlatBoard({
   const trayAssets = getTrayAssets(theme.id);
   const ordered = isOrderTwist(level);
   const hidden = isHiddenTwist(level);
+  const limitedOpen = isLimitedTwist(level)
+    ? activeLimitedSlots(level, placed)
+    : null;
 
   // Sparkle burst whenever an item snaps into its slot.
   const [bursts, setBursts] = useState<
@@ -210,6 +215,8 @@ export function FlatBoard({
           const filled = !!placed[objectId];
           const hinted = hintObjectId === objectId;
           const selected = selectedObjectId === objectId;
+          const locked =
+            limitedOpen !== null && !filled && !limitedOpen.includes(index);
           // Hidden twist reveals only the selected/hinted item's silhouette.
           const showGhost = !filled && (!hidden || hinted || selected);
           return (
@@ -224,8 +231,15 @@ export function FlatBoard({
                   height: slotH,
                   backgroundColor: hinted
                     ? 'rgba(255,255,255,0.24)'
-                    : 'transparent',
-                  borderColor: hinted ? theme.accent : 'transparent',
+                    : locked
+                      ? 'rgba(0,0,0,0.08)'
+                      : 'transparent',
+                  borderColor: hinted
+                    ? theme.accent
+                    : locked
+                      ? 'rgba(0,0,0,0.14)'
+                      : 'transparent',
+                  borderStyle: locked ? 'dashed' : 'solid',
                 },
               ]}
             >
@@ -256,15 +270,23 @@ export function FlatBoard({
                         height: slotH * 0.82,
                         opacity: hinted
                           ? 0.9
-                          : selected
-                            ? 0.55
-                            : hidden
-                              ? 0
-                              : 0.38,
+                          : locked
+                            ? 0.12
+                            : selected
+                              ? 0.55
+                              : hidden
+                                ? 0
+                                : 0.38,
                       },
                     ]}
                   />
                 </>
+              )}
+              {locked && (
+                <View pointerEvents="none" style={styles.slotLock}>
+                  <View style={styles.slotLockShackle} />
+                  <View style={styles.slotLockBody} />
+                </View>
               )}
               {ordered && !filled && (
                 <View
@@ -716,6 +738,28 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   slotGhost: { position: 'absolute' },
+  slotLock: {
+    position: 'absolute',
+    alignItems: 'center',
+    justifyContent: 'center',
+    opacity: 0.55,
+  },
+  slotLockShackle: {
+    width: 12,
+    height: 10,
+    borderWidth: 2.5,
+    borderBottomWidth: 0,
+    borderColor: Palette.inkSoft,
+    borderTopLeftRadius: 6,
+    borderTopRightRadius: 6,
+    marginBottom: -2,
+  },
+  slotLockBody: {
+    width: 18,
+    height: 13,
+    borderRadius: 4,
+    backgroundColor: Palette.inkSoft,
+  },
   orderBadge: {
     position: 'absolute',
     top: -9,

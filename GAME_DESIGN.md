@@ -62,6 +62,23 @@ curve: 0.56 at Level 31, −0.05 every 5 levels, floored at 0.32 from Level 56
 | 56–60 | 7–8 | 0.32 floor | 35 s floor |
 | 61–69 | 6–8 | 0.32 floor | 35 s floor |
 
+### Limited-tray twist (opt-in modes)
+
+`LevelTwist` also supports `{ kind: 'limited', capacity }` (pure
+`limitedCapacity`/`activeLimitedSlots` in `session.ts`). Only the current batch of
+`capacity` target slots is open (open slots are ordered by slot index); clearing the
+whole batch opens the next batch. Dropping into a locked slot — even on the item's own
+target — is rejected gently as a mistake like existing twist rules, hints only point at
+items in the current open batch, and scoring/stars/completion stay unchanged. `FlatBoard`
+shows open slots normally and locked slots dimmed/dashed with a small lock while the tip
+card reads "Clear the open slots to unlock the next batch — N at a time" (EN + VI).
+
+Limited trays are opt-in only: Challenge mode adds capacity 2–3 on every 4th late level
+without an existing twist (`challengeLimitedCapacity`: ids ≥ 31 and `id % 4 === 2`, skip
+levels that already have `order`/`reverse`/`hidden`), Daily Tidy adds capacity 2 from
+difficulty tier 3 (hard variant/high streak), and Zen Endless adds capacity 2 from tray 6
+onward. Normal/Relaxed story levels are unchanged, and layouts remain deterministic.
+
 ### Snap and drag feedback (juice)
 
 `src/game/feedback.ts` defines pure proximity and scaling helpers used by `FlatBoard`:

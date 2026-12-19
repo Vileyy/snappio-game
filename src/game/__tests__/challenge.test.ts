@@ -5,6 +5,7 @@ import {
   CHALLENGE_TIME_FLOOR_MS,
   CHALLENGE_TOLERANCE_FLOOR,
   canRequestHint,
+  challengeLimitedCapacity,
   challengeTimeLimitMs,
   challengeTolerance,
   hintsRemaining,
@@ -51,7 +52,10 @@ describe('challenge modifiers', () => {
       const challenged = levelForMode(level, true);
       expect(challenged.id).toBe(level.id);
       expect(challenged.items).toBe(level.items);
-      expect(challenged.twist).toEqual(level.twist);
+      const capacity = challengeLimitedCapacity(level);
+      expect(challenged.twist).toEqual(
+        capacity === null ? level.twist : { kind: 'limited', capacity },
+      );
       expect(challenged.tolerance).toBe(
         challengeTolerance(level.tolerance ?? 0.62),
       );
@@ -59,6 +63,26 @@ describe('challenge modifiers', () => {
         CHALLENGE_TOLERANCE_FLOOR,
       );
     }
+  });
+
+  test('Challenge adds limited-tray only to every 4th late level without a twist', () => {
+    const late = getLevelById(54) as LevelDef;
+    expect(late.twist).toBeUndefined();
+    expect(challengeLimitedCapacity(late)).toBe(3);
+    expect(levelForMode(late, true).twist).toEqual({
+      kind: 'limited',
+      capacity: 3,
+    });
+    expect(challengeLimitedCapacity(getLevelById(58) as LevelDef)).toBe(2);
+    expect(challengeLimitedCapacity(getLevelById(34) as LevelDef)).toBeNull();
+    expect(challengeLimitedCapacity(getLevelById(30) as LevelDef)).toBeNull();
+    let limitedCount = 0;
+    for (const level of LEVELS) {
+      if (levelForMode(level, true).twist?.kind === 'limited')
+        limitedCount += 1;
+    }
+    expect(limitedCount).toBeGreaterThan(0);
+    expect(limitedCount).toBeLessThan(10);
   });
 
   test('hint cap allows two hints in Challenge and unlimited in Normal', () => {

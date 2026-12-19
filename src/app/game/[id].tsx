@@ -35,8 +35,10 @@ import {
   createSession,
   expireSession,
   isHiddenTwist,
+  isLimitedTwist,
   isOrderTwist,
   isReverseTwist,
+  limitedCapacity,
   objectIndexFromId,
   requestHint,
   timeLimitMs,
@@ -232,6 +234,8 @@ function GameLevel({
     () => levelForMode(level, challengeMode),
     [level, challengeMode],
   );
+  const limited = isLimitedTwist(effectiveLevel);
+  const limitedCap = limited ? limitedCapacity(effectiveLevel) : null;
   const baseLimitMs = isDaily
     ? (level.timeLimitMs ?? DAILY_TIME_LIMIT_MS)
     : isEndless
@@ -444,6 +448,7 @@ function GameLevel({
       lastSelectedRef.current,
       ordered,
       reverse,
+      effectiveLevel,
     );
     if (!hint) return;
     sessionRef.current = state;
@@ -454,19 +459,31 @@ function GameLevel({
     const item = level.items[index];
     const localizedItem = itemLabel(item.label).toLowerCase();
     setHintLabel(
-      ordered
-        ? t(reverse ? 'game.hintReverse' : 'game.hintOrder', {
-            item: localizedItem,
-            n: index + 1,
-          })
-        : t('game.hintLook', { item: localizedItem }),
+      limited
+        ? t('game.hintLimited', { item: localizedItem })
+        : ordered
+          ? t(reverse ? 'game.hintReverse' : 'game.hintOrder', {
+              item: localizedItem,
+              n: index + 1,
+            })
+          : t('game.hintLook', { item: localizedItem }),
     );
     clearHintTimer();
     hintTimerRef.current = setTimeout(() => {
       setHintLabel(null);
       setHintObjectId(null);
     }, 3800);
-  }, [level, clearHintTimer, ordered, reverse, itemLabel, t, challengeMode]);
+  }, [
+    level,
+    effectiveLevel,
+    limited,
+    clearHintTimer,
+    ordered,
+    reverse,
+    itemLabel,
+    t,
+    challengeMode,
+  ]);
 
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => {
@@ -558,7 +575,7 @@ function GameLevel({
         style={StyleSheet.absoluteFill}
       />
       <FlatBoard
-        level={level}
+        level={effectiveLevel}
         layout={layout}
         theme={theme}
         placed={placed}
@@ -659,13 +676,15 @@ function GameLevel({
                 style={styles.tipText}
               >
                 {hintLabel ??
-                  (ordered
-                    ? t(reverse ? 'game.reverseTip' : 'game.orderTip', {
-                        count: level.items.length,
-                      })
-                    : isHiddenTwist(level)
-                      ? t('game.hiddenTip')
-                      : t('game.dragTip'))}
+                  (limited
+                    ? t('game.limitedTip', { capacity: limitedCap ?? 2 })
+                    : ordered
+                      ? t(reverse ? 'game.reverseTip' : 'game.orderTip', {
+                          count: level.items.length,
+                        })
+                      : isHiddenTwist(level)
+                        ? t('game.hiddenTip')
+                        : t('game.dragTip'))}
               </AppText>
             </View>
             <PrimaryButton

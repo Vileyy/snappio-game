@@ -95,6 +95,9 @@ export function generateEndlessTray(
     theme: themeId,
     difficulty: 2,
     tolerance: trayTolerance(index),
+    ...(index >= 6
+      ? { twist: { kind: 'limited' as const, capacity: 2 } }
+      : null),
     items: pool.slice(0, count),
   };
 }

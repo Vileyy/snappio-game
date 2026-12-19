@@ -41,7 +41,10 @@ export interface LevelItemDef {
  * order = snap 1→N, reverse = snap N→1, hidden = slot silhouettes hidden until selected/hinted.
  */
 export type LevelTwist =
-  { kind: 'order' } | { kind: 'reverse' } | { kind: 'hidden' };
+  | { kind: 'order' }
+  | { kind: 'reverse' }
+  | { kind: 'hidden' }
+  | { kind: 'limited'; capacity: number };
 
 export interface LevelDef {
   /** Stable 1-based level number, also used as route param. */

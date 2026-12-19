@@ -80,6 +80,36 @@ export function isHiddenTwist(level: Pick<LevelDef, 'twist'>): boolean {
   return level.twist?.kind === 'hidden';
 }
 
+export function isLimitedTwist(level: Pick<LevelDef, 'twist'>): boolean {
+  return level.twist?.kind === 'limited';
+}
+
+/** Sanitized batch capacity (>=1) for a limited-tray level, or null otherwise. */
+export function limitedCapacity(level: Pick<LevelDef, 'twist'>): number | null {
+  const twist = level.twist;
+  if (twist?.kind !== 'limited') return null;
+  const raw = twist.capacity;
+  return Number.isFinite(raw) ? Math.max(1, Math.floor(raw)) : 2;
+}
+
+/** Slot indices currently open in the active batch (empty when all are placed). */
+export function activeLimitedSlots(
+  level: Pick<LevelDef, 'items' | 'twist'>,
+  placed: Record<string, true>,
+): number[] {
+  const capacity = limitedCapacity(level);
+  if (capacity === null) return [];
+  const total = level.items.length;
+  let firstUnplaced = 0;
+  while (firstUnplaced < total && placed[objectIdForIndex(firstUnplaced)])
+    firstUnplaced++;
+  if (firstUnplaced >= total) return [];
+  const start = Math.floor(firstUnplaced / capacity) * capacity;
+  const slots: number[] = [];
+  for (let i = start; i < Math.min(total, start + capacity); i++) slots.push(i);
+  return slots;
+}
+
 /** Index of the next required object (slot order, or reverse N→1); -1 when done. */
 export function nextOrderIndex(
   state: GameSessionState,
@@ -139,6 +169,17 @@ export function evaluateDrop(
     if (
       isOrderTwist(level) &&
       index !== nextOrderIndex(state, isReverseTwist(level))
+    ) {
+      return {
+        result: 'reject',
+        objectId: input.objectId,
+        wrongTargetId: targetIdForIndex(index),
+        mistake: true,
+      };
+    }
+    if (
+      isLimitedTwist(level) &&
+      !activeLimitedSlots(level, state.placed).includes(index)
     ) {
       return {
         result: 'reject',
@@ -235,10 +276,32 @@ export function requestHint(
   preferredObjectId: string | null = null,
   ordered = false,
   reverse = false,
+  level?: Pick<LevelDef, 'items' | 'twist'>,
 ): HintRequest {
   if (state.status !== 'playing') return { state, hint: null };
   let objectId: string | null = null;
-  if (ordered) {
+  if (level && isLimitedTwist(level)) {
+    const open = activeLimitedSlots(level, state.placed);
+    const preferredIndex = preferredObjectId
+      ? objectIndexFromId(preferredObjectId)
+      : -1;
+    if (
+      preferredObjectId &&
+      preferredIndex >= 0 &&
+      open.includes(preferredIndex) &&
+      !state.placed[preferredObjectId]
+    ) {
+      objectId = preferredObjectId;
+    } else {
+      for (const index of open) {
+        const candidate = objectIdForIndex(index);
+        if (!state.placed[candidate]) {
+          objectId = candidate;
+          break;
+        }
+      }
+    }
+  } else if (ordered) {
     // Ordered twists: always point at the next required slot in sequence.
     const next = nextOrderIndex(state, reverse);
     if (next >= 0) objectId = objectIdForIndex(next);
