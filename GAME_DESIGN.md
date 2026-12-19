@@ -62,6 +62,19 @@ curve: 0.56 at Level 31, −0.05 every 5 levels, floored at 0.32 from Level 56
 | 56–60 | 7–8 | 0.32 floor | 35 s floor |
 | 61–69 | 6–8 | 0.32 floor | 35 s floor |
 
+### Snap and drag feedback (juice)
+
+`src/game/feedback.ts` defines pure proximity and scaling helpers used by `FlatBoard`:
+while dragging, `dragProximity` mirrors the engine rule (own target within tolerance =
+own, nearby other target = wrong), showing a soft accent ring on the item for its own
+slot, a coral danger ring near a wrong slot, and one light haptic when entering a zone
+(no audio calls outside `audioManager`, no React state per drag frame — Animated values
+only). Rejected drops spring back with a short wobble while the next drag stays
+immediately usable. Snapped items use a two-stage pop scaled slightly by accuracy
+(`snapPopScale`) and a sparkle burst scaled by accuracy (`snapBurstScale`); Reduce Motion
+uses the static scale/burst fallback. Engine tolerance, mistakes, scoring, stars and hint
+rules are unchanged.
+
 ### Speed medals
 
 Optional cosmetic medals derived purely from run time and the level's countdown

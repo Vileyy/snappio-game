@@ -79,6 +79,15 @@ Gameplay calls `audioManager.playThemeSfx(theme, 'snap' | 'correct')` and
 `haptics[profile.haptic]()` on each snap. Haptics wrappers respect the user's Haptics
 toggle; audio respects SFX enabled/volume.
 
+## 2c. Snap/drag visual-haptic feedback (`src/game/feedback.ts`)
+
+`dragProximity` returns `own` / `wrong` / `none` plus accuracy; `FlatBoard` drives two
+Animated opacity rings (accent near own slot, `Palette.danger` near a wrong slot) and a
+single `haptics.light()` zone-entry cue instead of per-frame React state. Accuracy scales
+the snap pop (`snapPopScale`) and sparkle burst (`snapBurstScale`). Rejected drops wobble
+briefly via an Animated shake before the spring return. Reduce Motion keeps the static
+fallback and none of this changes engine scoring/rules.
+
 ## 3. Audio manager (`src/services/audio/audio-manager.ts`)
 
 Built on **expo-audio** (`createAudioPlayer`, `setAudioModeAsync`):

@@ -383,7 +383,7 @@ function GameLevel({
 
   const onDrop = useCallback(
     (objectId: string, x: number, z: number) => {
-      if (pausedRef.current || completionShownRef.current) return;
+      if (pausedRef.current || completionShownRef.current) return null;
       const { state, outcome } = applyDrop(
         effectiveLevel,
         layout,
@@ -394,7 +394,7 @@ function GameLevel({
           z,
         },
       );
-      if (outcome.result === 'ignored') return;
+      if (outcome.result === 'ignored') return outcome;
       sessionRef.current = state;
       setHud({ placed: state.snappedCount, total: state.totalObjects });
 
@@ -416,6 +416,7 @@ function GameLevel({
         audioManager.playSfx(outcome.mistake ? 'wrong' : 'select');
         if (outcome.mistake) haptics.warning();
       }
+      return outcome;
     },
     [
       effectiveLevel,

@@ -11,7 +11,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/common/AppText';
-import { Radius, Shadows } from '@/constants/theme';
+import { Palette, Radius, Shadows } from '@/constants/theme';
 import type { ThemeDef } from '@/game/levels/themes';
 import { getTrayAssets } from '@/game/levels/tray-assets';
 import {
@@ -20,6 +20,9 @@ import {
   objectIdForIndex,
 } from '@/game/engine/session';
 import { getItemAsset } from '@/game/objects/item-assets';
+import { dragProximity, snapBurstScale, snapPopScale } from '@/game/feedback';
+import type { DropOutcome } from '@/game/engine/session';
+import { haptics } from '@/services/haptics';
 import { useMotionPlan } from '@/services/motion';
 import type { LevelDef, LevelLayout } from '@/types/game';
 
@@ -39,7 +42,7 @@ export interface FlatBoardProps {
   themeAccent: string;
   /** Resolved tray palette override (frame + insert colors). */
   palette: { frame: string; insert: string };
-  onDrop: (objectId: string, x: number, z: number) => void;
+  onDrop: (objectId: string, x: number, z: number) => DropOutcome | null | void;
   onSelect: (objectId: string) => void;
 }
 
@@ -100,10 +103,21 @@ export function FlatBoard({
   const hidden = isHiddenTwist(level);
 
   // Sparkle burst whenever an item snaps into its slot.
-  const [bursts, setBursts] = useState<{ id: number; x: number; y: number }[]>(
-    [],
-  );
+  const [bursts, setBursts] = useState<
+    { id: number; x: number; y: number; accuracy: number }[]
+  >([]);
   const burstId = useRef(0);
+  const snapAccuracyRef = useRef<Record<string, number>>({});
+  const handleItemDrop = (
+    objectId: string,
+    x: number,
+    z: number,
+  ): DropOutcome | null | void => {
+    const outcome = onDrop(objectId, x, z);
+    if (outcome?.result === 'snap')
+      snapAccuracyRef.current[objectId] = outcome.accuracy;
+    return outcome;
+  };
   const prevPlaced = useRef<Record<string, true>>({});
   useEffect(() => {
     const fresh = Object.keys(placed).filter((id) => !prevPlaced.current[id]);
@@ -116,6 +130,7 @@ export function FlatBoard({
         id: ++burstId.current,
         x: project.x(target.x),
         y: project.y(target.z),
+        accuracy: snapAccuracyRef.current[id] ?? 0.5,
       };
     });
     setBursts((prev) => [...prev, ...added]);
@@ -266,7 +281,13 @@ export function FlatBoard({
 
       {motion.snapBurst &&
         bursts.map((b) => (
-          <SnapBurst key={b.id} x={b.x} y={b.y} color={theme.accent} />
+          <SnapBurst
+            key={b.id}
+            x={b.x}
+            y={b.y}
+            color={theme.accent}
+            burstScale={snapBurstScale(b.accuracy)}
+          />
         ))}
 
       {level.items.map((item, index) => (
@@ -279,7 +300,11 @@ export function FlatBoard({
             placed[objectIdForIndex(index)] ? layout.targets[index] : null
           }
           project={project}
-          onDrop={onDrop}
+          index={index}
+          targets={layout.targets}
+          tolerance={level.tolerance ?? 0.62}
+          accent={theme.accent}
+          onDrop={handleItemDrop}
           onSelect={onSelect}
         />
       ))}
@@ -288,7 +313,17 @@ export function FlatBoard({
 }
 
 /** Ring pulse + flying sparkles shown when an item lands in its slot. */
-function SnapBurst({ x, y, color }: { x: number; y: number; color: string }) {
+function SnapBurst({
+  x,
+  y,
+  color,
+  burstScale = 1,
+}: {
+  x: number;
+  y: number;
+  color: string;
+  burstScale?: number;
+}) {
   const t = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     Animated.timing(t, {
@@ -301,7 +336,7 @@ function SnapBurst({ x, y, color }: { x: number; y: number; color: string }) {
 
   const ringScale = t.interpolate({
     inputRange: [0, 1],
-    outputRange: [0.72, 1.32],
+    outputRange: [0.62 * burstScale, 1.45 * burstScale],
   });
   const ringOpacity = t.interpolate({
     inputRange: [0, 0.45, 1],
@@ -326,7 +361,7 @@ function SnapBurst({ x, y, color }: { x: number; y: number; color: string }) {
         const rad = (deg * Math.PI) / 180;
         const dist = t.interpolate({
           inputRange: [0, 1],
-          outputRange: [10, 58],
+          outputRange: [10, 62 * burstScale],
         });
         const dotOpacity = t.interpolate({
           inputRange: [0, 0.25, 1],
@@ -349,14 +384,14 @@ function SnapBurst({ x, y, color }: { x: number; y: number; color: string }) {
                 transform: [
                   {
                     translateX: dist.interpolate({
-                      inputRange: [0, 58],
-                      outputRange: [0, 58 * dx],
+                      inputRange: [0, 62 * burstScale],
+                      outputRange: [0, 62 * burstScale * dx],
                     }),
                   },
                   {
                     translateY: dist.interpolate({
-                      inputRange: [0, 58],
-                      outputRange: [0, 58 * dy],
+                      inputRange: [0, 62 * burstScale],
+                      outputRange: [0, 62 * burstScale * dy],
                     }),
                   },
                   { scale },
@@ -372,19 +407,27 @@ function SnapBurst({ x, y, color }: { x: number; y: number; color: string }) {
 
 interface BoardItemProps {
   objectId: string;
+  index: number;
   asset: number;
   home: { x: number; z: number; rotY: number };
   target: { x: number; z: number } | null;
+  targets: { x: number; z: number }[];
+  tolerance: number;
+  accent: string;
   project: { x: (v: number) => number; y: (v: number) => number };
-  onDrop: (objectId: string, x: number, z: number) => void;
+  onDrop: (objectId: string, x: number, z: number) => DropOutcome | null | void;
   onSelect: (objectId: string) => void;
 }
 
 function BoardItem({
   objectId,
+  index,
   asset,
   home,
   target,
+  targets,
+  tolerance,
+  accent,
   project,
   onDrop,
   onSelect,
@@ -396,6 +439,11 @@ function BoardItem({
   const pan = useRef(new Animated.ValueXY()).current;
   const pop = useRef(new Animated.Value(1)).current;
   const tilt = useRef(new Animated.Value((home.rotY * 180) / Math.PI)).current;
+  const nearOwn = useRef(new Animated.Value(0)).current;
+  const nearWrong = useRef(new Animated.Value(0)).current;
+  const shake = useRef(new Animated.Value(0)).current;
+  const lastZoneRef = useRef<'none' | 'own' | 'wrong'>('none');
+  const snapAccuracyRef = useRef(0.5);
   const [lifted, setLifted] = useState(false);
 
   // Bouncy landing when the engine accepts the drop.
@@ -405,13 +453,21 @@ function BoardItem({
       pop.setValue(1);
       return;
     }
-    pop.setValue(0.72);
-    Animated.spring(pop, {
-      toValue: 1,
-      useNativeDriver: false,
-      friction: 4,
-      tension: 180,
-    }).start();
+    pop.setValue(0.66);
+    Animated.sequence([
+      Animated.spring(pop, {
+        toValue: snapPopScale(snapAccuracyRef.current),
+        useNativeDriver: true,
+        friction: 5,
+        tension: 220,
+      }),
+      Animated.spring(pop, {
+        toValue: 1,
+        useNativeDriver: true,
+        friction: 5,
+        tension: 160,
+      }),
+    ]).start();
   }, [pop, target, motion.itemSprings]);
 
   // Scattered items sit tilted; snapped items straighten up in their slot.
@@ -458,11 +514,31 @@ function BoardItem({
           setLifted(true);
           onSelect(objectId);
         },
-        onPanResponderMove: Animated.event([null, { dx: pan.x, dy: pan.y }], {
-          useNativeDriver: false,
-        }),
+        onPanResponderMove: (_, gesture) => {
+          pan.setValue({ x: gesture.dx, y: gesture.dy });
+          const proximity = dragProximity(
+            targets[index],
+            targets,
+            index,
+            home.x + gesture.dx / scaleX,
+            home.z + gesture.dy / scaleY,
+            tolerance,
+          );
+          nearOwn.setValue(proximity.zone === 'own' ? 1 : 0);
+          nearWrong.setValue(proximity.zone === 'wrong' ? 1 : 0);
+          if (
+            proximity.zone !== 'none' &&
+            proximity.zone !== lastZoneRef.current
+          ) {
+            haptics.light();
+          }
+          lastZoneRef.current = proximity.zone;
+        },
         onPanResponderRelease: (_, gesture) => {
           setLifted(false);
+          nearOwn.setValue(0);
+          nearWrong.setValue(0);
+          lastZoneRef.current = 'none';
           if (motion.itemSprings) {
             Animated.spring(pan, {
               toValue: { x: 0, y: 0 },
@@ -473,14 +549,46 @@ function BoardItem({
           } else {
             pan.setValue({ x: 0, y: 0 });
           }
-          onDrop(
+          const outcome = onDrop(
             objectId,
             home.x + gesture.dx / scaleX,
             home.z + gesture.dy / scaleY,
           );
+          if (outcome?.result === 'snap')
+            snapAccuracyRef.current = outcome.accuracy;
+          if (outcome?.result === 'reject') {
+            if (motion.itemSprings) {
+              shake.setValue(0);
+              Animated.sequence([
+                Animated.timing(shake, {
+                  toValue: 1,
+                  duration: 55,
+                  useNativeDriver: true,
+                }),
+                Animated.timing(shake, {
+                  toValue: -0.8,
+                  duration: 70,
+                  useNativeDriver: true,
+                }),
+                Animated.timing(shake, {
+                  toValue: 0.45,
+                  duration: 60,
+                  useNativeDriver: true,
+                }),
+                Animated.timing(shake, {
+                  toValue: 0,
+                  duration: 70,
+                  useNativeDriver: true,
+                }),
+              ]).start();
+            }
+          }
         },
         onPanResponderTerminate: () => {
           setLifted(false);
+          nearOwn.setValue(0);
+          nearWrong.setValue(0);
+          lastZoneRef.current = 'none';
           if (motion.itemSprings) {
             Animated.spring(pan, {
               toValue: { x: 0, y: 0 },
@@ -494,6 +602,7 @@ function BoardItem({
     [
       home.x,
       home.z,
+      index,
       objectId,
       onDrop,
       onSelect,
@@ -501,6 +610,11 @@ function BoardItem({
       scaleX,
       scaleY,
       target,
+      targets,
+      tolerance,
+      nearOwn,
+      nearWrong,
+      shake,
       motion.itemSprings,
     ],
   );
@@ -514,7 +628,18 @@ function BoardItem({
         {
           zIndex: lifted ? 30 : 5,
           transform: [
-            { translateX: Animated.add(rest.x, pan.x) },
+            {
+              translateX: Animated.add(
+                rest.x,
+                Animated.add(
+                  pan.x,
+                  shake.interpolate({
+                    inputRange: [-1, 1],
+                    outputRange: [-6, 6],
+                  }),
+                ),
+              ),
+            },
             { translateY: Animated.add(rest.y, pan.y) },
             {
               rotate: tilt.interpolate({
@@ -527,6 +652,17 @@ function BoardItem({
         },
       ]}
     >
+      <Animated.View
+        pointerEvents="none"
+        style={[styles.zoneRing, { borderColor: accent, opacity: nearOwn }]}
+      />
+      <Animated.View
+        pointerEvents="none"
+        style={[
+          styles.zoneRing,
+          { borderColor: Palette.danger, opacity: nearWrong },
+        ]}
+      />
       <View
         style={[
           styles.itemShadow,
@@ -598,6 +734,15 @@ const styles = StyleSheet.create({
     lineHeight: 14,
     fontWeight: '900',
     color: '#FFFFFF',
+  },
+  zoneRing: {
+    position: 'absolute',
+    left: -7,
+    top: -7,
+    right: -7,
+    bottom: -7,
+    borderRadius: 38,
+    borderWidth: 3,
   },
   item: {
     position: 'absolute',
