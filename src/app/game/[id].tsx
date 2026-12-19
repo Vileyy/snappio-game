@@ -704,7 +704,13 @@ function GameLevel({
               ? t('daily.completeSubtitle', { theme: localizedThemeName })
               : undefined
         }
-        footerNote={isDaily ? t('daily.completeBody') : undefined}
+        footerNote={
+          isDaily
+            ? t('daily.completeBody')
+            : challengeMode && !isEndless
+              ? t('game.challengeEndNote')
+              : undefined
+        }
         onReplay={restart}
         onNext={goNext}
         onHome={goHome}

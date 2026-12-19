@@ -101,6 +101,8 @@ export const vi: TranslationDictionary = {
     'Snap chặt hơn, đồng hồ ngắn hơn 25% và 2 gợi ý mỗi màn — tự tắt Chế độ thư giãn',
   'settings.challengeA11y': 'Chế độ thử thách',
   'game.challengeBadge': 'THỬ THÁCH',
+  'game.challengeEndNote':
+    'Lượt Thử thách được lưu riêng. Tiến độ Thường không đổi — chơi lại hoặc hoàn thành màn ở chế độ Thường để mở thêm.',
   'game.challengeNote':
     'Lưu vào thành tích Thử thách — sao và kỷ lục Thường giữ nguyên.',
   'game.hintCapReached': 'Chế độ Thử thách chỉ cho {cap} gợi ý mỗi màn',

@@ -90,6 +90,9 @@ export function FlatBoard({
     };
   }, [layout.targets, project]);
 
+  // Custom palettes render as clean solid colors instead of the theme's baked textures.
+  const useThemeTextures =
+    palette.frame === theme.frame && palette.insert === theme.insert;
   const slotW = SLOT_W * project.sx;
   const slotH = SLOT_H * project.sy;
   const trayAssets = getTrayAssets(theme.id);
@@ -157,11 +160,13 @@ export function FlatBoard({
         <View
           style={[styles.trayFrame, tray, { backgroundColor: palette.frame }]}
         >
-          <Image
-            source={trayAssets.frame}
-            resizeMode="repeat"
-            style={StyleSheet.absoluteFill}
-          />
+          {useThemeTextures && (
+            <Image
+              source={trayAssets.frame}
+              resizeMode="repeat"
+              style={StyleSheet.absoluteFill}
+            />
+          )}
         </View>
         <View
           style={[
@@ -175,11 +180,13 @@ export function FlatBoard({
             },
           ]}
         >
-          <Image
-            source={trayAssets.insert}
-            resizeMode="repeat"
-            style={StyleSheet.absoluteFill}
-          />
+          {useThemeTextures && (
+            <Image
+              source={trayAssets.insert}
+              resizeMode="repeat"
+              style={StyleSheet.absoluteFill}
+            />
+          )}
         </View>
 
         {layout.targets.map((target, index) => {
