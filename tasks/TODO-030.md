@@ -1,14 +1,14 @@
 +++
 id = "TODO-030"
 title = "Add time-attack speed medals and escalating Daily/Endless difficulty"
-status = "open"
+status = "wip"
 prio = "P3"
 bucket = "Architecture"
 area = "Gameplay"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-17"
-updated = "2026-12-17"
+updated = "2026-12-19"
 +++
 # TODO-030 · Add time-attack speed medals and escalating Daily/Endless difficulty
 
