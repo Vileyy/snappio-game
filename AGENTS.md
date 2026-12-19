@@ -109,6 +109,32 @@ scripts/
   native libraries out of the APK. If a future feature genuinely needs one, add it as a
   normal dependency in `package.json` and re-run `expo prebuild`.
 
+## New AAB build + release notes flow
+
+When the user asks to build a new AAB ("build 1 bản AAB mới"), do the whole flow and
+reply with the release notes ready to copy into Play Console:
+
+1. **Bump version** (always `versionCode` and `versionName` together): `app.json`
+   (`expo.version`, `android.versionCode`), `APP_VERSION` in `src/app/settings.tsx`,
+   the `Release notes — vX.Y.Z` key in `src/game/__tests__/content-consistency.test.ts`,
+   and version references in `store/STORE_LISTING.md` + `RELEASE_CHECKLIST.md`.
+2. **Write release notes** (EN under `<en-US>`, VI under `<vi-VN>`) in
+   `store/STORE_LISTING.md` under `## Release notes — vX.Y.Z`, summarizing only
+   user-visible changes since the last release.
+3. Run `bunx expo prebuild -p android --clean --no-install`, then the gates:
+   `bun run typecheck`, `bun run lint`, `bun test`, `bun run todo check`.
+4. Build the signed Play bundle with `~/SNAPPIO-upload/build-signed-aab.sh` (it exports
+   the four `SNAPPIO_UPLOAD_*` vars from `~/SNAPPIO-upload/credentials.txt` +
+   `snappio-upload.keystore` and runs `./gradlew bundleRelease`).
+5. Verify `jarsigner -verify`, `zipalign -c -P 16 4`, `keytool -printcert -jarfile`
+   (upload cert `CN=SNAPPIO Upload`) and the version in the bundle; copy to
+   `~/SNAPPIO-upload/snappio-<version>-upload-vi.aab`, record size / SHA-256 in
+   `RELEASE_CHECKLIST.md` §4, and `open -R` the AAB.
+6. Reply with the exact EN + VI release-notes block for the user to paste into Play
+   Console, commit and push `main` (push workflow above).
+
+Current release built this way: **versionCode 5 / versionName 1.0.4**.
+
 ## Roadmap / TODO workflow (`tasks/`)
 
 Ideas and known work are captured as roadmap files so nothing is forgotten and

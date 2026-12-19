@@ -65,7 +65,7 @@ describe('content consistency', () => {
       ...(blocks['Full description (4000 chars max)'] ?? []),
       ...(blocks['Full description (80 chars max)'] ?? []),
     ];
-    const releaseNotes = blocks['Release notes — v1.0.3'] ?? [];
+    const releaseNotes = blocks['Release notes — v1.0.4'] ?? [];
     expect(shortBlocks.length).toBeGreaterThanOrEqual(1);
     expect(fullBlocks.length).toBeGreaterThanOrEqual(1);
     expect(releaseNotes.length).toBeGreaterThanOrEqual(1);

@@ -1,6 +1,6 @@
 # SNAPPIO — Google Play listing copy
 
-Package: `com.snappio.game` · Version: 1.0.3 (4) · Category: Puzzle
+Package: `com.snappio.game` · Version: 1.0.4 (5) · Category: Puzzle
 
 ## Title (30 chars max)
 ```
@@ -34,19 +34,23 @@ satisfying bounce, sparkles and a gentle chime.
 Tidy up. Snap. Relax.
 ```
 
-## Release notes — v1.0.3
+## Release notes — v1.0.4
 ```
 <en-US>
-What's new in 1.0.3:
-• 9 new levels in 3 new rooms: Cozy Library, Garden Shed and Pantry Shelf (69 puzzles / 23 rooms)
-• Daily Tidy: a fresh daily puzzle with streak tracking
-• Progress backup: export or import your progress and settings in Settings
+What's new in 1.0.4:
+• Zen Endless: unlimited calm trays (5–8 items, no timer)
+• Optional Relaxed Mode nudge after your first Time's Up
+• Tighter late rooms: snap tolerance, 35 s timer floor, 3 more order-twist levels
+• 5 late rooms add lookalike and twin items (69 levels / 23 rooms)
+• Fairer stars: hints and empty-table drops now cost stars
 </en-US>
 <vi-VN>
-Có gì mới trong 1.0.3:
-• Thêm 9 màn ở 3 căn phòng mới: Cozy Library, Garden Shed và Pantry Shelf (69 màn / 23 phòng)
-• Dọn mỗi ngày: thử thách mỗi ngày kèm theo dõi chuỗi ngày
-• Sao lưu tiến độ: xuất hoặc nhập tiến độ và cài đặt trong Cài đặt
+Có gì mới trong 1.0.4:
+• Zen Endless: thả khay thư giãn không giới hạn (5–8 món, không đồng hồ)
+• Gợi ý chuyển sang Chế độ Thư giãn sau lần hết giờ đầu tiên
+• Phòng cuối khó hơn: khớp chặt hơn, tối thiểu 35 giây, thêm 3 màn xếp theo thứ tự
+• 5 phòng cuối có thêm món giống nhau và gần giống (69 màn / 23 phòng)
+• Sao công bằng hơn: dùng gợi ý hoặc thả ra bàn trống sẽ mất sao
 </vi-VN>
 ```
 
