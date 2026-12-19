@@ -391,7 +391,12 @@ Build under test: `SNAPPIO_QA_RELEASE=1` release QA APK (debug-key signed, versi
 440 dpi, app language EN (device locale vi-VN), `font_scale` 1.0. Fixture loaded through
 the debug build's `run-as` DB (levels 1–60 completed: L1 1★, L2–60 3★ = 178★,
 `tutorialSeen`; settings v2 `relaxedMode:false`, no nudge flag, `language:"en"`), then
-`adb install -r` swapped to the QA release APK (same debug cert) preserving data.
+`adb install -r` swapped to the QA release APK (same debug cert) preserving data. The
+prior upload-signed 1.0.2 profile could not be updated in place (signature mismatch,
+non-debuggable), so QA replaced it; afterwards the pulled upload-signed 1.0.2 APK was
+reinstalled and the real profile restored via Settings → Import progress from
+`~/SNAPPIO-upload/snappio-user-backup-2026-12-18.json` (Home `4/69`, `11/207`, `1/23`
+stamps, settings included).
 
 - **TODO-025 nudge**: first Normal Time's Up (Level 61, 0/6, 35 s floor) showed
   `Time's up!`, `Prefer no timer?`, the body copy and `Try Relaxed Mode` / `Try Again` /
