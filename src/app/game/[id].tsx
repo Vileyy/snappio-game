@@ -45,6 +45,7 @@ import {
 import { generateLevelLayout } from '@/game/levels/layout';
 import { getLevelById } from '@/game/levels/levels';
 import { getTheme } from '@/game/levels/themes';
+import { musicTrackFor } from '@/game/audio-plan';
 import {
   canRequestHint,
   challengeTimeLimitMs,
@@ -260,6 +261,27 @@ function GameLevel({
   const [hintObjectId, setHintObjectId] = useState<string | null>(null);
   const [newAchievements, setNewAchievements] = useState<string[]>([]);
 
+  const [replayCount, setReplayCount] = useState(0);
+
+  useEffect(() => {
+    audioManager.setMusicTrack(
+      musicTrackFor({
+        mode: isEndless ? 'endless' : isDaily ? 'daily' : 'story',
+        themeId: level.theme,
+        relaxed: relaxedMode,
+        challenge: challengeMode,
+        replay: replayCount,
+      }),
+    );
+  }, [
+    isEndless,
+    isDaily,
+    level.theme,
+    relaxedMode,
+    challengeMode,
+    replayCount,
+  ]);
+
   const clearHintTimer = useCallback(() => {
     if (hintTimerRef.current) {
       clearTimeout(hintTimerRef.current);
@@ -311,6 +333,7 @@ function GameLevel({
     sessionRef.current = createSession(level, Date.now());
     lastSelectedRef.current = null;
     setSelectedObjectId(null);
+    setReplayCount((count) => count + 1);
     setTimerKey((k) => k + 1);
     setFailed(false);
     setRelaxedNudge(false);

@@ -62,6 +62,9 @@ export default function HomeScreen() {
   const theme = getTheme(continueLevel?.theme ?? 'study');
   const album = summarizeAlbum(buildAlbum(progress));
 
+  useEffect(() => {
+    audioManager.setMusicTrack('calm');
+  }, []);
   const intro = useRef(new Animated.Value(0)).current;
   const motion = useMotionPlan();
   useEffect(() => {

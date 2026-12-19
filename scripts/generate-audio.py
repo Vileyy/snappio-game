@@ -222,6 +222,83 @@ def build_music():
     return out
 
 
+def render_music_variant(bpm, bars, progression, melody_shift, seed):
+    """Second/third original loop: shared synthesis with a different tempo/key."""
+    beat = 60.0 / bpm
+    bar = beat * 4
+    n = int(round(bar * bars * SR))
+    left = [0.0] * n
+    right = [0.0] * n
+    rng = random.Random(seed)
+    for b in range(bars):
+        chord = progression[b % len(progression)]
+        bar_start = int(b * bar * SR)
+        bass_f = midi(chord[0] - 12)
+        pad_len = int((bar + 0.8) * SR)
+        for note in chord[1:]:
+            f = midi(note)
+            detune = 1.0 + (rng.random() - 0.5) * 0.004
+            w = 2.0 * math.pi * f * detune / SR
+            for i in range(pad_len):
+                t = i / SR
+                env = min(1.0, t / 0.5) * min(1.0, max(0.0, (bar + 0.8 - t) / 0.8))
+                sample = (math.sin(w * i) + 0.22 * math.sin(2 * w * i)) * env * 0.03
+                idx = (bar_start + i) % n
+                left[idx] += sample * (0.92 + 0.04 * math.sin(i * 0.0004))
+                right[idx] += sample * (0.92 - 0.04 * math.sin(i * 0.0004))
+        for bpos in (0, 2):
+            start = bar_start + int(bpos * beat * SR)
+            length = int(beat * 1.5 * SR)
+            w = 2.0 * math.pi * bass_f / SR
+            for i in range(length):
+                t = i / SR
+                env = min(1.0, t / 0.02) * math.exp(-t * 2.4)
+                sample = (math.sin(w * i) + 0.15 * math.sin(2 * w * i)) * env * 0.18
+                idx = (start + i) % n
+                left[idx] += sample
+                right[idx] += sample
+        chord_high = [note + 12 + melody_shift for note in chord[1:]]
+        if not chord_high:
+            continue
+        pattern = [0, 2, 1, 3, 2, 4, 1, 3]
+        steps = 8 if bpm <= 100 else 16
+        step_len = beat * (0.5 if steps == 8 else 0.25)
+        for step in range(steps):
+            note = chord_high[pattern[step % len(pattern)] % len(chord_high)]
+            if (b * steps + step) % 7 == 0:
+                note += 12 if note + 12 <= 88 else 0
+            start = bar_start + int(step * step_len * SR)
+            mono = synth_pluck(midi(note), 0.9, amp=0.12 if step % 2 == 0 else 0.085)
+            pan = 0.32 if step % 2 == 0 else 0.68
+            mix_circular(left, right, start, mono, pan)
+            mix_circular(left, right, (start + int(beat * 0.75 * SR)) % n,
+                         [v * 0.24 for v in mono], 1 - pan)
+        for step in range(8, steps):
+            # tiny offbeat click only in the brighter/faster variant
+            if step % 2 == 0:
+                continue
+            start = bar_start + int(step * step_len * SR)
+            mono = synth_bell(midi(chord_high[0] + 12), 0.18, amp=0.025)
+            mix_circular(left, right, start, mono, 0.55 if step % 4 == 1 else 0.45)
+    # sparse bell motif every 4 bars, shifted with the key
+    motif = [(0.0, 76), (1.5, 79), (2.5, 76), (4.0, 72), (5.5, 74), (6.5, 76)]
+    for phrase in range(max(1, bars // 4)):
+        base = phrase * 4 * bar
+        for beat_pos, note in motif:
+            start = int((base + beat_pos * beat) * SR) % n
+            mono = synth_bell(midi(note + melody_shift), 1.4, amp=0.065)
+            mix_circular(left, right, start, mono, 0.5)
+            mix_circular(left, right, (start + int(beat * SR)) % n,
+                         [v * 0.28 for v in mono], 0.35)
+    peak = max(max(abs(v) for v in left), max(abs(v) for v in right))
+    gain = 0.82 / peak if peak > 0 else 1.0
+    out = [0.0] * (n * 2)
+    for i in range(n):
+        out[2 * i] = math.tanh(left[i] * gain * 1.05)
+        out[2 * i + 1] = math.tanh(right[i] * gain * 1.05)
+    return out, n / SR
+
+
 # ----------------------------------------------------------------------------
 # SFX
 # ----------------------------------------------------------------------------
@@ -441,6 +518,26 @@ def main():
     write_wav(music_wav, music, SR, channels=2)
     encode(music_wav, os.path.join(OUT, "main_loop.m4a"),
            ["-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart"])
+    cozy_progression = [
+        [50, 57, 62, 66, 69], [47, 54, 59, 62, 66],
+        [43, 50, 55, 59, 62], [45, 52, 57, 61, 64],
+    ]
+    bright_progression = [
+        [45, 52, 57, 60, 64], [41, 48, 53, 57, 60],
+        [43, 50, 55, 59, 62], [40, 47, 52, 55, 59],
+    ]
+    variants = [
+        ("cozy_loop", 80.0, 14, cozy_progression, 2, 77),
+        ("bright_loop", 118.0, 20, bright_progression, 5, 91),
+    ]
+    for name, bpm, bars, progression, shift, seed in variants:
+        print("Synthesizing %s..." % name)
+        samples, duration = render_music_variant(bpm, bars, progression, shift, seed)
+        wav = os.path.join(TMP, name + ".wav")
+        write_wav(wav, samples, SR, channels=2)
+        encode(wav, os.path.join(OUT, name + ".m4a"),
+               ["-c:a", "aac", "-b:a", "96k", "-movflags", "+faststart"])
+        print("  %.1fs" % duration)
     print("Synthesizing SFX...")
     for name, samples in build_sfx().items():
         wav = os.path.join(TMP, name + ".wav")
