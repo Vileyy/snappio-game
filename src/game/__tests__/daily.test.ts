@@ -1,10 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 
 import {
-  DAILY_ITEM_COUNT,
   DAILY_LEVEL_ID_BASE,
   DAILY_TOLERANCE,
+  DAILY_TIME_LIMIT_MS,
   createDefaultDailyProgress,
+  dailyDifficultyFor,
   dayNumberForDateKey,
   displayStreak,
   generateDailyLevel,
@@ -63,28 +64,89 @@ describe('daily level generation', () => {
     expect(new Set(ids).size).toBe(DATES.length);
   });
 
-  test('meets the documented item count, tolerance, theme and localized item contract', () => {
+  test('meets the documented per-day difficulty, item count and tolerance contract', () => {
     for (let day = 0; day < 60; day++) {
-      const level = generateDailyLevel(shiftDateKey('2026-12-17', day));
-      expect(level.items.length).toBe(DAILY_ITEM_COUNT);
-      expect(level.tolerance).toBe(DAILY_TOLERANCE);
+      const date = shiftDateKey('2026-12-17', day);
+      const expected = dailyDifficultyFor(date);
+      const level = generateDailyLevel(date);
+      expect(expected.itemCount === 7 || expected.itemCount === 8).toBe(true);
+      expect(level.items.length).toBe(expected.itemCount);
+      expect(level.tolerance).toBe(expected.tolerance);
+      expect(level.timeLimitMs).toBe(expected.timeLimitMs);
       expect(level.twist).toBeUndefined();
       expect(THEMES[level.theme]).toBeDefined();
       expect(new Set(level.items.map((i) => i.model)).size).toBe(
-        DAILY_ITEM_COUNT,
+        level.items.length,
       );
       expect(new Set(level.items.map((i) => i.label)).size).toBe(
-        DAILY_ITEM_COUNT,
+        level.items.length,
       );
     }
   });
 
-  test('generated daily boards keep scatter clear and inside table bounds', () => {
+  test('weekday, streak and hard toggle escalate difficulty deterministically', () => {
+    // 2026-12-17 Thu, 12-18 Fri, 12-19 Sat, 12-20 Sun, 12-21 Mon.
+    expect(dailyDifficultyFor('2026-12-17')).toEqual({
+      tier: 0,
+      itemCount: 7,
+      tolerance: DAILY_TOLERANCE,
+      timeLimitMs: DAILY_TIME_LIMIT_MS,
+    });
+    const friday = dailyDifficultyFor('2026-12-18');
+    expect(friday.tier).toBe(1);
+    expect(friday.tolerance).toBe(0.5);
+    expect(friday.timeLimitMs).toBe(72_000);
+    const saturday = dailyDifficultyFor('2026-12-19');
+    expect(saturday.tier).toBe(2);
+    expect(saturday.itemCount).toBe(8);
+    expect(saturday.tolerance).toBe(0.48);
+    expect(saturday.timeLimitMs).toBe(69_000);
+    expect(dailyDifficultyFor('2026-12-20').tier).toBe(2);
+    expect(dailyDifficultyFor('2026-12-21').tier).toBe(0);
+
+    // Streak adds one tier per 3 days (max 2); hard adds one; capped at tier 4.
+    expect(dailyDifficultyFor('2026-12-17', { streak: 2 }).tier).toBe(0);
+    expect(dailyDifficultyFor('2026-12-17', { streak: 3 }).tier).toBe(1);
+    expect(dailyDifficultyFor('2026-12-17', { streak: 6 }).tier).toBe(2);
+    expect(dailyDifficultyFor('2026-12-17', { streak: 99 }).tier).toBe(2);
+    expect(dailyDifficultyFor('2026-12-17', { hard: true }).tier).toBe(1);
+    expect(
+      dailyDifficultyFor('2026-12-17', { streak: 99, hard: true }),
+    ).toEqual({
+      tier: 3,
+      itemCount: 8,
+      tolerance: 0.46,
+      timeLimitMs: 66_000,
+    });
+    // Weekend + max streak + hard caps at tier 4.
+    expect(
+      dailyDifficultyFor('2026-12-19', { streak: 99, hard: true }),
+    ).toEqual({
+      tier: 4,
+      itemCount: 8,
+      tolerance: 0.44,
+      timeLimitMs: 63_000,
+    });
+    expect(dailyDifficultyFor('2026-12-17', { streak: -5 }).tier).toBe(0);
+
+    const hardLevel = generateDailyLevel('2026-12-17', { hard: true });
+    expect(hardLevel.tolerance).toBe(0.5);
+    expect(hardLevel.timeLimitMs).toBe(72_000);
+    expect(generateDailyLevel('2026-12-17', { hard: true })).toEqual(hardLevel);
+    expect(generateDailyLevel('2026-12-17', { hard: true }).items.length).toBe(
+      7,
+    );
+  });
+
+  test('generated daily boards keep scatter clear and inside table bounds under harder rules', () => {
     for (let day = 0; day < 60; day++) {
-      const level = generateDailyLevel(shiftDateKey('2026-12-17', day));
+      const level = generateDailyLevel(shiftDateKey('2026-12-17', day), {
+        streak: 30,
+        hard: day % 2 === 0,
+      });
       const layout = generateLevelLayout(level);
-      expect(layout.targets.length).toBe(DAILY_ITEM_COUNT);
-      expect(layout.scatter.length).toBe(DAILY_ITEM_COUNT);
+      expect(layout.targets.length).toBe(level.items.length);
+      expect(layout.scatter.length).toBe(level.items.length);
       for (let i = 0; i < layout.scatter.length; i++) {
         for (let j = i + 1; j < layout.scatter.length; j++) {
           const a = layout.scatter[i];

@@ -7,6 +7,7 @@ import { ModalCard } from '@/components/common/ModalCard';
 import { PrimaryButton } from '@/components/common/PrimaryButton';
 import { Palette, Spacing } from '@/constants/theme';
 import { achievementTitleKey } from '@/i18n/achievements';
+import type { MedalId } from '@/game/medals';
 import { useT } from '@/i18n/useTranslation';
 import { audioManager } from '@/services/audio/audio-manager';
 import { useMotionPlan } from '@/services/motion';
@@ -21,6 +22,8 @@ export interface CompletionModalProps {
   challenge?: boolean;
   /** Achievements newly unlocked by this completion (ids). */
   newAchievements?: string[];
+  /** Optional speed medal earned for this run's time. */
+  medal?: MedalId | null;
   hasNext: boolean;
   /** Optional overrides used by Daily Tidy (no story level id/name). */
   titleOverride?: string;
@@ -46,6 +49,7 @@ export function CompletionModal({
   themeName,
   challenge = false,
   newAchievements = [],
+  medal = null,
   hasNext,
   titleOverride,
   subtitleOverride,
@@ -196,6 +200,30 @@ export function CompletionModal({
           <Stat label={t('game.hints')} value={String(result.hintsUsed)} />
         </View>
 
+        {medal && (
+          <View style={styles.medalPill}>
+            <View
+              style={[
+                styles.medalDot,
+                {
+                  backgroundColor:
+                    medal === 'gold'
+                      ? '#E8B23A'
+                      : medal === 'silver'
+                        ? '#A8B4C4'
+                        : '#C7834E',
+                },
+              ]}
+            />
+            <AppText
+              variant="caption"
+              color={Palette.ink}
+              style={{ fontWeight: '700' }}
+            >
+              {t('medal.earned', { medal: t(`medal.${medal}`) })}
+            </AppText>
+          </View>
+        )}
         {challenge && (
           <AppText
             variant="tiny"
@@ -301,6 +329,17 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   title: { textAlign: 'center' },
+  medalPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 999,
+    backgroundColor: Palette.cream,
+  },
+  medalDot: { width: 10, height: 10, borderRadius: 5 },
   achievementToast: {
     marginTop: 8,
     paddingHorizontal: 14,

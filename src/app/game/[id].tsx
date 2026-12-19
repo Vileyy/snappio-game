@@ -16,6 +16,7 @@ import { ProgressBar } from '@/components/common/ProgressBar';
 import { TOTAL_LEVELS } from '@/game/constants';
 import {
   DAILY_TIME_LIMIT_MS,
+  displayStreak,
   generateDailyLevel,
   localDateKey,
 } from '@/game/daily';
@@ -26,6 +27,7 @@ import {
   type EndlessRun,
 } from '@/game/endless';
 import { getNextLevelId, isLevelUnlocked } from '@/game/engine/progression';
+import { speedMedal } from '@/game/medals';
 import { newlyUnlockedIds } from '@/game/achievements';
 import {
   applyDrop,
@@ -67,17 +69,26 @@ import { useSettingsStore } from '@/stores/settings.store';
 import type { LevelDef, LevelResult } from '@/types/game';
 
 export default function GameScreen() {
-  const params = useLocalSearchParams<{ id: string }>();
+  const params = useLocalSearchParams<{ id: string; hard?: string }>();
   const rawId = Array.isArray(params.id) ? params.id[0] : params.id;
+  const rawHard = Array.isArray(params.hard) ? params.hard[0] : params.hard;
   const isDaily = rawId === 'daily';
   const isEndless = rawId === 'endless';
   const dailyKey = useMemo(
     () => (isDaily ? localDateKey(new Date()) : null),
     [isDaily],
   );
+  const daily = useDailyStore((s) => s.daily);
+  const dailyOptions = useMemo(
+    () =>
+      isDaily && dailyKey
+        ? { streak: displayStreak(daily, dailyKey), hard: rawHard === '1' }
+        : {},
+    [isDaily, dailyKey, daily, rawHard],
+  );
   const levelId = Number(rawId);
   const level = isDaily
-    ? generateDailyLevel(dailyKey as string)
+    ? generateDailyLevel(dailyKey as string, dailyOptions)
     : Number.isInteger(levelId)
       ? getLevelById(levelId)
       : undefined;
@@ -130,7 +141,7 @@ export default function GameScreen() {
   }
   return (
     <GameLevel
-      key={isDaily ? `daily-${dailyKey}` : level.id}
+      key={isDaily ? `daily-${dailyKey}-${rawHard ?? '0'}` : level.id}
       level={level}
       dailyKey={dailyKey ?? undefined}
     />
@@ -219,7 +230,7 @@ function GameLevel({
     [level, challengeMode],
   );
   const baseLimitMs = isDaily
-    ? DAILY_TIME_LIMIT_MS
+    ? (level.timeLimitMs ?? DAILY_TIME_LIMIT_MS)
     : isEndless
       ? 0
       : timeLimitMs(level.id);
@@ -669,6 +680,7 @@ function GameLevel({
         level={level}
         challenge={challengeMode}
         newAchievements={newAchievements}
+        medal={result ? speedMedal(result.timeMs, limitMs) : null}
         themeName={localizedThemeName}
         hasNext={isEndless ? true : !isDaily && nextLevelId !== null}
         nextLabel={isEndless ? t('endless.nextTray') : undefined}

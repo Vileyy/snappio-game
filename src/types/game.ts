@@ -52,6 +52,8 @@ export interface LevelDef {
   items: LevelItemDef[];
   /** Optional custom drop tolerance in world units (default 0.62). */
   tolerance?: number;
+  /** Optional countdown override in ms (used by escalated Daily Tidy). */
+  timeLimitMs?: number;
   /** Optional twist changing how a level is played. */
   twist?: LevelTwist;
 }

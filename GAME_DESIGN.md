@@ -62,6 +62,17 @@ curve: 0.56 at Level 31, −0.05 every 5 levels, floored at 0.32 from Level 56
 | 56–60 | 7–8 | 0.32 floor | 35 s floor |
 | 61–69 | 6–8 | 0.32 floor | 35 s floor |
 
+### Speed medals
+
+Optional cosmetic medals derived purely from run time and the level's countdown
+(`speedMedal` in `src/game/medals.ts`): **Gold** ≤ 50% of the limit, **Silver** ≤ 75%,
+**Bronze** ≤ 100% (inclusive; untimed levels, including Zen Endless, award none).
+Medals never change star calculation, scoring or Normal progress semantics. The
+completion modal shows the medal earned on that run (using the Challenge/Daily limit
+when active), and Levels cards show the medal derived from the saved Normal best time,
+so old saves load unchanged with no new persisted fields and medals persist via the
+existing `bestTimeMs` record.
+
 ### Achievements & play stats
 
 Home → **Achievements & Stats** opens a read-only screen derived from local progress.
@@ -110,6 +121,12 @@ modal shows a Challenge badge/note.
   Corrupt/version-mismatched data falls back to the empty state. **Reset Progress** also
   clears the Daily Tidy streak/completion along with story progress; audio/settings are
   kept.
+- **Daily difficulty** is deterministic from the date key plus optional streak/hard
+  toggle (`dailyDifficultyFor`): Mon–Thu tier 0, Friday +1, weekend +2; every 3 streak
+  days adds +1 (max +2); the Home **Hard variant** toggle adds +1; total capped at
+  tier 4. Per tier: 7 items (8 from tier 2), tolerance `0.52 − 0.02 × tier` (floor
+  0.44), countdown `75 s − 3 s × tier` (floor 63 s). Generating the same date with the
+  same options is identical, and no extra saved schema is added.
 
 ### Zen Endless
 
@@ -117,6 +134,8 @@ modal shows a Challenge badge/note.
   Each run gets a random seed held in memory; pure `generateEndlessTray(seed, tray)`
   in `src/game/endless.ts` builds deterministic trays from the existing 23 themes,
   item pool and layout generator. Tray size ramps 5 → 6 → 7 → 8 items and stays at 8;
+  tolerance tightens 0.62 → 0.60 → … by 0.02 per tray and floors at 0.42 from tray 10
+  (`trayTolerance`), while the run stays intentionally untimed (no timer tier);
   tray ids use the reserved `20000+` range.
 - No countdown and no Time's Up: the HUD always shows the calm "N to go" pill, and
   hints, mistakes, scoring, audio/haptics and Reduce Motion behave exactly like
