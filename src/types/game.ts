@@ -88,6 +88,9 @@ export interface ProgressData {
   levels: Record<string, LevelProgress>;
   /** True once the Level 1 first-run coach cue has been completed or skipped. */
   tutorialSeen?: boolean;
+  /** Cosmetic choices; optional so legacy saves load with defaults. */
+  selectedPalette?: string;
+  selectedSticker?: string;
 }
 
 export interface SettingsData {

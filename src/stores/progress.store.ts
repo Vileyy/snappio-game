@@ -7,6 +7,7 @@ import {
   recordLevelResult,
 } from '@/game/engine/progression';
 import { clearProgress, saveProgress } from '@/services/persistence/storage';
+import { selectPalette, selectSticker } from '@/game/unlockables';
 import type { ProgressData } from '@/types/game';
 
 interface ProgressState {
@@ -17,6 +18,8 @@ interface ProgressState {
     result: Parameters<typeof recordLevelResult>[1],
   ) => ProgressData;
   markTutorialSeen: () => void;
+  setPalette: (id: string) => void;
+  setSticker: (id: string) => void;
   replaceProgress: (progress: ProgressData) => void;
   resetProgress: () => void;
 }
@@ -38,6 +41,22 @@ export const useProgressStore = create<ProgressState>((set, get) => ({
     const current = get().progress;
     if (current.tutorialSeen) return;
     const next = { ...current, tutorialSeen: true };
+    set({ progress: next });
+    void saveProgress(next);
+  },
+
+  setPalette: (id) => {
+    const current = get().progress;
+    const next = selectPalette(current, id);
+    if (next === current) return;
+    set({ progress: next });
+    void saveProgress(next);
+  },
+
+  setSticker: (id) => {
+    const current = get().progress;
+    const next = selectSticker(current, id);
+    if (next === current) return;
     set({ progress: next });
     void saveProgress(next);
   },

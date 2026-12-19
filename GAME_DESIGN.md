@@ -108,6 +108,18 @@ curve: 0.56 at Level 31, −0.05 every 5 levels, floored at 0.32 from Level 56
   Reset Progress clears stamps automatically. Stamps are static (no motion, safe for
   Reduce Motion and large font scales).
 
+### Cosmetic unlocks (tray palettes & album stickers)
+
+Settings → Appearance offers tray palettes (Classic, Fresh Mint, Warm Sunset, Soft
+Lavender) and album stickers (Star, Blossom, Crown). Unlocks are derived automatically
+from saved progress — no currency, purchases or backend: Fresh Mint needs 12 total stars,
+Warm Sunset 36 stars, Soft Lavender 3 room stamps, Blossom 1 room stamp and Crown 8 room
+stamps. Locked items show their requirement and stay disabled; unlocked choices persist
+in progress (`selectedPalette`, `selectedSticker`, optional additive fields decoded
+defensively from old saves) and Reset Progress re-locks them back to Classic + Star.
+The chosen palette recolors the organizer tray frame/insert on the board; the chosen
+sticker appears on the Tidy Album header and stamped room seals.
+
 ### Order-twist levels
 
 Seven levels across different rooms carry `twist: { kind: 'order' }` in `levels.ts`:

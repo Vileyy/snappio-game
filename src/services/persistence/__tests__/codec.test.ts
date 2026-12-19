@@ -29,7 +29,11 @@ describe('progress codec', () => {
       tutorialSeen: true,
     };
     const parsed = parseProgress(serializeProgress(progress));
-    expect(parsed).toEqual(progress);
+    expect(parsed).toEqual({
+      ...progress,
+      selectedPalette: 'default',
+      selectedSticker: 'star',
+    });
   });
 
   test('falls back safely for corrupted or missing data', () => {

@@ -37,6 +37,8 @@ export interface FlatBoardProps {
   selectedObjectId: string | null;
   hintObjectId: string | null;
   themeAccent: string;
+  /** Resolved tray palette override (frame + insert colors). */
+  palette: { frame: string; insert: string };
   onDrop: (objectId: string, x: number, z: number) => void;
   onSelect: (objectId: string) => void;
 }
@@ -48,6 +50,7 @@ export function FlatBoard({
   placed,
   selectedObjectId,
   hintObjectId,
+  palette,
   onDrop,
   onSelect,
 }: FlatBoardProps) {
@@ -147,12 +150,12 @@ export function FlatBoard({
             {
               left: project.x(0) - 38,
               top: tray.top + tray.height + 4,
-              backgroundColor: theme.frame,
+              backgroundColor: palette.frame,
             },
           ]}
         />
         <View
-          style={[styles.trayFrame, tray, { backgroundColor: theme.frame }]}
+          style={[styles.trayFrame, tray, { backgroundColor: palette.frame }]}
         >
           <Image
             source={trayAssets.frame}
@@ -168,7 +171,7 @@ export function FlatBoard({
               top: tray.top + 8,
               width: Math.max(0, tray.width - 16),
               height: Math.max(0, tray.height - 16),
-              backgroundColor: theme.insert,
+              backgroundColor: palette.insert,
             },
           ]}
         >

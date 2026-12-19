@@ -25,6 +25,13 @@ import {
   Spacing,
 } from '@/constants/theme';
 import { TOTAL_LEVELS } from '@/game/constants';
+import {
+  PALETTES,
+  STICKERS,
+  isRequirementMet,
+  unlockStats,
+  type UnlockRequirement,
+} from '@/game/unlockables';
 import { getCompletedCount, getTotalStars } from '@/game/engine/progression';
 import { THEMES } from '@/game/levels/themes';
 import { useT } from '@/i18n/useTranslation';
@@ -69,6 +76,14 @@ export default function SettingsScreen() {
 
   const completed = getCompletedCount(progress);
   const stars = getTotalStars(progress);
+  const unlocks = unlockStats(progress);
+  const requirementLabel = (req: UnlockRequirement): string => {
+    if (req.kind === 'stars')
+      return t('cosmetic.lockedStars', { count: req.value });
+    if (req.kind === 'stamps')
+      return t('cosmetic.lockedStamps', { count: req.value });
+    return t('cosmetic.unlocked');
+  };
 
   const doReset = () => {
     resetProgress();
@@ -204,6 +219,171 @@ export default function SettingsScreen() {
                 accessibilityLabel={t('settings.relaxedA11y')}
               />
             </SettingRow>
+          </View>
+
+          <AppText
+            variant="tiny"
+            color={Palette.inkSoft}
+            style={styles.sectionLabel}
+          >
+            {t('settings.appearanceSection')}
+          </AppText>
+          <View style={[styles.card, Shadows.soft]}>
+            <AppText variant="body">{t('settings.paletteTitle')}</AppText>
+            <AppText
+              variant="caption"
+              color={Palette.inkSoft}
+              style={{ marginTop: 1 }}
+            >
+              {t('settings.paletteSubtitle')}
+            </AppText>
+            <View style={styles.cosmeticGrid}>
+              {PALETTES.map((item) => {
+                const unlocked = isRequirementMet(item.requirement, unlocks);
+                const selected =
+                  (progress.selectedPalette ?? 'default') === item.id;
+                const name = t(`palette.${item.id}`);
+                const status = unlocked
+                  ? selected
+                    ? t('cosmetic.selected')
+                    : t('cosmetic.unlocked')
+                  : requirementLabel(item.requirement);
+                return (
+                  <Pressable
+                    key={item.id}
+                    onPress={() => {
+                      if (!unlocked) return;
+                      useProgressStore.getState().setPalette(item.id);
+                      haptics.light();
+                    }}
+                    disabled={!unlocked}
+                    accessibilityRole="button"
+                    accessibilityState={{ disabled: !unlocked, selected }}
+                    accessibilityLabel={`${name}, ${status}`}
+                    style={({ pressed }) => [
+                      styles.cosmeticOption,
+                      selected && styles.cosmeticSelected,
+                      !unlocked && styles.cosmeticLocked,
+                      pressed && { opacity: 0.8 },
+                    ]}
+                  >
+                    <View style={styles.swatchRow}>
+                      <View
+                        style={[
+                          styles.swatch,
+                          {
+                            backgroundColor:
+                              item.frame ??
+                              (item.id === 'default'
+                                ? Palette.coral
+                                : Palette.inkSoft),
+                          },
+                        ]}
+                      />
+                      <View
+                        style={[
+                          styles.swatch,
+                          {
+                            backgroundColor:
+                              item.insert ??
+                              (item.id === 'default'
+                                ? Palette.cream
+                                : Palette.creamDeep),
+                          },
+                        ]}
+                      />
+                    </View>
+                    <AppText
+                      variant="caption"
+                      color={unlocked ? Palette.ink : Palette.inkSoft}
+                      style={{ fontWeight: '700', textAlign: 'center' }}
+                      numberOfLines={2}
+                    >
+                      {name}
+                    </AppText>
+                    <AppText
+                      variant="tiny"
+                      color={selected ? Palette.coralDark : Palette.inkSoft}
+                      style={{ textAlign: 'center' }}
+                      numberOfLines={2}
+                    >
+                      {status}
+                    </AppText>
+                  </Pressable>
+                );
+              })}
+            </View>
+
+            <View style={styles.divider} />
+
+            <AppText variant="body">{t('settings.stickerTitle')}</AppText>
+            <AppText
+              variant="caption"
+              color={Palette.inkSoft}
+              style={{ marginTop: 1 }}
+            >
+              {t('settings.stickerSubtitle')}
+            </AppText>
+            <View style={styles.cosmeticGrid}>
+              {STICKERS.map((item) => {
+                const unlocked = isRequirementMet(item.requirement, unlocks);
+                const selected =
+                  (progress.selectedSticker ?? 'star') === item.id;
+                const name = t(`sticker.${item.id}`);
+                const status = unlocked
+                  ? selected
+                    ? t('cosmetic.selected')
+                    : t('cosmetic.unlocked')
+                  : requirementLabel(item.requirement);
+                return (
+                  <Pressable
+                    key={item.id}
+                    onPress={() => {
+                      if (!unlocked) return;
+                      useProgressStore.getState().setSticker(item.id);
+                      haptics.light();
+                    }}
+                    disabled={!unlocked}
+                    accessibilityRole="button"
+                    accessibilityState={{ disabled: !unlocked, selected }}
+                    accessibilityLabel={`${name}, ${status}`}
+                    style={({ pressed }) => [
+                      styles.cosmeticOption,
+                      selected && styles.cosmeticSelected,
+                      !unlocked && styles.cosmeticLocked,
+                      pressed && { opacity: 0.8 },
+                    ]}
+                  >
+                    <AppText
+                      style={{
+                        fontSize: 24,
+                        lineHeight: 28,
+                        fontWeight: '900',
+                        color: unlocked ? Palette.lavender : Palette.inkFaint,
+                      }}
+                    >
+                      {item.glyph}
+                    </AppText>
+                    <AppText
+                      variant="caption"
+                      color={unlocked ? Palette.ink : Palette.inkSoft}
+                      style={{ fontWeight: '700', textAlign: 'center' }}
+                      numberOfLines={2}
+                    >
+                      {name}
+                    </AppText>
+                    <AppText
+                      variant="tiny"
+                      color={selected ? Palette.coralDark : Palette.inkSoft}
+                      style={{ textAlign: 'center' }}
+                      numberOfLines={2}
+                    >
+                      {status}
+                    </AppText>
+                  </Pressable>
+                );
+              })}
+            </View>
           </View>
 
           <AppText
@@ -717,6 +897,34 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   rowText: { flex: 1 },
+  cosmeticGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.sm,
+    marginTop: Spacing.sm,
+  },
+  cosmeticOption: {
+    flexGrow: 1,
+    flexBasis: '22%',
+    minWidth: 78,
+    minHeight: 44,
+    borderRadius: Radius.md,
+    borderWidth: 2,
+    borderColor: Palette.creamDeep,
+    backgroundColor: Palette.cream,
+    paddingHorizontal: 6,
+    paddingVertical: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 3,
+  },
+  cosmeticSelected: {
+    borderColor: Palette.coral,
+    backgroundColor: Palette.coralSoft,
+  },
+  cosmeticLocked: { opacity: 0.62 },
+  swatchRow: { flexDirection: 'row', gap: 3 },
+  swatch: { width: 16, height: 16, borderRadius: 8 },
   sliderWrap: { marginTop: Spacing.sm, paddingLeft: 38 + Spacing.md - 2 },
   sliderLabelRow: {
     flexDirection: 'row',

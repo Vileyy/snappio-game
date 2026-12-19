@@ -2,7 +2,13 @@ import { PROGRESS_VERSION } from '@/game/constants';
 import type { LevelProgress, LevelResult, ProgressData } from '@/types/game';
 
 export function createDefaultProgress(): ProgressData {
-  return { version: PROGRESS_VERSION, levels: {}, tutorialSeen: false };
+  return {
+    version: PROGRESS_VERSION,
+    levels: {},
+    tutorialSeen: false,
+    selectedPalette: 'default',
+    selectedSticker: 'star',
+  };
 }
 
 export function isLevelUnlocked(

@@ -42,6 +42,7 @@ import {
 import { generateLevelLayout } from '@/game/levels/layout';
 import { getLevelById } from '@/game/levels/levels';
 import { getTheme } from '@/game/levels/themes';
+import { resolveTrayPalette } from '@/game/unlockables';
 import { getThemeAudio } from '@/game/levels/themeAudio';
 import { FlatBoard } from '@/features/gameplay/FlatBoard';
 import { CompletionModal } from '@/features/gameplay/CompletionModal';
@@ -172,6 +173,12 @@ function GameLevel({
   const isDaily = dailyKey !== undefined;
   const isEndless = endless !== undefined;
   const theme = getTheme(level.theme);
+  const trayPalette = useProgressStore((s) =>
+    resolveTrayPalette(s.progress.selectedPalette, s.progress, {
+      frame: theme.frame,
+      insert: theme.insert,
+    }),
+  );
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const layout = useMemo(() => generateLevelLayout(level), [level]);
@@ -483,6 +490,7 @@ function GameLevel({
         selectedObjectId={selectedObjectId}
         hintObjectId={hintObjectId}
         themeAccent={theme.accent}
+        palette={trayPalette}
         onDrop={onDrop}
         onSelect={onSelect}
       />
