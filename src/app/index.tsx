@@ -17,6 +17,14 @@ import {
 } from '@/game/daily';
 import { buildAlbum, summarizeAlbum } from '@/game/album';
 import {
+  WEEKLY_TRAY_COUNT,
+  hasWeeklyBadge,
+  localWeekKey,
+  weeklyBadgeCount,
+  weeklyNextTray,
+  weeklyProgressFor,
+} from '@/game/weekly';
+import {
   getChallengeCompletedCount,
   getChallengeStars,
   getCompletedCount,
@@ -61,6 +69,13 @@ export default function HomeScreen() {
   const continueLevel = getLevelById(continueId);
   const theme = getTheme(continueLevel?.theme ?? 'study');
   const album = summarizeAlbum(buildAlbum(progress));
+  const weekKey = localWeekKey();
+  const weekly = weeklyProgressFor(progress, weekKey);
+  const weeklyDone = weekly.completed.length;
+  const weeklyNext = weeklyNextTray(progress, weekKey);
+  const weeklyComplete = weeklyDone >= WEEKLY_TRAY_COUNT;
+  const weeklyHasBadge = hasWeeklyBadge(progress, weekKey);
+  const weeklyBadges = weeklyBadgeCount(progress);
 
   useEffect(() => {
     audioManager.setMusicTrack('calm');
@@ -104,6 +119,14 @@ export default function HomeScreen() {
     router.push({
       pathname: '/game/[id]',
       params: { id: 'daily', hard: dailyHard ? '1' : '0' },
+    });
+  };
+  const goWeekly = () => {
+    audioManager.playSfx('tap');
+    haptics.light();
+    router.push({
+      pathname: '/game/[id]',
+      params: { id: 'weekly', tray: String(weeklyNext) },
     });
   };
   const goEndless = () => {
@@ -260,6 +283,54 @@ export default function HomeScreen() {
               title={dailyDone ? t('daily.replay') : t('daily.play')}
               onPress={goDaily}
               variant={dailyDone ? 'ghost' : 'mint'}
+              size="md"
+              style={{ marginTop: Spacing.md }}
+            />
+          </View>
+
+          <View style={[styles.dailyCard, Shadows.soft]}>
+            <View style={styles.dailyTitleRow}>
+              <AppText variant="body" color={Palette.ink}>
+                {t('weekly.title')}
+              </AppText>
+              <View
+                style={[
+                  styles.streakPill,
+                  { backgroundColor: Palette.lavenderSoft },
+                ]}
+              >
+                <AppText variant="caption" color={Palette.lavender}>
+                  {t('weekly.progress', {
+                    done: weeklyDone,
+                    total: WEEKLY_TRAY_COUNT,
+                  })}
+                </AppText>
+              </View>
+            </View>
+            <AppText
+              variant="caption"
+              color={Palette.inkSoft}
+              style={{ marginTop: 2 }}
+            >
+              {t('weekly.subtitle')}
+            </AppText>
+            <AppText
+              variant="tiny"
+              color={weeklyHasBadge ? Palette.success : Palette.inkSoft}
+              style={{ marginTop: 4 }}
+            >
+              {weeklyHasBadge
+                ? `${t('weekly.badge')} · ${t('weekly.badges', { count: weeklyBadges })}`
+                : t('weekly.badgeHint')}
+            </AppText>
+            <PrimaryButton
+              title={
+                weeklyComplete
+                  ? t('weekly.replay')
+                  : t('weekly.play', { tray: weeklyNext + 1 })
+              }
+              onPress={goWeekly}
+              variant="mint"
               size="md"
               style={{ marginTop: Spacing.md }}
             />

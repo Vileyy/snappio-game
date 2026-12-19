@@ -111,6 +111,17 @@ export interface ProgressData {
   /** Additive play-stat counters and achievement unlock timestamps. */
   stats?: PlayStats;
   achievementDates?: Record<string, number>;
+  /** Additive weekly challenge completion and badge history. */
+  weekly?: WeeklyProgress;
+}
+
+export interface WeeklyProgress {
+  /** Monday date key of the current week (YYYY-MM-DD). */
+  weekKey: string;
+  /** 0-based trays completed in that week (0..2). */
+  completed: number[];
+  /** Historical week keys whose badge has been earned (bounded to last 52). */
+  badges: string[];
 }
 
 export interface SettingsData {

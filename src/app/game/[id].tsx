@@ -27,6 +27,13 @@ import {
   type EndlessRun,
 } from '@/game/endless';
 import { getNextLevelId, isLevelUnlocked } from '@/game/engine/progression';
+import {
+  WEEKLY_TIME_LIMITS_MS,
+  WEEKLY_TRAY_COUNT,
+  generateWeeklyLevel,
+  localWeekKey,
+  weeklyProgressFor,
+} from '@/game/weekly';
 import { speedMedal } from '@/game/medals';
 import { newlyUnlockedIds } from '@/game/achievements';
 import {
@@ -72,11 +79,28 @@ import { useSettingsStore } from '@/stores/settings.store';
 import type { LevelDef, LevelResult } from '@/types/game';
 
 export default function GameScreen() {
-  const params = useLocalSearchParams<{ id: string; hard?: string }>();
+  const params = useLocalSearchParams<{
+    id: string;
+    hard?: string;
+    tray?: string;
+  }>();
   const rawId = Array.isArray(params.id) ? params.id[0] : params.id;
   const rawHard = Array.isArray(params.hard) ? params.hard[0] : params.hard;
+  const rawTray = Array.isArray(params.tray) ? params.tray[0] : params.tray;
   const isDaily = rawId === 'daily';
   const isEndless = rawId === 'endless';
+  const isWeekly = rawId === 'weekly';
+  const weeklyKey = useMemo(
+    () => (isWeekly ? localWeekKey() : null),
+    [isWeekly],
+  );
+  const weeklyTray = Math.min(
+    WEEKLY_TRAY_COUNT - 1,
+    Math.max(
+      0,
+      Number.isFinite(Number(rawTray)) ? Math.floor(Number(rawTray)) : 0,
+    ),
+  );
   const dailyKey = useMemo(
     () => (isDaily ? localDateKey(new Date()) : null),
     [isDaily],
@@ -92,16 +116,18 @@ export default function GameScreen() {
   const levelId = Number(rawId);
   const level = isDaily
     ? generateDailyLevel(dailyKey as string, dailyOptions)
-    : Number.isInteger(levelId)
-      ? getLevelById(levelId)
-      : undefined;
+    : isWeekly
+      ? generateWeeklyLevel(weeklyKey as string, weeklyTray)
+      : Number.isInteger(levelId)
+        ? getLevelById(levelId)
+        : undefined;
   const router = useRouter();
   const { t } = useT();
   const progress = useProgressStore((s) => s.progress);
 
   if (isEndless) return <EndlessGame />;
 
-  if (!isDaily && level && !isLevelUnlocked(progress, level.id)) {
+  if (!isDaily && !isWeekly && level && !isLevelUnlocked(progress, level.id)) {
     return (
       <View style={styles.invalidRoot}>
         <AppText variant="title">{t('game.levelLockedTitle')}</AppText>
@@ -144,9 +170,20 @@ export default function GameScreen() {
   }
   return (
     <GameLevel
-      key={isDaily ? `daily-${dailyKey}-${rawHard ?? '0'}` : level.id}
+      key={
+        isDaily
+          ? `daily-${dailyKey}-${rawHard ?? '0'}`
+          : isWeekly
+            ? `weekly-${weeklyKey}-${weeklyTray}`
+            : level.id
+      }
       level={level}
       dailyKey={dailyKey ?? undefined}
+      weekly={
+        isWeekly && weeklyKey
+          ? { weekKey: weeklyKey, tray: weeklyTray }
+          : undefined
+      }
     />
   );
 }
@@ -185,13 +222,16 @@ function GameLevel({
   level,
   dailyKey,
   endless,
+  weekly,
 }: {
   level: LevelDef;
   dailyKey?: string;
   endless?: EndlessProps;
+  weekly?: { weekKey: string; tray: number };
 }) {
   const isDaily = dailyKey !== undefined;
   const isEndless = endless !== undefined;
+  const isWeekly = weekly !== undefined;
   const theme = getTheme(level.theme);
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -203,8 +243,11 @@ function GameLevel({
     ? t('endless.trayTitle', { tray: endless.run.tray + 1 })
     : isDaily
       ? t('daily.title')
-      : t('game.levelTitle', { id: level.id });
-  const pauseTitle = isDaily || isEndless ? trayLabel : localizedLevelName;
+      : isWeekly
+        ? t('weekly.trayTitle', { tray: weekly.tray + 1 })
+        : t('game.levelTitle', { id: level.id });
+  const pauseTitle =
+    isDaily || isEndless || isWeekly ? trayLabel : localizedLevelName;
 
   const progress = useProgressStore((s) => s.progress);
   const trayPalette = useMemo(
@@ -223,7 +266,7 @@ function GameLevel({
   const setRelaxedMode = useSettingsStore((s) => s.setRelaxedMode);
   const setRelaxedNudgeSeen = useSettingsStore((s) => s.setRelaxedNudgeSeen);
   const nextLevelId =
-    isDaily || isEndless
+    isDaily || isEndless || isWeekly
       ? null
       : getNextLevelId(progress, level.id, TOTAL_LEVELS);
 
@@ -238,9 +281,11 @@ function GameLevel({
   const limitedCap = limited ? limitedCapacity(effectiveLevel) : null;
   const baseLimitMs = isDaily
     ? (level.timeLimitMs ?? DAILY_TIME_LIMIT_MS)
-    : isEndless
-      ? 0
-      : timeLimitMs(level.id);
+    : isWeekly
+      ? (level.timeLimitMs ?? WEEKLY_TIME_LIMITS_MS[weekly.tray])
+      : isEndless
+        ? 0
+        : timeLimitMs(level.id);
   const limitMs = challengeMode
     ? challengeTimeLimitMs(baseLimitMs)
     : baseLimitMs;
@@ -300,7 +345,9 @@ function GameLevel({
     let unlocked: string[] = [];
     if (isEndless) {
       // Endless is run-only: never touch story or daily progress.
-    } else if (dailyKey) useDailyStore.getState().completeDaily(dailyKey);
+    } else if (weekly)
+      useProgressStore.getState().completeWeekly(weekly.weekKey, weekly.tray);
+    else if (dailyKey) useDailyStore.getState().completeDaily(dailyKey);
     else if (challengeMode)
       useProgressStore.getState().completeChallengeLevel(res);
     else {
@@ -313,7 +360,7 @@ function GameLevel({
     setCompletionVisible(true);
     audioManager.playSfx('complete');
     haptics.success();
-  }, [effectiveLevel, dailyKey, isEndless, challengeMode]);
+  }, [effectiveLevel, dailyKey, isEndless, isWeekly, weekly, challengeMode]);
 
   const openPause = useCallback(() => {
     if (pausedRef.current || completionShownRef.current || failedRef.current)
@@ -370,13 +417,22 @@ function GameLevel({
       endless.onNextTray(result);
       return;
     }
+    if (isWeekly && weekly) {
+      if (weekly.tray + 1 >= WEEKLY_TRAY_COUNT) return;
+      audioManager.playSfx('transition');
+      router.replace({
+        pathname: '/game/[id]',
+        params: { id: 'weekly', tray: String(weekly.tray + 1) },
+      });
+      return;
+    }
     if (nextLevelId == null) return;
     audioManager.playSfx('transition');
     router.replace({
       pathname: '/game/[id]',
       params: { id: String(nextLevelId) },
     });
-  }, [isEndless, result, endless, nextLevelId, router]);
+  }, [isEndless, result, endless, isWeekly, weekly, nextLevelId, router]);
 
   const onSelect = useCallback((objectId: string) => {
     lastSelectedRef.current = objectId;
@@ -540,7 +596,7 @@ function GameLevel({
         return true;
       }
       if (completionShownRef.current) {
-        if (isDaily || isEndless) goHome();
+        if (isDaily || isEndless || isWeekly) goHome();
         else goLevels();
         return true;
       }
@@ -552,7 +608,7 @@ function GameLevel({
       return true;
     });
     return () => sub.remove();
-  }, [openPause, resume, goLevels, goHome, isDaily, isEndless]);
+  }, [openPause, resume, goLevels, goHome, isDaily, isEndless, isWeekly]);
 
   useEffect(() => {
     return () => {
@@ -727,14 +783,28 @@ function GameLevel({
         newAchievements={newAchievements}
         medal={result ? speedMedal(result.timeMs, limitMs) : null}
         themeName={localizedThemeName}
-        hasNext={isEndless ? true : !isDaily && nextLevelId !== null}
-        nextLabel={isEndless ? t('endless.nextTray') : undefined}
+        hasNext={
+          isEndless
+            ? true
+            : isWeekly
+              ? weekly.tray + 1 < WEEKLY_TRAY_COUNT
+              : !isDaily && nextLevelId !== null
+        }
+        nextLabel={
+          isEndless
+            ? t('endless.nextTray')
+            : isWeekly
+              ? t('weekly.nextTray')
+              : undefined
+        }
         titleOverride={
           isEndless
             ? t('endless.completeTitle', { tray: endless.run.tray + 1 })
             : isDaily
               ? t('daily.completeTitle')
-              : undefined
+              : isWeekly
+                ? t('weekly.completeTitle', { tray: weekly.tray + 1 })
+                : undefined
         }
         subtitleOverride={
           isEndless
@@ -745,14 +815,24 @@ function GameLevel({
               })
             : isDaily
               ? t('daily.completeSubtitle', { theme: localizedThemeName })
-              : undefined
+              : isWeekly
+                ? t('weekly.completeSubtitle', {
+                    theme: localizedThemeName,
+                    done: weeklyProgressFor(progress, weekly.weekKey).completed
+                      .length,
+                  })
+                : undefined
         }
         footerNote={
-          isDaily
-            ? t('daily.completeBody')
-            : challengeMode && !isEndless
-              ? t('game.challengeEndNote')
+          isWeekly
+            ? weekly.tray + 1 >= WEEKLY_TRAY_COUNT
+              ? t('weekly.completeBody')
               : undefined
+            : isDaily
+              ? t('daily.completeBody')
+              : challengeMode && !isEndless
+                ? t('game.challengeEndNote')
+                : undefined
         }
         onReplay={restart}
         onNext={goNext}

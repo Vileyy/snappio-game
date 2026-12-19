@@ -9,6 +9,7 @@ import {
 import { clearProgress, saveProgress } from '@/services/persistence/storage';
 import { selectPalette, selectSticker } from '@/game/unlockables';
 import { recordAchievementUnlocks } from '@/game/achievements';
+import { recordWeeklyCompletion } from '@/game/weekly';
 import type { ProgressData } from '@/types/game';
 
 interface ProgressState {
@@ -21,6 +22,7 @@ interface ProgressState {
   completeChallengeLevel: (
     result: Parameters<typeof recordLevelResult>[1],
   ) => ProgressData;
+  completeWeekly: (weekKey: string, tray: number) => ProgressData;
   markTutorialSeen: () => void;
   setPalette: (id: string) => void;
   setSticker: (id: string) => void;
@@ -55,6 +57,16 @@ export const useProgressStore = create<ProgressState>((set, get) => ({
     };
     set({ progress: next });
     void saveProgress(next);
+    return next;
+  },
+
+  completeWeekly: (weekKey, tray) => {
+    const current = get().progress;
+    const next = recordWeeklyCompletion(current, weekKey, tray);
+    if (next !== current) {
+      set({ progress: next });
+      void saveProgress(next);
+    }
     return next;
   },
 
