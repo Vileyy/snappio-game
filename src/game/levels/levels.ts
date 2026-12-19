@@ -143,6 +143,7 @@ export const LEVELS: LevelDef[] = [
       item('cuttingBoard', 'Cutting Board'),
       item('blender', 'Blender'),
     ],
+    twist: { kind: 'reverse' },
   },
   {
     id: 9,
@@ -233,6 +234,7 @@ export const LEVELS: LevelDef[] = [
       item('wallet', 'Wallet'),
       item('key', 'Key'),
     ],
+    twist: { kind: 'hidden' },
   },
   {
     id: 15,
@@ -340,6 +342,7 @@ export const LEVELS: LevelDef[] = [
       item('cd', 'Music Disc'),
       item('gamepad', 'Gamepad'),
     ],
+    twist: { kind: 'reverse' },
   },
 
   // 22–24 Living Room — music & tea
@@ -543,6 +546,7 @@ export const LEVELS: LevelDef[] = [
       item('notepad', 'Notepad'),
       item('clipboard', 'Clipboard'),
     ],
+    twist: { kind: 'hidden' },
   },
   {
     id: 35,
@@ -677,6 +681,7 @@ export const LEVELS: LevelDef[] = [
       item('keyboard', 'Keyboard'),
       item('laptop', 'Laptop'),
     ],
+    twist: { kind: 'reverse' },
   },
 
   // 43–45 Weekend Market — shopping hauls
@@ -811,6 +816,7 @@ export const LEVELS: LevelDef[] = [
       item('tote', 'Tote Bag'),
       item('teapot', 'Teapot'),
     ],
+    twist: { kind: 'hidden' },
   },
   {
     id: 51,
@@ -962,6 +968,7 @@ export const LEVELS: LevelDef[] = [
       item('mic', 'Microphone'),
       item('camera', 'Camera'),
     ],
+    twist: { kind: 'hidden' },
   },
   {
     id: 60,
@@ -1062,6 +1069,7 @@ export const LEVELS: LevelDef[] = [
       item('brush2', 'Flat Brush'),
       item('tote', 'Tote Bag'),
     ],
+    twist: { kind: 'reverse' },
   },
   {
     id: 66,
@@ -1113,6 +1121,7 @@ export const LEVELS: LevelDef[] = [
       item('glass', 'Glass'),
       item('fork', 'Fork'),
     ],
+    twist: { kind: 'hidden' },
   },
   {
     id: 69,

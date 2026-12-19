@@ -14,7 +14,11 @@ import { AppText } from '@/components/common/AppText';
 import { Radius, Shadows } from '@/constants/theme';
 import type { ThemeDef } from '@/game/levels/themes';
 import { getTrayAssets } from '@/game/levels/tray-assets';
-import { objectIdForIndex } from '@/game/engine/session';
+import {
+  isHiddenTwist,
+  isOrderTwist,
+  objectIdForIndex,
+} from '@/game/engine/session';
 import { getItemAsset } from '@/game/objects/item-assets';
 import { useMotionPlan } from '@/services/motion';
 import type { LevelDef, LevelLayout } from '@/types/game';
@@ -30,6 +34,7 @@ export interface FlatBoardProps {
   layout: LevelLayout;
   theme: ThemeDef;
   placed: Record<string, true>;
+  selectedObjectId: string | null;
   hintObjectId: string | null;
   themeAccent: string;
   onDrop: (objectId: string, x: number, z: number) => void;
@@ -41,6 +46,7 @@ export function FlatBoard({
   layout,
   theme,
   placed,
+  selectedObjectId,
   hintObjectId,
   onDrop,
   onSelect,
@@ -84,7 +90,8 @@ export function FlatBoard({
   const slotW = SLOT_W * project.sx;
   const slotH = SLOT_H * project.sy;
   const trayAssets = getTrayAssets(theme.id);
-  const ordered = level.twist?.kind === 'order';
+  const ordered = isOrderTwist(level);
+  const hidden = isHiddenTwist(level);
 
   // Sparkle burst whenever an item snaps into its slot.
   const [bursts, setBursts] = useState<{ id: number; x: number; y: number }[]>(
@@ -177,6 +184,9 @@ export function FlatBoard({
           const item = level.items[index];
           const filled = !!placed[objectId];
           const hinted = hintObjectId === objectId;
+          const selected = selectedObjectId === objectId;
+          // Hidden twist reveals only the selected/hinted item's silhouette.
+          const showGhost = !filled && (!hidden || hinted || selected);
           return (
             <View
               key={`slot-${index}`}
@@ -194,7 +204,7 @@ export function FlatBoard({
                 },
               ]}
             >
-              {!filled && (
+              {showGhost && (
                 <>
                   <Image
                     source={getItemAsset(item.model)}
@@ -219,7 +229,13 @@ export function FlatBoard({
                       {
                         width: slotW * 0.82,
                         height: slotH * 0.82,
-                        opacity: hinted ? 0.9 : 0.38,
+                        opacity: hinted
+                          ? 0.9
+                          : selected
+                            ? 0.55
+                            : hidden
+                              ? 0
+                              : 0.38,
                       },
                     ]}
                   />
