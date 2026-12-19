@@ -27,6 +27,8 @@ const progress = {
     '2': { ...validLevel, stars: 3, bestScore: 820 },
   },
   tutorialSeen: true,
+  selectedPalette: 'default',
+  selectedSticker: 'star',
 };
 const settings = {
   ...DEFAULT_SETTINGS,

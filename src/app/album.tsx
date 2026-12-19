@@ -15,12 +15,14 @@ import {
 } from '@/constants/theme';
 import { useT } from '@/i18n/useTranslation';
 import { buildAlbum, summarizeAlbum, type AlbumEntry } from '@/game/album';
+import { stickerDef } from '@/game/unlockables';
 import { useProgressStore } from '@/stores/progress.store';
 
 export default function AlbumScreen() {
   const router = useRouter();
   const { t } = useT();
   const progress = useProgressStore((s) => s.progress);
+  const sticker = stickerDef(progress.selectedSticker);
   const entries = useMemo(() => buildAlbum(progress), [progress]);
   const summary = useMemo(() => summarizeAlbum(entries), [entries]);
   const nextEntry =
@@ -45,7 +47,7 @@ export default function AlbumScreen() {
             </AppText>
           </View>
           <View style={[styles.stampPill, Shadows.soft]}>
-            <AppText style={styles.stampPillGlyph}>✦</AppText>
+            <AppText style={styles.stampPillGlyph}>{sticker.glyph}</AppText>
             <AppText variant="label" color={Palette.ink}>
               {summary.stamps}
             </AppText>
@@ -66,6 +68,7 @@ export default function AlbumScreen() {
             <AlbumCard
               entry={item}
               isNext={item.themeId === summary.nextThemeId}
+              stickerGlyph={sticker.glyph}
             />
           )}
         />
@@ -116,7 +119,15 @@ function AlbumHint({
   );
 }
 
-function AlbumCard({ entry, isNext }: { entry: AlbumEntry; isNext: boolean }) {
+function AlbumCard({
+  entry,
+  isNext,
+  stickerGlyph,
+}: {
+  entry: AlbumEntry;
+  isNext: boolean;
+  stickerGlyph: string;
+}) {
   const { t, themeName, themeTagline } = useT();
   const status = entry.stampEarned
     ? t('album.statusStamped')
@@ -162,7 +173,7 @@ function AlbumCard({ entry, isNext }: { entry: AlbumEntry; isNext: boolean }) {
       >
         {entry.stampEarned ? (
           <View style={[styles.stampSeal, { backgroundColor: entry.accent }]}>
-            <AppText style={styles.stampCheck}>✓</AppText>
+            <AppText style={styles.stampCheck}>{stickerGlyph}</AppText>
           </View>
         ) : (
           <View

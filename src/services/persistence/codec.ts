@@ -4,6 +4,12 @@ import {
   TOTAL_LEVELS,
 } from '@/game/constants';
 import { createDefaultProgress } from '@/game/engine/progression';
+import {
+  DEFAULT_PALETTE_ID,
+  DEFAULT_STICKER_ID,
+  isPaletteUnlocked,
+  isStickerUnlocked,
+} from '@/game/unlockables';
 import type {
   LanguagePreference,
   LevelProgress,
@@ -94,7 +100,31 @@ export function parseProgress(
     typeof parsed.tutorialSeen === 'boolean'
       ? parsed.tutorialSeen
       : Object.keys(sanitized).length > 0;
-  return { version: PROGRESS_VERSION, levels: sanitized, tutorialSeen };
+  const base: ProgressData = {
+    version: PROGRESS_VERSION,
+    levels: sanitized,
+    tutorialSeen,
+    selectedPalette: DEFAULT_PALETTE_ID,
+    selectedSticker: DEFAULT_STICKER_ID,
+  };
+  // Cosmetic choices are optional additive fields; unknown or locked ids fall back.
+  const paletteRaw =
+    typeof parsed.selectedPalette === 'string'
+      ? parsed.selectedPalette
+      : DEFAULT_PALETTE_ID;
+  const stickerRaw =
+    typeof parsed.selectedSticker === 'string'
+      ? parsed.selectedSticker
+      : DEFAULT_STICKER_ID;
+  return {
+    ...base,
+    selectedPalette: isPaletteUnlocked(paletteRaw, base)
+      ? paletteRaw
+      : DEFAULT_PALETTE_ID,
+    selectedSticker: isStickerUnlocked(stickerRaw, base)
+      ? stickerRaw
+      : DEFAULT_STICKER_ID,
+  };
 }
 
 export function serializeProgress(progress: ProgressData): string {
