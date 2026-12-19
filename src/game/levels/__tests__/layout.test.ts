@@ -1,8 +1,14 @@
 import { describe, expect, test } from 'bun:test';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 
 import { DEFAULT_TOLERANCE, TABLE, generateLevelLayout, getTargetSlots, mulberry32 } from '@/game/levels/layout';
 import { LEVELS, toleranceForLevel } from '@/game/levels/levels';
 import { THEMES } from '@/game/levels/themes';
+import { ITEM_IDS } from '@/game/objects/item-ids';
+
+const ROOT = join(import.meta.dir, '..', '..', '..', '..');
+const DUPLICATE_LEVEL_IDS = [33, 39, 48, 57, 63];
 
 describe('level content', () => {
   test('69 levels with unique ascending ids and valid themes', () => {
@@ -59,6 +65,39 @@ describe('level content', () => {
         const d = Math.hypot(slots[i].x - slots[j].x, slots[i].z - slots[j].z);
         // Wrong-target detection uses 0.95 × tolerance; slots must stay clear of both.
         expect(d).toBeGreaterThan(tight * 2);
+      }
+    }
+  });
+
+  test('lookalike and duplicate levels have one numbered duplicate pair and unique labels', () => {
+    const withDuplicates = LEVELS.filter(
+      (l) => new Set(l.items.map((item) => item.model)).size < l.items.length,
+    );
+    expect(withDuplicates.map((l) => l.id)).toEqual(DUPLICATE_LEVEL_IDS);
+    for (const id of DUPLICATE_LEVEL_IDS) {
+      const level = LEVELS.find((l) => l.id === id)!;
+      const counts = new Map<string, number>();
+      for (const item of level.items) counts.set(item.model, (counts.get(item.model) ?? 0) + 1);
+      const pairs = [...counts.values()].filter((n) => n > 1);
+      expect(pairs).toEqual([2]);
+      expect(new Set(level.items.map((item) => item.label)).size).toBe(level.items.length);
+      const dupItems = level.items.filter((item) => counts.get(item.model) === 2);
+      expect(dupItems).toHaveLength(2);
+      expect(dupItems.every((item) => /\d$/.test(item.label))).toBe(true);
+      expect(level.items).toHaveLength(8);
+    }
+    const modelsOf = (id: number) =>
+      (LEVELS.find((l) => l.id === id)!.items.map((i) => i.model) as string[]);
+    expect(modelsOf(33)).toEqual(expect.arrayContaining(['paintbrush', 'brush2']));
+    expect(modelsOf(57)).toEqual(expect.arrayContaining(['book', 'openBook']));
+    expect(modelsOf(63)).toEqual(expect.arrayContaining(['book', 'openBook', 'pen', 'pencil']));
+  });
+
+  test('every level item maps to an existing art asset', () => {
+    for (const level of LEVELS) {
+      for (const item of level.items) {
+        expect(ITEM_IDS as readonly string[]).toContain(item.model);
+        expect(existsSync(join(ROOT, 'assets', 'items', `${item.model}.png`))).toBe(true);
       }
     }
   });
@@ -124,6 +163,28 @@ describe('layout generation', () => {
           expect(gap).toBeGreaterThan(0.08);
         }
       }
+    }
+  });
+
+  test('modified duplicate/lookalike levels keep layout clearance and coverage', () => {
+    for (const id of DUPLICATE_LEVEL_IDS) {
+      const level = LEVELS.find((l) => l.id === id)!;
+      const layout = generateLevelLayout(level);
+      expect(layout.targets).toHaveLength(level.items.length);
+      expect(layout.scatter).toHaveLength(level.items.length);
+      const tolerance = level.tolerance ?? DEFAULT_TOLERANCE;
+      for (let i = 0; i < layout.targets.length; i++) {
+        for (let j = i + 1; j < layout.targets.length; j++) {
+          const d = Math.hypot(
+            layout.targets[i].x - layout.targets[j].x,
+            layout.targets[i].z - layout.targets[j].z,
+          );
+          expect(d).toBeGreaterThan(tolerance * 1.2);
+        }
+      }
+      const minTargetZ = Math.max(...layout.targets.map((t) => t.z));
+      const minScatterZ = Math.min(...layout.scatter.map((s) => s.z));
+      expect(minScatterZ - minTargetZ).toBeGreaterThan(0.4);
     }
   });
 

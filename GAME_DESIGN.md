@@ -99,6 +99,18 @@ out of order (even on its own slot) is rejected as a mistake, hints always point
 next required item ("Next up: … goes in slot N"), and scoring, stars, tolerance and
 completion are unchanged. The other 62 levels keep free-order drag & snap.
 
+### Lookalike & duplicate-item levels
+
+Five 8-item late levels add near-zero-cost recognition difficulty with the same art keys,
+layout generator and engine rules: Level 33 (Master Mechanic), 39 (Barista Boss), 48
+(Eureka!), 57 (Snowed In) and 63 (Library Night). Each has a duplicate-item pair (two
+slots sharing one art model with numbered labels: Wrench 1/2, Glass 1/2, Flask 1/2, Mug 1/2,
+Notepad 1/2) plus lookalike pairs already in the tray (Paintbrush/Flat Brush, Glass/Wine
+Glass, Reagent A/B, Book/Open Book, Pen/Pencil). Labels are translated EN + VI and hints
+name the numbered item so the player can tell the two slots apart; each duplicate still
+has its own object id, target slot and drag gesture. Scoring, tolerance, twists and all
+other 64 levels are unchanged.
+
 | # | Theme | Levels | Identity | Items (shared across the room's 3 levels) |
 | --- | --- | --- | --- | --- |
 | 1–3 | Study Desk | Desk Rescue, Notes & Nibbles, Study Showdown | Tidy up before class | Pencil, Notepad, Book, Laptop, Mug, Pen, Open Book, Keyboard, Paintbrush, Monitor |
@@ -111,17 +123,17 @@ completion are unchanged. The other 62 levels keep free-order drag & snap.
 | 22–24 | Living Room | Cozy Tidy, Shelf Life, Living Harmony | Cozy evenings, neat shelves | Mug, Book, Headphones, Music Disc, Walkman, Teapot, Clock, Phone |
 | 25–27 | Toy Room | Toy Toss, Playtime Pickup, Toy Box Hero | Playtime, then tidy time | Gamepad, Walkman, Headphones, Music Disc, Phone, Microphone, Camera, Clock |
 | 28–30 | Picnic Setup | Picnic Prep, Basket Case, Sunny Feast | Sunshine, snacks and smiles | Tote Bag, Bottle, Glass, Fork, Knife, Cutting Board, Wine Glass, Teapot |
-| 31–33 | Garage Bench | Garage Glow, Bolt & Bright, Master Mechanic | Tools back in their slots | Hammer, Wrench, Pliers, Saw, Drill, Clipboard, Paintbrush, Spare Key, Flat Brush |
+| 31–33 | Garage Bench | Garage Glow, Bolt & Bright, Master Mechanic | Tools back in their slots | Hammer, Wrench, Wrench 1, Wrench 2, Pliers, Saw, Drill, Clipboard, Paintbrush, Flat Brush, Spare Key |
 | 34–36 | Art Studio | Fresh Canvas, Palette Party, Gallery Night | Paint splashes, tidy trays | Palette, Paintbrush, Flat Brush, Pencil, Notepad, Clipboard, Pen, Camera |
-| 37–39 | Café Counter | Morning Brew, Latte Lane, Barista Boss | Coffee, cake and calm | Mug, Glass, Coffee Pot, Teapot, Fork, Knife, Wine Glass, Blender |
+| 37–39 | Café Counter | Morning Brew, Latte Lane, Barista Boss | Coffee, cake and calm | Mug, Glass, Glass 1, Glass 2, Coffee Pot, Teapot, Fork, Knife, Wine Glass |
 | 40–42 | Music Room | Sound Check, Vinyl Vibes, Encore! | Turn it up, tidy it down | Headphones, Walkman, Music Disc, Microphone, Phone, Gamepad, Keyboard, Laptop |
 | 43–45 | Weekend Market | Stall Setup, Market Rush, Saturday Haul | Fresh finds, neatly packed | Shopping Bag, Tote Bag, Wallet, Cash, Key, Bottle, Cutting Board, Blender |
-| 46–48 | Science Lab | Lab Prep, Formula Fun, Eureka! | A tidy lab is a happy lab | Microscope, Flask, Syringe, Reagent A, Reagent B, Clipboard, Sample Tray, First-Aid Kit |
+| 46–48 | Science Lab | Lab Prep, Formula Fun, Eureka! | A tidy lab is a happy lab | Microscope, Flask, Flask 1, Flask 2, Syringe, Reagent A, Reagent B, Clipboard, Sample Tray |
 | 49–51 | Camping Trip | Camp Setup, Trail Mix, Wilderness Win | Pack the van, chase the pines | Water Bottle, Camp Mug, Pot, Pan, Cutting Board, Tote Bag, Teapot, Flask |
 | 52–54 | Beach Vacation | Shoreline Shuffle, Boardwalk Bags, Sunset Pack-Up | Sun, sand and tidy bags | Camera, Passport, Wallet, Tote Bag, Bottle, Glass, Handbag, Headphones |
-| 55–57 | Winter Cabin | Fireside Tidy, Cocoa Corner, Snowed In | Firelight and tidy shelves | Mug, Book, Open Book, Teapot, Clock, Headphones, Gamepad, Music Disc |
+| 55–57 | Winter Cabin | Fireside Tidy, Cocoa Corner, Snowed In | Firelight and tidy shelves | Mug, Mug 1, Mug 2, Book, Open Book, Teapot, Clock, Headphones, Gamepad |
 | 58–60 | Game Night | Player Ready, High Score, Final Boss Tidy | Power up, tidy up | Gamepad, Music Disc, Walkman, Headphones, Phone, Microphone, Camera, Laptop |
-| 61–63 | Cozy Library | Shelf Rescue, Quiet Chapters, Library Night | Book nook, neatly shelved | Open Book, Book, Notepad, Clipboard, Pen, Pencil, Teapot, Mug |
+| 61–63 | Cozy Library | Shelf Rescue, Quiet Chapters, Library Night | Book nook, neatly shelved | Open Book, Book, Notepad, Notepad 1, Notepad 2, Clipboard, Pen, Pencil, Teapot |
 | 64–66 | Garden Shed | Potting Bench, Seed & Saw, Garden Glory | Green thumbs, tidy tools | Pot, Flask, Cutting Board, Saw, Pliers, Flat Brush, Tote Bag, Bottle |
 | 67–69 | Pantry Shelf | Pantry Prep, Spice & Sip, Pantry Perfection | Warm jars, tidy shelves | Pan, Pot, Cutting Board, Teapot, Mug, Glass, Fork, Knife |
 

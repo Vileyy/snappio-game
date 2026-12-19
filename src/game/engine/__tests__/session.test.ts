@@ -180,6 +180,77 @@ describe('hints', () => {
   });
 });
 
+describe('duplicate and lookalike levels', () => {
+  const dup = getLevelById(33) as LevelDef;
+  const dupLayout = generateLevelLayout(dup);
+
+  test('duplicate items stay distinct objects and map to their own targets', () => {
+    const state = createSession(dup, T0);
+    expect(dup.items[1].model).toBe(dup.items[2].model);
+    expect(dup.items[1].label).not.toBe(dup.items[2].label);
+    expect(objectIdForIndex(1)).not.toBe(objectIdForIndex(2));
+    expect(targetIdForIndex(1)).not.toBe(targetIdForIndex(2));
+
+    const wrong = evaluateDrop(dup, dupLayout, state, {
+      objectId: objectIdForIndex(2),
+      x: dupLayout.targets[1].x,
+      z: dupLayout.targets[1].z,
+    });
+    expect(wrong.result).toBe('reject');
+    if (wrong.result === 'reject') {
+      expect(wrong.wrongTargetId).toBe(targetIdForIndex(1));
+      expect(wrong.mistake).toBe(true);
+    }
+
+    const right = evaluateDrop(dup, dupLayout, state, {
+      objectId: objectIdForIndex(2),
+      x: dupLayout.targets[2].x,
+      z: dupLayout.targets[2].z,
+    });
+    expect(right.result).toBe('snap');
+    if (right.result === 'snap') expect(right.targetId).toBe(targetIdForIndex(2));
+
+    const { state: hinted, hint } = requestHint(state, objectIdForIndex(2));
+    expect(hinted.activeHintObjectId).toBe(objectIdForIndex(2));
+    expect(hint?.objectId).toBe(objectIdForIndex(2));
+    expect(hint?.targetId).toBe(targetIdForIndex(2));
+  });
+
+  test('duplicate level keeps scoring, tolerance and twist behavior unchanged', () => {
+    expect(dup.tolerance).toBe(toleranceForLevel(33));
+    expect(isOrderTwist(dup)).toBe(false);
+    let state = createSession(dup, T0);
+    for (let i = 0; i < dup.items.length; i++) {
+      state = applyDrop(dup, dupLayout, state, {
+        objectId: objectIdForIndex(i),
+        x: dupLayout.targets[i].x,
+        z: dupLayout.targets[i].z,
+      }).state;
+    }
+    const result = computeResult(state, dup, T0 + 10_000);
+    expect(result.stars).toBe(3);
+    expect(result.score).toBe(dup.items.length * 100 + 60);
+    expect(result.moves).toBe(dup.items.length);
+    expect(result.mistakes).toBe(0);
+  });
+
+  test('lookalike art stays distinct and rejects the wrong twin slot', () => {
+    const library = getLevelById(63) as LevelDef;
+    const libraryLayout = generateLevelLayout(library);
+    const penIndex = library.items.findIndex((item) => item.model === 'pen');
+    const pencilIndex = library.items.findIndex((item) => item.model === 'pencil');
+    expect(penIndex).toBeGreaterThanOrEqual(0);
+    expect(pencilIndex).toBeGreaterThanOrEqual(0);
+    const wrong = evaluateDrop(library, libraryLayout, createSession(library, T0), {
+      objectId: objectIdForIndex(penIndex),
+      x: libraryLayout.targets[pencilIndex].x,
+      z: libraryLayout.targets[pencilIndex].z,
+    });
+    expect(wrong.result).toBe('reject');
+    if (wrong.result === 'reject') expect(wrong.mistake).toBe(true);
+  });
+});
+
 describe('scoring', () => {
   function completedState(overrides: Partial<GameSessionState> = {}): GameSessionState {
     return {
