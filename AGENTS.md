@@ -155,9 +155,10 @@ tick an AC only after the merged code/tests prove it.
 
 <!-- agent-workflow:start -->
 **Mandatory:** every agent working in this repo (OpenCode, Claude Code via `CLAUDE.md` →
-`@AGENTS.md`, or any other agent) must read this entire `AGENTS.md` (including this
-agent-workflow block) before acting and must follow it. If a rule here conflicts with a habit
-or another file, this file wins; if a request would break a rule, stop and tell the user.
+`@AGENTS.md`, Gemini CLI via `GEMINI.md`, Cursor, Copilot, Windsurf, Cline, Codex, or any
+other agent) must read this entire `AGENTS.md` (including this agent-workflow block) before
+acting and must follow it. If a rule here conflicts with a habit or another file, this file
+wins; if a request would break a rule, stop and tell the user.
 
 ### Required skills and tools (mandatory)
 
