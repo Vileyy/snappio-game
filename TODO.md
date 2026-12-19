@@ -1,6 +1,6 @@
 <!-- GENERATED FILE - DO NOT EDIT. Source: tasks/TODO-NNN.md. Regenerate: bun run todo render -->
 
-# SNAPPIO roadmap
+# Snappio roadmap
 
 _Generated 2026-12-19 · 30 tasks: 5 open · 25 done_
 

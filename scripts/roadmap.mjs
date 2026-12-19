@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Roadmap-as-data tooling for SNAPPIO.
+ * Roadmap-as-data tooling.
  *
  * Source of truth: one file per task in `tasks/TODO-NNN.md`
  * (TOML frontmatter between `+++` fences + markdown body).
@@ -30,6 +30,22 @@ import path from 'node:path';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TASKS_DIR = path.join(ROOT, 'tasks');
 const DASHBOARD = path.join(ROOT, 'TODO.md');
+
+function projectName() {
+  try {
+    const pkg = JSON.parse(
+      readFileSync(path.join(ROOT, 'package.json'), 'utf8'),
+    );
+    return String(pkg.name || path.basename(ROOT)).replace(/^@[^/]+\//, '');
+  } catch {
+    return path.basename(ROOT);
+  }
+}
+
+function projectTitle() {
+  const name = projectName();
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}
 
 export const BUCKETS = [
   'Correctness',
@@ -240,7 +256,7 @@ export function render(tasks) {
   const lines = [
     '<!-- GENERATED FILE - DO NOT EDIT. Source: tasks/TODO-NNN.md. Regenerate: bun run todo render -->',
     '',
-    '# SNAPPIO roadmap',
+    `# ${projectTitle()} roadmap`,
     '',
     `_Generated ${today()} · ${tasks.length} task${tasks.length === 1 ? '' : 's'}: ${summary}_`,
     '',
@@ -336,6 +352,14 @@ function git(args) {
   return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim();
 }
 
+function currentBranch() {
+  try {
+    return git(['rev-parse', '--abbrev-ref', 'HEAD']);
+  } catch {
+    return null;
+  }
+}
+
 function currentAgent() {
   if (process.env.AGENT_ID) return process.env.AGENT_ID;
   try {
@@ -354,7 +378,12 @@ function headCommit() {
 }
 
 function commitRoadmap(message) {
-  // Only reached with the explicit --git flag; changes normally stay uncommitted.
+  const branch = currentBranch();
+  if (branch === 'main' || branch === 'master') {
+    throw new Error(
+      `refusing to commit on ${branch} — create a feature branch first (see AGENTS.md · Branch policy)`,
+    );
+  }
   git(['add', 'tasks', 'TODO.md']);
   git(['commit', '-m', message, '--no-verify']);
   return headCommit();
@@ -603,7 +632,7 @@ function cmdCheck() {
 }
 
 function usage() {
-  console.log(`snappio roadmap
+  console.log(`${projectName()} roadmap
 
   bun run todo new --title "..." [--bucket ${BUCKETS[0]}] [--prio P5] [--area "..."]
   bun run todo list [--status open|wip|done|obsolete|all]

@@ -1,12 +1,13 @@
 ---
 name: Create Task
-description: Create a SNAPPIO roadmap task with /create-task — adds tasks/TODO-NNN.md with Context + Acceptance criteria, renders TODO.md, never commits or pushes, and replies with a short Vietnamese summary (title + content).
+description: Create a snappio roadmap task with /create-task — adds tasks/TODO-NNN.md with Context + Acceptance criteria, renders TODO.md, never commits or pushes, and replies with a short Vietnamese summary (title + content).
 ---
 
 # Create Task (`/create-task`)
 
-Create one or more roadmap tasks from the user's idea or bug report. This skill only
-captures work; it NEVER implements, claims, commits, or pushes anything.
+Create one or more roadmap tasks from the user's idea or bug report. Read `AGENTS.md`
+end to end first (mandatory) and follow its agent-workflow block. This skill only captures
+work; it NEVER implements, claims, commits, or pushes anything.
 
 ## Inputs
 
@@ -26,7 +27,7 @@ captures work; it NEVER implements, claims, commits, or pushes anything.
    - Choose the closest bucket: `Correctness · Hardening · Prevention · Security ·
      Performance · Architecture · Docs · Migration · Cleanup`.
    - Choose priority: `P9` highest … `P1` lowest (default `P5` if unsure).
-   - Short area label (e.g. `Gameplay`, `Store`, `Release QA`, `Progression`, `Persistence`).
+   - Short area label the user recognises (screen, module, API, infra).
 3. Replace the placeholder body with real content:
    - `## Context`: why the task exists, current behaviour, what is missing (reference
      concrete files/commands where useful).

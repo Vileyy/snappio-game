@@ -1,13 +1,15 @@
 ---
 name: Claim Task
-description: Claim a SNAPPIO roadmap task with /claim-task — push wip claim to main, create a feature branch, implement with strict quality/tests, confirm briefly, push, wait CI, merge to main, delete branch, mark done and push main.
+description: Claim a snappio roadmap task with /claim-task — push wip claim to main, create a feature branch, implement with strict quality/tests/security gates, push, open a PR, wait CI, auto-merge to main, delete branch, verify/tick acceptance criteria, mark done and push main.
 ---
 
 # Claim Task (`/claim-task`)
 
 Own one roadmap task end-to-end: claim it on `main` (so other agents/devs see WIP), build it
-on a feature branch with strict quality gates, confirm briefly with the user, then push,
-wait for CI, merge to `main`, delete the feature branch, mark the task `done`, and push `main`.
+on a feature branch with strict quality and security gates, push, open a PR, wait for CI,
+auto-merge to `main`, delete the feature branch, tick verified acceptance criteria, mark the
+task `done`, and push `main`. Run fully without waiting for user confirmation unless a
+Stop condition below triggers.
 
 Input: a task id such as `TODO-021` (from `$ARGUMENTS` or the user's message). If no id is
 given, run `bun run todo list --status open` and ask which one (or take the user's named title).
@@ -21,9 +23,10 @@ given, run `bun run todo list --status open` and ask which one (or take the user
   the user explicitly confirms.
 - Check `git status`: unrelated uncommitted user work must not be committed, reset, or lost.
   If the tree has unrelated changes, stop and ask before claiming.
-- Read the relevant implementation/tests before changing code. Keep the engine pure and
-  follow all repository rules in `AGENTS.md` (no unneeded deps, data-driven content,
-  defensive persistence, EN + VI strings for UI copy, no RN in `src/game/engine`).
+- Read the relevant implementation/tests before changing code. Recall relevant memories
+  (`memory_recall` / `memory_smart_search`) for this task/project. Follow all project rules in
+  `AGENTS.md` (architecture/DDD, conventions, commands) and the Design/quality/security rules
+  in its agent-workflow block.
 
 ## 1. Claim on `main` (push immediately)
 
@@ -43,78 +46,108 @@ given, run `bun run todo list --status open` and ask which one (or take the user
    git push origin main
    ```
    Follow the repo push rule: fetch → rebase `origin/main` → re-run gates → push; use
-   `GIT_EDITOR=true git rebase --continue` if a rebase pauses.
+   `GIT_EDITOR=true git rebase --continue` if a rebase pauses. Resolve a `TODO.md` conflict
+   by taking `main`'s copy and re-running `bun run todo render`.
+   If direct push to `main` is rejected because the branch is protected, do NOT
+   bypass it: create the feature branch from this local `main` (including the claim
+   commit), continue, and land the claim with the feature PR; report that the wip claim was
+   not pushed directly.
 
 ## 2. Feature branch and implementation
 
-1. Create the feature branch off the fresh `main`:
+1. Create the feature branch off fresh `origin/main`:
    ```bash
    git fetch origin
    git checkout -b feature/TODO-NNN-<short-slug> origin/main
    ```
-   `<short-slug>` is lowercase kebab-case derived from the task title (≤ 5 words), so the
-   branch always contains the task id + task name.
-2. Implement strictly what the task's Context and Acceptance criteria require. No scope
-   creep, no placeholder code, no debug leftovers.
-3. Prefer maintained standard libraries and existing project helpers/design tokens. Add a
-   dependency only when justified; for Expo/RN native packages use `bunx expo install <pkg>`
-   in line with `AGENTS.md`. Never hand-edit generated `android/` files.
-4. Performance and correctness matter: keep gameplay engine pure, avoid per-frame React
-   re-renders, keep saved JSON backward-compatible through the defensive codec, and measure
-   only what is needed.
+   `<short-slug>` is lowercase kebab-case from the task title (≤ 5 words).
+2. Plan in 2–4 bullets (files + approach), then implement strictly what the Context and
+   Acceptance criteria require. No scope creep, no placeholder code, no debug leftovers.
+3. Reuse existing helpers/components/design tokens/patterns; prefer maintained standard
+   libraries and project conventions. Keep domain logic pure and inside the domain layer,
+   follow the dependency rule and ubiquitous language from AGENTS.md (DDD section), and
+   never leak ORM/HTTP/UI types into domain code. Add a dependency only with a concrete need
+   and review its audit/lockfile impact. Never hand-edit generated files or vendored output.
+4. Performance and correctness matter: keep pure logic pure and tested, avoid needless work
+   in hot paths (re-renders, allocations, IO, queries), and measure before optimizing.
+5. For any UI/UX work, load the `ui-ux-pro-max` skill first, follow the project's design
+   tokens/components and locale files, and verify accessibility, responsive layout and
+   loading/empty/error states (see AGENTS.md · UI/UX work).
 
-## 3. Tests and quality gates (mandatory)
+## 3. Tests, gates and security (mandatory)
 
 Add/adjust tests for every acceptance criterion and edge case, not just the happy path:
 
-- **Unit tests** (`bun:test`) in the appropriate `__tests__` directory for pure logic,
-  codec/migration, i18n strings, layout/level data and helper boundaries.
-- **Coverage**: run `bun test --coverage` and check the changed modules are covered; use it
-  to find untested branches. Do not install a coverage dependency unless truly needed.
-- **Lint/typecheck**: `bun run typecheck` and `bun run lint` must pass with zero errors.
-- **Roadmap checks**: `bun run todo check` and `bun run test:roadmap` when tasks/docs change.
-- **Playwright/browser E2E**: use it when the project has Playwright configured or the
-  change is on a web surface. This repo is an Android React Native app (no Playwright
-  setup), so use the existing adb-driven E2E/stress scripts or emulator/device smoke for
-  UI flows instead; do not add Playwright to an RN-only app just to tick a box.
-- **Regression**: proactively run related tests and manually/script-check related flows
-  (scoring, progression, audio/haptics settings, persistence, i18n, accessibility) so the
-  change cannot break neighbouring features.
-- Update docs affected by behaviour/UX/store copy (`GAME_DESIGN.md`, `README.md`,
-  `TESTING.md`, `RELEASE_CHECKLIST.md`, `store/STORE_LISTING.md`, etc.).
+- **Unit tests** in the project's test layout; cover error/empty/limit/back-compat paths.
+- **Coverage**: run coverage on changed modules when the project supports it (e.g.
+  `bun test --coverage`); use it to find untested branches. Do not install a coverage
+  dependency unless truly needed.
+- **Quality gates** (zero errors AND zero warnings):
+  ```bash
+  bun run format            # or format:check to verify
+  bun run typecheck
+  bun run lint
+  bun run test
+  bun run test:roadmap
+  bun run test:workflow
+  bun run todo check
+  bun audit --audit-level=high
+  ```
+  Fix the root cause of failures; never skip tests or disable rules to get green. A gate
+  broken by something unrelated to the ticket: report it, fix only with user agreement, and
+  never as part of this ticket's diff.
+- **Regression**: run related tests/flows around the changed code so neighbouring features
+  cannot break.
+- **Security**: never commit secrets/keys/keystores/env files/production data; validate
+  inputs at trust boundaries; authorize by owner/tenant; no `--no-verify`, no bypassed hooks
+  or CI, no broadened permissions.
+- Update docs affected by behaviour/UX/config in the same task, including `.env.example`
+  for any new variable.
+- **Self-review** the full diff (`git diff origin/main...HEAD`) using the
+  `ponytail-review` checklist: no unrelated files, no secrets, no debug leftovers, no
+  `@ts-ignore`/`eslint-disable` hacks, tests meaningful, no dead/unneeded code. If the task
+  touches high-risk areas from the Stop conditions (destructive
+  migration, auth/crypto, deploy/CI secrets, new dependency, breaking API), stop and ask
+  the user before merging.
 
-## 4. Confirm briefly with the user, then push and merge
+## 4. Push, PR, CI and merge
 
-1. Before merging, reply to the user briefly in Vietnamese: what was implemented (by
-   feature/file, not a diff dump), which tests/checks ran, and any residual gap/risk. Keep
-   it short (a few bullets).
-2. Push the feature branch:
+1. Push the feature branch:
    ```bash
    git fetch origin
    git rebase origin/main
    # re-run the gates after rebase
    git push -u origin feature/TODO-NNN-<short-slug>
    ```
-3. Wait for CI/CD on the feature branch to finish and pass:
-   - If `gh` is available: `gh run watch` / `gh pr checks`.
-   - Otherwise query GitHub Actions via the API, e.g.
-     `curl -s "https://api.github.com/repos/Vileyy/snappio-game/actions/runs?branch=feature/TODO-NNN-<short-slug>&per_page=1"`
-     and inspect the run `status`/`conclusion` for the latest head commit.
-   - CI runs on `push` to `main` and `feature/**` branches plus PRs to `main`. If it fails,
-     fix on the feature branch, re-run the gates, push again, and wait for green.
-   - If CI is unavailable or blocked, do not force a merge; report the blocker to the user.
+2. Open a PR when `gh` is available:
+   ```bash
+   gh pr create --fill --base main
+   ```
+   If no PR exists and `gh` is unavailable, CI on `feature/**` still gates the merge.
+3. Wait for CI on the feature branch to pass:
+   - `gh pr checks --watch` (or `gh run watch`) when `gh` is available.
+   - Otherwise query GitHub Actions (replace repo/branch) with the API and inspect the
+     latest run `status`/`conclusion`.
+   - If CI fails: fix on the feature branch, re-run the gates, push again, wait again.
+   - If CI is unavailable or blocked: **do not merge**; stop and report the blocker.
 4. Merge into `main` only after CI is green:
-   - If `gh` is available, open the PR (or merge the existing one) with
-     `gh pr create --fill && gh pr merge --merge --delete-branch`; otherwise merge locally:
+   - With `gh`: wait until all checks pass (`gh pr checks --watch`), then
+     `gh pr merge --merge --delete-branch`. If the repo has auto-merge enabled you may run
+     `gh pr merge --auto --merge --delete-branch`, but then you MUST poll until the PR is
+     actually merged before continuing:
+     `until [ "$(gh pr view --json state -q .state)" = "MERGED" ]; do sleep 15; done`.
+     Never continue while the PR is still open.
+   - Without `gh`: merge locally:
      ```bash
      git checkout main
      git fetch origin
      git pull --ff-only origin main
-     git merge --no-ff feature/TODO-NNN-<short-slug> \
-       -m "merge: TODO-NNN <short title>"
+     git merge --no-ff feature/TODO-NNN-<short-slug> -m "merge: TODO-NNN <short title>"
      git push origin main
      ```
-   - Resolve conflicts on the feature branch first if `main` moved; never force-push `main`.
+   - Resolve conflicts on the feature branch first if `main` moved; never force-push
+     `main`, never use `--admin`, never bypass required checks/protections. If the
+     push/merge is rejected, stop and report the exact blocker.
    - Wait for the `main` CI run to pass as well.
 
 ## 5. Clean up and mark the task done
@@ -125,32 +158,39 @@ Add/adjust tests for every acceptance criterion and edge case, not just the happ
    git push origin --delete feature/TODO-NNN-<short-slug>
    ```
 2. **Verify every acceptance criterion before closing.** Re-read `tasks/TODO-NNN.md` and
-   check each `AC-n` against the merged code/tests/QA evidence. Only when an AC is fully
-   met, change its checkbox from `- [ ]` to `- [x]` in `tasks/TODO-NNN.md`; never tick an
-   AC that is partial, skipped, or unverified. If any AC cannot be met, stop before merge
-   and report the gap to the user.
-3. Update the task to done with the merge commit hash:
+   check each `AC-n` against the merged code/tests/QA evidence. Tick `- [ ]` → `- [x]` only
+   when fully met; never tick a partial/skipped/unverified AC. If any AC cannot be met, stop
+   before merge and report the gap.
+3. Update the task to done with the merge/PR commit hash:
    ```bash
    bun run todo done TODO-NNN --commit <merge-or-PR-commit-hash>
    bun run todo check
    ```
    `TODO.md` is regenerated by the tooling; never hand-edit it.
-4. Commit and push the `done` update (with the ticked AC checkboxes) to `main` following
-   the push workflow (`git fetch origin` → rebase `origin/main` if needed → gates →
-   `git push origin main`):
+4. Commit and push the `done` update (with ticked ACs) to `main` following the push
+   workflow (fetch → rebase → gates → push):
    ```bash
    git add tasks/TODO-NNN.md TODO.md
    git commit -m "chore(todo): mark TODO-NNN done"
+   git fetch origin
+   git rebase origin/main
+   bun run todo check
    git push origin main
    ```
-5. Update local `main` (`git fetch origin --prune && git pull --ff-only origin main`) and
-   verify `git status` is clean.
-6. Final reply to the user in Vietnamese: task id/title, merge commit, CI result, branch
-   deleted, which ACs were verified/ticked, task marked done and pushed. Keep it concise.
+   If the direct push is rejected by branch protection, push a small branch for this chore
+   (`chore/TODO-NNN-done`), open a PR with `gh pr create --fill`, wait for CI, merge it, and
+   report — never bypass protection.
+5. Update local `main` (`git fetch origin --prune && git pull --ff-only origin main`)
+   and verify `git status` is clean.
+6. Save durable, non-secret facts from this task (decisions, gotchas, conventions) to
+   agentmemory via `memory_save`; never store secrets/PII. Then report to the user in
+   Vietnamese: task id/title, merge commit, CI result, branch deleted, which ACs were
+   verified/ticked, task marked done and pushed. Keep it concise.
 
 ## Failure handling
 
-- If any gate/test fails, do not merge: fix, re-run, and report if blocked.
+- If any gate/test/audit fails, do not merge: fix, re-run, and report if blocked.
 - Never commit secrets, keystores, or unrelated user changes.
-- If `main` rejects the push (protected branch, non-fast-forward, permissions), stop and
-  report the exact blocker instead of bypassing protections.
+- If `main` rejects the push (protected branch, non-fast-forward, permissions),
+  stop and report the exact blocker instead of bypassing protections.
+- If the task or code is ambiguous, ask one question instead of guessing.

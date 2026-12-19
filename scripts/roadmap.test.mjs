@@ -151,7 +151,7 @@ test('render is idempotent', () => {
 });
 
 function sandbox() {
-  const dir = mkdtempSync(path.join(tmpdir(), 'snappio-roadmap-'));
+  const dir = mkdtempSync(path.join(tmpdir(), 'workflow-roadmap-'));
   mkdirSync(path.join(dir, 'scripts'), { recursive: true });
   copyFileSync(SCRIPT, path.join(dir, 'scripts', 'roadmap.mjs'));
   return dir;
