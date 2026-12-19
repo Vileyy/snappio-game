@@ -26,6 +26,7 @@ import {
   type EndlessRun,
 } from '@/game/endless';
 import { getNextLevelId, isLevelUnlocked } from '@/game/engine/progression';
+import { newlyUnlockedIds } from '@/game/achievements';
 import {
   applyDrop,
   computeResult,
@@ -244,6 +245,7 @@ function GameLevel({
   const [timerKey, setTimerKey] = useState(0);
   const [hintLabel, setHintLabel] = useState<string | null>(null);
   const [hintObjectId, setHintObjectId] = useState<string | null>(null);
+  const [newAchievements, setNewAchievements] = useState<string[]>([]);
 
   const clearHintTimer = useCallback(() => {
     if (hintTimerRef.current) {
@@ -256,12 +258,18 @@ function GameLevel({
     if (completionShownRef.current) return;
     completionShownRef.current = true;
     const res = computeResult(sessionRef.current, effectiveLevel, Date.now());
+    let unlocked: string[] = [];
     if (isEndless) {
       // Endless is run-only: never touch story or daily progress.
     } else if (dailyKey) useDailyStore.getState().completeDaily(dailyKey);
     else if (challengeMode)
       useProgressStore.getState().completeChallengeLevel(res);
-    else useProgressStore.getState().completeLevel(res);
+    else {
+      const before = useProgressStore.getState().progress;
+      const after = useProgressStore.getState().completeLevel(res);
+      unlocked = newlyUnlockedIds(before, after);
+    }
+    setNewAchievements(unlocked);
     setResult(res);
     setCompletionVisible(true);
     audioManager.playSfx('complete');
@@ -297,6 +305,7 @@ function GameLevel({
     setCompletionVisible(false);
     setHintLabel(null);
     setHintObjectId(null);
+    setNewAchievements([]);
     setPlaced({});
     setHud({ placed: 0, total: level.items.length });
     pausedRef.current = false;
@@ -659,6 +668,7 @@ function GameLevel({
         result={result}
         level={level}
         challenge={challengeMode}
+        newAchievements={newAchievements}
         themeName={localizedThemeName}
         hasNext={isEndless ? true : !isDaily && nextLevelId !== null}
         nextLabel={isEndless ? t('endless.nextTray') : undefined}

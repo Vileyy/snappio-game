@@ -7,6 +7,7 @@ import {
   createDefaultProgress,
   isLevelUnlocked,
 } from '@/game/engine/progression';
+import { ACHIEVEMENT_IDS, isAchievementId } from '@/game/achievements';
 import {
   DEFAULT_PALETTE_ID,
   DEFAULT_STICKER_ID,
@@ -52,7 +53,7 @@ function parseLevelProgress(raw: unknown): LevelProgress | null {
   const completed = raw.completed === true;
   const stars = clamp(Math.round(finiteNumber(raw.stars, 0)), 0, 3);
   if (!completed) return null;
-  return {
+  const parsed: LevelProgress = {
     completed: true,
     stars: Math.max(1, stars),
     bestScore: Math.max(0, Math.round(finiteNumber(raw.bestScore, 0))),
@@ -60,6 +61,8 @@ function parseLevelProgress(raw: unknown): LevelProgress | null {
     bestTimeMs: Math.max(0, Math.round(finiteNumber(raw.bestTimeMs, 0))),
     timesPlayed: Math.max(1, Math.round(finiteNumber(raw.timesPlayed, 1))),
   };
+  if (raw.noHintClear === true) parsed.noHintClear = true;
+  return parsed;
 }
 
 /**
@@ -129,6 +132,32 @@ export function parseProgress(
       ? stickerRaw
       : DEFAULT_STICKER_ID,
   };
+  // Additive lifetime counters; absent in legacy saves and sanitized defensively.
+  if (isRecord(parsed.stats)) {
+    const count = (value: unknown) =>
+      Math.max(0, Math.round(finiteNumber(value, 0)));
+    parsedProgress.stats = {
+      hints: count(parsed.stats.hints),
+      mistakes: count(parsed.stats.mistakes),
+      timeBeats: count(parsed.stats.timeBeats),
+      perfectRuns: count(parsed.stats.perfectRuns),
+    };
+  }
+  if (isRecord(parsed.achievementDates)) {
+    const dates: Record<string, number> = {};
+    for (const id of ACHIEVEMENT_IDS) {
+      const value = parsed.achievementDates[id];
+      if (
+        isAchievementId(id) &&
+        typeof value === 'number' &&
+        Number.isFinite(value) &&
+        value > 0
+      ) {
+        dates[id] = Math.round(value);
+      }
+    }
+    if (Object.keys(dates).length > 0) parsedProgress.achievementDates = dates;
+  }
   // Challenge records are optional/additive; keep only valid entries on unlocked
   // story levels so corrupted data cannot leak or corrupt Normal progress.
   const challengeRaw = parsed.challengeLevels;

@@ -85,6 +85,7 @@ export function recordLevelResult(
           result.timeMs,
         ),
         timesPlayed: prev.timesPlayed + 1,
+        noHintClear: prev.noHintClear === true || result.hintsUsed === 0,
       }
     : {
         completed: true,
@@ -93,6 +94,29 @@ export function recordLevelResult(
         bestMoves: result.moves,
         bestTimeMs: result.timeMs,
         timesPlayed: 1,
+        noHintClear: result.hintsUsed === 0,
       };
-  return { ...progress, levels: { ...progress.levels, [key]: merged } };
+  const prevStats = progress.stats ?? {
+    hints: 0,
+    mistakes: 0,
+    timeBeats: 0,
+    perfectRuns: 0,
+  };
+  const safe = (n: number) =>
+    typeof n === 'number' && Number.isFinite(n)
+      ? Math.max(0, Math.round(n))
+      : 0;
+  const beatBestTime =
+    !!prev && prev.bestTimeMs > 0 && result.timeMs < prev.bestTimeMs;
+  const stats = {
+    hints: prevStats.hints + safe(result.hintsUsed),
+    mistakes: prevStats.mistakes + safe(result.mistakes),
+    timeBeats: prevStats.timeBeats + (beatBestTime ? 1 : 0),
+    perfectRuns: prevStats.perfectRuns + (result.stars === 3 ? 1 : 0),
+  };
+  return {
+    ...progress,
+    levels: { ...progress.levels, [key]: merged },
+    stats,
+  };
 }
