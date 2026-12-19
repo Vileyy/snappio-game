@@ -1,12 +1,12 @@
 +++
 id = "TODO-031"
 title = "Refresh the soundtrack with multiple varied original tracks"
-status = "open"
+status = "wip"
 prio = "P5"
 bucket = "Architecture"
 area = "Audio"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-19"
 updated = "2026-12-19"
 +++
