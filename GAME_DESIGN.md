@@ -16,7 +16,8 @@
      Progress updates, hint clears.
    - **Other item's target** → gentle return + wobble, soft "boop" sound, target flashes
      red, counted as a mistake (moves +1).
-   - **Empty table area** → quiet return, moves +1, no mistake penalty.
+   - **Empty table area** → quiet return, moves +1, counted as a mistake (wrong-drop
+     sound + haptic).
 6. Each level has a countdown by default (HUD beside the progress bar): 90 s on Level 1,
    −1 s per level, floored at 45 s. It turns coral in the final 10 s. Running out of time
    fails the attempt: the **Time's Up** modal shows organized count with Try Again / Home.
@@ -129,13 +130,13 @@ as **Dresser Top** (vanity/accessory props from the available pack).
 | Each organized object | +100 |
 | Snap accuracy bonus | +0…60 (avg `1 − dist/tolerance`) |
 | Each hint used | −25 |
-| Each mistake (wrong target drop) | −10 |
+| Each mistake (wrong target or empty-table drop) | −10 |
 | Minimum score | 50 per object |
 
-Stars: ★★★ = 0 hints and 0 mistakes · ★★ = ≤1 hint and ≤2 mistakes · ★ = completed.
-Time is a pass/fail deadline rather than a star component. Only the best stars, score,
-fewest moves and fastest time per level are kept; `timesPlayed` increments on every
-completion (a timed-out attempt saves nothing).
+Stars: ★★★ = 0 hints and 0 mistakes · ★★ = 0 hints with ≤1 mistake, or ≤1 hint with
+0 mistakes · ★ = completed otherwise. Time is a pass/fail deadline rather than a star
+component. Only the best stars, score, fewest moves and fastest time per level are kept;
+`timesPlayed` increments on every completion (a timed-out attempt saves nothing).
 
 ## Hints
 

@@ -22,7 +22,7 @@ by a YAML parser; run `actionlint` locally if available.
 
 | File | Coverage |
 | --- | --- |
-| `src/game/engine/__tests__/session.test.ts` (21) | Own-target snapping, tolerance boundary, wrong-target mistake flag, out-of-range release, already-placed/unknown ids ignored, exactly-once state transitions, completion once, moves/mistakes accounting, hint preference/counting, 1–3 star scoring + floor, countdown budget, Relaxed Mode expiry no-op + unchanged scoring, order twist rejection/sequence/hints + valid twist content |
+| `src/game/engine/__tests__/session.test.ts` (22) | Own-target snapping, tolerance boundary, wrong-target + empty-table mistake flag, out-of-range release, already-placed/unknown ids ignored, exactly-once state transitions, completion once, moves/mistakes accounting, hint preference/counting, tightened 1–3 star boundaries + score floor, countdown budget, Relaxed Mode expiry no-op + unchanged scoring, order twist rejection/sequence/hints + valid twist content |
 | `src/game/engine/__tests__/progression.test.ts` (5) | Sequential unlocking, continue/next logic, totals, best-record merging, 69-level completion |
 | `src/game/levels/__tests__/layout.test.ts` (9) | 69 unique levels, 23 theme counts (3/theme, ramping to 8 objects), tighter tolerance for late levels (0.41 floor), deterministic layout, in-bounds poses, target separation, scatter non-overlap, odd-count centering, seeded PRNG |
 | `src/game/levels/__tests__/chapters.test.ts` (6) | 23 chapters in theme order, all 69 level ids, per-room completion/stars/9 max, chapter unlock boundaries, star clamping, custom level sets |

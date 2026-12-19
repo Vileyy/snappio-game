@@ -15,6 +15,7 @@ import {
   objectIdForIndex,
   remainingCount,
   requestHint,
+  starsForRun,
   targetIdForIndex,
   type GameSessionState,
 } from '../session';
@@ -44,7 +45,7 @@ describe('placement validation', () => {
     }
   });
 
-  test('rejects a drop outside tolerance', () => {
+  test('rejects a drop outside tolerance as an empty-table mistake', () => {
     const evaluation = evaluateDrop(level, layout, fresh(), {
       objectId: objectIdForIndex(0),
       x: -3,
@@ -52,7 +53,7 @@ describe('placement validation', () => {
     });
     expect(evaluation.result).toBe('reject');
     if (evaluation.result === 'reject') {
-      expect(evaluation.mistake).toBe(false);
+      expect(evaluation.mistake).toBe(true);
       expect(evaluation.wrongTargetId).toBeNull();
     }
   });
@@ -122,7 +123,7 @@ describe('drop application', () => {
     expect(again.state).toBe(state);
   });
 
-  test('wrong target increments mistakes, random release does not', () => {
+  test('wrong target and empty-table drops both increment mistakes and moves', () => {
     let state = fresh();
     const wrong = applyDrop(level, layout, state, {
       objectId: objectIdForIndex(0),
@@ -130,16 +131,19 @@ describe('drop application', () => {
       z: layout.targets[1].z,
     });
     state = wrong.state;
+    expect(wrong.outcome.result).toBe('reject');
     expect(state.mistakes).toBe(1);
     expect(state.moves).toBe(1);
 
-    const random = applyDrop(level, layout, state, {
+    const empty = applyDrop(level, layout, state, {
       objectId: objectIdForIndex(0),
       x: 0,
       z: 2.9,
     });
-    expect(random.state.mistakes).toBe(1);
-    expect(random.state.moves).toBe(2);
+    expect(empty.outcome.result).toBe('reject');
+    if (empty.outcome.result === 'reject') expect(empty.outcome.mistake).toBe(true);
+    expect(empty.state.mistakes).toBe(2);
+    expect(empty.state.moves).toBe(2);
   });
 
   test('snap clears the active hint for that object', () => {
@@ -197,10 +201,40 @@ describe('scoring', () => {
     expect(result.score).toBe(level.items.length * 100 + 60);
   });
 
-  test('a hint or a mistake reduces stars', () => {
-    expect(computeResult(completedState({ hintsUsed: 1 }), level).stars).toBe(2);
-    expect(computeResult(completedState({ mistakes: 1 }), level).stars).toBe(2);
-    expect(computeResult(completedState({ hintsUsed: 3, mistakes: 5 }), level).stars).toBe(1);
+  test('star table covers hint and mistake boundaries', () => {
+    const cases: [number, number, number][] = [
+      [0, 0, 3],
+      [0, 1, 2],
+      [0, 2, 1],
+      [0, 3, 1],
+      [1, 0, 2],
+      [1, 1, 1],
+      [2, 0, 1],
+      [3, 0, 1],
+    ];
+    for (const [hints, mistakes, stars] of cases) {
+      expect(starsForRun(hints, mistakes)).toBe(stars);
+      expect(computeResult(completedState({ hintsUsed: hints, mistakes }), level).stars).toBe(stars);
+    }
+  });
+
+  test('an empty-table drop prevents 3 stars but keeps the score formula', () => {
+    let state = fresh();
+    state = applyDrop(level, layout, state, { objectId: objectIdForIndex(0), x: 0, z: 2.9 }).state;
+    expect(state.mistakes).toBe(1);
+    for (let i = 0; i < level.items.length; i++) {
+      const target = layout.targets[i];
+      state = applyDrop(level, layout, state, {
+        objectId: objectIdForIndex(i),
+        x: target.x,
+        z: target.z,
+      }).state;
+    }
+    const result = computeResult(state, level, T0 + 10_000);
+    expect(result.stars).toBe(2);
+    expect(result.mistakes).toBe(1);
+    expect(result.moves).toBe(level.items.length + 1);
+    expect(result.score).toBe(level.items.length * 100 + 60 - 10);
   });
 
   test('score has a floor and never becomes negative', () => {
