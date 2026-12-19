@@ -16,6 +16,7 @@ export const en = {
   'home.navLevels': 'Levels',
   'home.navAlbum': 'Album · {stamps}/{total}',
   'home.navAchievements': 'Achievements',
+  'home.navRooms': '{count} rooms',
   'home.achievementsButton': 'Achievements & stats',
   'achievement.unlockedTitle': 'Achievement unlocked!',
   'achievement.more': '+{count} more',

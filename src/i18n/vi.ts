@@ -18,6 +18,7 @@ export const vi: TranslationDictionary = {
   'home.navLevels': 'Màn chơi',
   'home.navAlbum': 'Album · {stamps}/{total}',
   'home.navAchievements': 'Thành tích',
+  'home.navRooms': '{count} phòng',
   'home.achievementsButton': 'Thành tích & thống kê',
   'achievement.unlockedTitle': 'Mở khóa thành tích!',
   'achievement.more': '+{count} nữa',
