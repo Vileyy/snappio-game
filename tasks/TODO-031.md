@@ -1,12 +1,12 @@
 +++
 id = "TODO-031"
 title = "Refresh the soundtrack with multiple varied original tracks"
-status = "wip"
+status = "done"
 prio = "P5"
 bucket = "Architecture"
 area = "Audio"
 agent = "Vileyy"
-commit = "WIP"
+commit = "8d6d368"
 created = "2026-12-19"
 updated = "2026-12-19"
 +++
@@ -23,19 +23,19 @@ music/SFX toggles, volume, pause and background lifecycle behavior.
 
 ## Acceptance criteria
 
-- [ ] **AC-1 —** Add at least 3 clearly distinct original looping tracks (different
+- [x] **AC-1 —** Add at least 3 clearly distinct original looping tracks (different
       tempo/instrumentation/mood, e.g. calm, cozy, upbeat), synthesized deterministically
       by `scripts/generate-audio.py` with no external/licensed audio, and list every
       track with length/mood in `AUDIO_GUIDE.md`.
-- [ ] **AC-2 —** Add a pure, testable track selector (e.g. `src/game/audio-plan.ts`)
+- [x] **AC-2 —** Add a pure, testable track selector (e.g. `src/game/audio-plan.ts`)
       that picks a track by context (theme/room, Daily/Endless, Relaxed/Challenge) and
       advances or rotates predictably between replays/screens; same input chooses the
       same track, and selection never runs inside drag/render hot paths.
-- [ ] **AC-3 —** `audioManager` plays the selected track and switches tracks cleanly
+- [x] **AC-3 —** `audioManager` plays the selected track and switches tracks cleanly
       without overlapping players or leaking resources, while music enabled/volume,
       app pause/background, SFX toggle and "never throw into gameplay" behavior stay
       unchanged; no new native dependency and no audio calls outside `audioManager`.
-- [ ] **AC-4 —** Pure tests cover selector determinism/variety/rotation and edge cases
+- [x] **AC-4 —** Pure tests cover selector determinism/variety/rotation and edge cases
       (missing settings, reset), `bun run test`, typecheck/lint and audio docs are
       updated; device QA confirms tracks vary and switching/restart keeps music settings
       coherent.

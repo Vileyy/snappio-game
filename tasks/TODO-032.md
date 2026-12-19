@@ -1,12 +1,12 @@
 +++
 id = "TODO-032"
 title = "Polish snap and missed-drag feel with stronger juice and feedback"
-status = "wip"
+status = "done"
 prio = "P5"
 bucket = "Architecture"
 area = "Gameplay feedback"
 agent = "Vileyy"
-commit = "WIP"
+commit = "eb96aee"
 created = "2026-12-19"
 updated = "2026-12-19"
 +++
@@ -23,19 +23,19 @@ Motion, SFX/haptics/music settings and never alter engine rules, scoring or star
 
 ## Acceptance criteria
 
-- [ ] **AC-1 —** Upgrade the snap payoff (pop scale/bounce, sparkle ring/timing and
+- [x] **AC-1 —** Upgrade the snap payoff (pop scale/bounce, sparkle ring/timing and
       subtle accuracy-based pitch/scale variation) using existing Animated/PanResponder
       patterns, with a static fallback under Reduce Motion and no extra React re-renders
       during drag frames.
-- [ ] **AC-2 —** Add clear drag proximity feedback: approaching the item's own slot vs a
+- [x] **AC-2 —** Add clear drag proximity feedback: approaching the item's own slot vs a
       wrong slot/empty table produces distinguishable visual cue and/or gentle haptic/SFX,
       and a rejected drop returns/wobbles gently so the next drag is immediately usable;
       engine accept/reject/mistake semantics and star/score results stay unchanged.
-- [ ] **AC-3 —** Feedback respects the existing SFX/haptics settings through
+- [x] **AC-3 —** Feedback respects the existing SFX/haptics settings through
       `audioManager`/`haptics`, adds no audio calls outside `audioManager`, no new native
       dependency and no per-frame JS loops; interaction targets/accessibility labels
       stay unchanged.
-- [ ] **AC-4 —** Pure tests cover any new pure helper (proximity/feedback selection or
+- [x] **AC-4 —** Pure tests cover any new pure helper (proximity/feedback selection or
       accuracy-to-pitch mapping) and edge cases; `GAME_DESIGN.md`/`AUDIO_GUIDE.md`
       describe the feedback rules; device QA checks correct snap, wrong-target drop,
       empty-table drop and Reduce Motion path.
