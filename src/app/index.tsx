@@ -370,6 +370,15 @@ export default function HomeScreen() {
                 variant="caption"
                 color={Palette.inkSoft}
                 style={styles.modeSubtitle}
+                numberOfLines={2}
+              >
+                {t('weekly.subtitle')}
+              </AppText>
+              <AppText
+                variant="caption"
+                color={weeklyHasBadge ? Palette.success : Palette.inkSoft}
+                style={styles.modeSubtitle}
+                numberOfLines={2}
               >
                 {t('weekly.progress', {
                   done: weeklyDone,
@@ -379,14 +388,6 @@ export default function HomeScreen() {
                 {weeklyHasBadge
                   ? t('weekly.badges', { count: weeklyBadges })
                   : t('weekly.badgeHint')}
-              </AppText>
-              <AppText
-                variant="caption"
-                color={weeklyHasBadge ? Palette.success : Palette.inkSoft}
-                style={styles.modeSubtitle}
-                numberOfLines={2}
-              >
-                {t('weekly.subtitle')}
               </AppText>
               <PrimaryButton
                 title={
@@ -489,7 +490,9 @@ export default function HomeScreen() {
                 {t('home.navAchievements')}
               </AppText>
               <AppText variant="tiny" color={Palette.inkSoft}>
-                {Object.keys(THEMES).length} rooms
+                {t('home.navRooms', {
+                  count: Object.keys(THEMES).length,
+                })}
               </AppText>
             </Pressable>
           </View>
