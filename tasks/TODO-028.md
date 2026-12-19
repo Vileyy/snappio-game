@@ -1,14 +1,14 @@
 +++
 id = "TODO-028"
 title = "Add lookalike and duplicate-item difficulty levels"
-status = "open"
+status = "wip"
 prio = "P5"
 bucket = "Architecture"
 area = "Content"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-17"
-updated = "2026-12-17"
+updated = "2026-12-19"
 +++
 # TODO-028 · Add lookalike and duplicate-item difficulty levels
 

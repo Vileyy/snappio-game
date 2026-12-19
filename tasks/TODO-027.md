@@ -1,14 +1,14 @@
 +++
 id = "TODO-027"
 title = "Tighten star and hint rules and count empty-table drops as mistakes"
-status = "open"
+status = "wip"
 prio = "P5"
 bucket = "Correctness"
 area = "Scoring"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-17"
-updated = "2026-12-17"
+updated = "2026-12-19"
 +++
 # TODO-027 · Tighten star and hint rules and count empty-table drops as mistakes
 

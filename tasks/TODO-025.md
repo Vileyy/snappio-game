@@ -1,14 +1,14 @@
 +++
 id = "TODO-025"
 title = "Soften first time-up with a Relaxed Mode nudge"
-status = "open"
+status = "wip"
 prio = "P5"
 bucket = "Hardening"
 area = "UX"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-17"
-updated = "2026-12-17"
+updated = "2026-12-19"
 +++
 # TODO-025 · Soften first time-up with a Relaxed Mode nudge
 

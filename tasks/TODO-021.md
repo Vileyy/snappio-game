@@ -1,14 +1,14 @@
 +++
 id = "TODO-021"
 title = "Add Zen Endless tray mode with random generated levels"
-status = "open"
+status = "wip"
 prio = "P5"
 bucket = "Architecture"
 area = "Gameplay"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-17"
-updated = "2026-12-17"
+updated = "2026-12-19"
 +++
 # TODO-021 · Add Zen Endless tray mode with random generated levels
 
