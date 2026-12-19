@@ -2,22 +2,22 @@
 
 # Snappio roadmap
 
-_Generated 2026-12-19 · 35 tasks: 2 in progress · 3 open · 30 done_
+_Generated 2026-12-19 · 35 tasks: 3 in progress · 2 open · 30 done_
 
-## In progress (2)
+## In progress (3)
 
-| ID       | Prio | Bucket       | Title                                                             | Agent  | Since      |
-| -------- | ---- | ------------ | ----------------------------------------------------------------- | ------ | ---------- |
-| TODO-031 | P5   | Architecture | Refresh the soundtrack with multiple varied original tracks       | Vileyy | 2026-12-19 |
-| TODO-032 | P5   | Architecture | Polish snap and missed-drag feel with stronger juice and feedback | Vileyy | 2026-12-19 |
+| ID       | Prio | Bucket       | Title                                                               | Agent  | Since      |
+| -------- | ---- | ------------ | ------------------------------------------------------------------- | ------ | ---------- |
+| TODO-031 | P5   | Architecture | Refresh the soundtrack with multiple varied original tracks         | Vileyy | 2026-12-19 |
+| TODO-032 | P5   | Architecture | Polish snap and missed-drag feel with stronger juice and feedback   | Vileyy | 2026-12-19 |
+| TODO-033 | P4   | Architecture | Add an optional limited-tray twist for Challenge, Daily and Endless | Vileyy | 2026-12-19 |
 
-## Open (3)
+## Open (2)
 
-| ID       | Prio | Bucket       | Area      | Title                                                               |
-| -------- | ---- | ------------ | --------- | ------------------------------------------------------------------- |
-| TODO-033 | P4   | Architecture | Gameplay  | Add an optional limited-tray twist for Challenge, Daily and Endless |
-| TODO-034 | P4   | Architecture | Retention | Add a weekly seeded challenge with a short-term goal and badge      |
-| TODO-035 | P4   | Architecture | Retention | Add daily goals derived from Daily Tidy and Album progress          |
+| ID       | Prio | Bucket       | Area      | Title                                                          |
+| -------- | ---- | ------------ | --------- | -------------------------------------------------------------- |
+| TODO-034 | P4   | Architecture | Retention | Add a weekly seeded challenge with a short-term goal and badge |
+| TODO-035 | P4   | Architecture | Retention | Add daily goals derived from Daily Tidy and Album progress     |
 
 ## Done (30)
 

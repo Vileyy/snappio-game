@@ -1,12 +1,12 @@
 +++
 id = "TODO-033"
 title = "Add an optional limited-tray twist for Challenge, Daily and Endless"
-status = "open"
+status = "wip"
 prio = "P4"
 bucket = "Architecture"
 area = "Gameplay"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-19"
 updated = "2026-12-19"
 +++
