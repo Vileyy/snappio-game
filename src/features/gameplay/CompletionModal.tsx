@@ -6,6 +6,7 @@ import { Confetti } from '@/components/common/Confetti';
 import { ModalCard } from '@/components/common/ModalCard';
 import { PrimaryButton } from '@/components/common/PrimaryButton';
 import { Palette, Spacing } from '@/constants/theme';
+import { achievementTitleKey } from '@/i18n/achievements';
 import { useT } from '@/i18n/useTranslation';
 import { audioManager } from '@/services/audio/audio-manager';
 import { useMotionPlan } from '@/services/motion';
@@ -18,6 +19,8 @@ export interface CompletionModalProps {
   themeName: string;
   /** True when the run was played in Challenge mode. */
   challenge?: boolean;
+  /** Achievements newly unlocked by this completion (ids). */
+  newAchievements?: string[];
   hasNext: boolean;
   /** Optional overrides used by Daily Tidy (no story level id/name). */
   titleOverride?: string;
@@ -42,6 +45,7 @@ export function CompletionModal({
   level,
   themeName,
   challenge = false,
+  newAchievements = [],
   hasNext,
   titleOverride,
   subtitleOverride,
@@ -202,6 +206,29 @@ export function CompletionModal({
           </AppText>
         )}
 
+        {newAchievements.length > 0 && (
+          <View style={styles.achievementToast}>
+            <AppText variant="tiny" color={Palette.success}>
+              {t('achievement.unlockedTitle')}
+            </AppText>
+            {newAchievements.slice(0, 2).map((id) => (
+              <AppText
+                key={id}
+                variant="caption"
+                color={Palette.ink}
+                style={{ fontWeight: '700', textAlign: 'center' }}
+              >
+                {t(achievementTitleKey(id))}
+              </AppText>
+            ))}
+            {newAchievements.length > 2 && (
+              <AppText variant="tiny" color={Palette.inkSoft}>
+                {t('achievement.more', { count: newAchievements.length - 2 })}
+              </AppText>
+            )}
+          </View>
+        )}
+
         {hasNext ? (
           <PrimaryButton
             title={nextLabel ?? t('game.nextLevel')}
@@ -274,6 +301,16 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   title: { textAlign: 'center' },
+  achievementToast: {
+    marginTop: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 14,
+    backgroundColor: Palette.mintSoft,
+    alignItems: 'center',
+    gap: 1,
+    maxWidth: '100%',
+  },
   challengeNote: {
     textAlign: 'center',
     marginTop: 8,

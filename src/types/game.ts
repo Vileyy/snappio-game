@@ -79,6 +79,16 @@ export interface LevelProgress {
   bestMoves: number;
   bestTimeMs: number;
   timesPlayed: number;
+  /** True when the level was ever cleared without hints (achievements). */
+  noHintClear?: boolean;
+}
+
+/** Additive lifetime counters updated on Normal completions. */
+export interface PlayStats {
+  hints: number;
+  mistakes: number;
+  timeBeats: number;
+  perfectRuns: number;
 }
 
 export type LanguagePreference = 'system' | 'en' | 'vi';
@@ -93,6 +103,9 @@ export interface ProgressData {
   /** Cosmetic choices; optional so legacy saves load with defaults. */
   selectedPalette?: string;
   selectedSticker?: string;
+  /** Additive play-stat counters and achievement unlock timestamps. */
+  stats?: PlayStats;
+  achievementDates?: Record<string, number>;
 }
 
 export interface SettingsData {

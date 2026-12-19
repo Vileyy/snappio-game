@@ -8,6 +8,7 @@ import {
 } from '@/game/engine/progression';
 import { clearProgress, saveProgress } from '@/services/persistence/storage';
 import { selectPalette, selectSticker } from '@/game/unlockables';
+import { recordAchievementUnlocks } from '@/game/achievements';
 import type { ProgressData } from '@/types/game';
 
 interface ProgressState {
@@ -34,7 +35,8 @@ export const useProgressStore = create<ProgressState>((set, get) => ({
   hydrate: (progress) => set({ progress, hydrated: true }),
 
   completeLevel: (result) => {
-    const next = recordLevelResult(get().progress, result);
+    const recorded = recordLevelResult(get().progress, result);
+    const next = recordAchievementUnlocks(recorded, Date.now());
     set({ progress: next });
     void saveProgress(next);
     return next;

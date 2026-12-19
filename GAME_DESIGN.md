@@ -62,6 +62,21 @@ curve: 0.56 at Level 31, −0.05 every 5 levels, floored at 0.32 from Level 56
 | 56–60 | 7–8 | 0.32 floor | 35 s floor |
 | 61–69 | 6–8 | 0.32 floor | 35 s floor |
 
+### Achievements & play stats
+
+Home → **Achievements & Stats** opens a read-only screen derived from local progress.
+Ten achievements: First Tidy (complete any level), Getting Tidy / Halfway Home / Almost
+Spotless (10 / 30 / 60 levels), Three-Star Sparkle (3 stars on any level), Showroom
+Ready (all 3 levels in a room at 3 stars), Pure Instinct (all 3 levels in a room cleared
+without hints), Full Album (all 23 room stamps), Busy Hands (100 snapped items counting
+replays) and New Record (beat a previous best time). Summary stats show levels done,
+total stars, perfect rooms, stamps, snapped items, hints, mistakes and best-time beats.
+Additive progress fields (`stats` counters, per-level `noHintClear`, optional
+`achievementDates` timestamps) are decoded defensively; legacy saves load unchanged with
+zeroed counters and no invented dates. Newly unlocked achievements appear in a compact
+non-blocking banner on the completion modal, never interrupt gameplay, and Reset
+Progress clears all achievement/stats state. No analytics or remote calls.
+
 ### Challenge mode
 
 Settings → Play has an opt-in **Challenge mode** toggle (off by default, persisted as

@@ -107,6 +107,10 @@ export default function HomeScreen() {
     audioManager.playSfx('tap');
     router.push('/settings');
   };
+  const goAchievements = () => {
+    audioManager.playSfx('tap');
+    router.push('/achievements');
+  };
 
   return (
     <ScreenBackground colors={Gradients.home}>
@@ -287,6 +291,12 @@ export default function HomeScreen() {
                 total: album.total,
               })}
               onPress={goAlbum}
+              variant="ghost"
+              size="md"
+            />
+            <PrimaryButton
+              title={t('home.achievementsButton')}
+              onPress={goAchievements}
               variant="ghost"
               size="md"
             />
