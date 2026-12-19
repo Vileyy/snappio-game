@@ -23,6 +23,8 @@ import {
   isLevelUnlocked,
 } from '@/game/engine/progression';
 import { buildLevelChapters, type LevelChapter } from '@/game/levels/chapters';
+import { speedMedal } from '@/game/medals';
+import { timeLimitMs } from '@/game/engine/session';
 import { getTheme } from '@/game/levels/themes';
 import { audioManager } from '@/services/audio/audio-manager';
 import { haptics } from '@/services/haptics';
@@ -187,6 +189,9 @@ function LevelCard({
   const { t, themeName, levelName } = useT();
   const theme = getTheme(level.theme);
   const localizedName = levelName(level.id, level.name);
+  const medal = saved
+    ? speedMedal(saved.bestTimeMs, timeLimitMs(level.id))
+    : null;
   return (
     <Pressable
       onPress={() => onPress(level, unlocked)}
@@ -238,7 +243,25 @@ function LevelCard({
         {localizedName}
       </AppText>
       {unlocked ? (
-        <StarRating stars={saved?.stars ?? 0} size={13} />
+        <>
+          <StarRating stars={saved?.stars ?? 0} size={13} />
+          {medal && (
+            <AppText
+              variant="tiny"
+              color={
+                medal === 'gold'
+                  ? '#B8791A'
+                  : medal === 'silver'
+                    ? '#6E7C8F'
+                    : '#A96134'
+              }
+              numberOfLines={1}
+              style={{ fontWeight: '700' }}
+            >
+              ● {t(`medal.${medal}`)}
+            </AppText>
+          )}
+        </>
       ) : (
         <AppText variant="tiny" color={Palette.inkFaint}>
           {t('levels.locked')}

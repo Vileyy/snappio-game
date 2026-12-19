@@ -8,6 +8,12 @@ export const DAILY_PROGRESS_VERSION = 1;
 export const DAILY_ITEM_COUNT = 7;
 export const DAILY_TOLERANCE = 0.52;
 export const DAILY_TIME_LIMIT_MS = 75_000;
+/** Weekend / hard-variant escalation clamp (tier 0–4). */
+export const DAILY_MAX_TIER = 4;
+export const DAILY_TOLERANCE_STEP = 0.02;
+export const DAILY_TOLERANCE_FLOOR = 0.44;
+export const DAILY_TIME_STEP_MS = 3_000;
+export const DAILY_TIME_FLOOR_MS = 63_000;
 /** Daily level ids live in a reserved range so they never collide with story levels. */
 export const DAILY_LEVEL_ID_BASE = 10_000;
 
@@ -74,11 +80,63 @@ function dailySeed(key: string): number {
   return hash >>> 0;
 }
 
-/** Deterministic date-seeded daily level using existing themes and item art. */
-export function generateDailyLevel(dateKey: string): LevelDef {
+export interface DailyDifficulty {
+  /** 0 (calm weekday) .. 4 (weekend/streak/hard variant capped). */
+  tier: number;
+  itemCount: number;
+  tolerance: number;
+  timeLimitMs: number;
+}
+
+export interface DailyDifficultyOptions {
+  /** Active streak; every 3 days adds one difficulty tier (max +2). */
+  streak?: number;
+  /** Opt-in hard variant toggle adds one tier. */
+  hard?: boolean;
+}
+
+/** Deterministic daily difficulty from calendar date + optional streak/hard toggle. */
+export function dailyDifficultyFor(
+  dateKey: string,
+  options: DailyDifficultyOptions = {},
+): DailyDifficulty {
   if (!isValidDateKey(dateKey))
     throw new Error(`Invalid daily date key: ${dateKey}`);
   const dayNumber = dayNumberForDateKey(dateKey);
+  // 0 = Sunday .. 6 = Saturday; Mon–Thu calm, Friday +1, weekend +2.
+  const weekday = (((dayNumber + 4) % 7) + 7) % 7;
+  const weekdayTier =
+    weekday === 0 || weekday === 6 ? 2 : weekday === 5 ? 1 : 0;
+  const rawStreak = options.streak;
+  const streak = Number.isFinite(rawStreak)
+    ? Math.max(0, Math.floor(rawStreak as number))
+    : 0;
+  const streakTier = Math.min(2, Math.floor(streak / 3));
+  const tier = Math.min(
+    DAILY_MAX_TIER,
+    weekdayTier + streakTier + (options.hard ? 1 : 0),
+  );
+  const itemCount = DAILY_ITEM_COUNT + (tier >= 2 ? 1 : 0);
+  const tolerance = Math.max(
+    DAILY_TOLERANCE_FLOOR,
+    Math.round((DAILY_TOLERANCE - DAILY_TOLERANCE_STEP * tier) * 100) / 100,
+  );
+  const timeLimitMs = Math.max(
+    DAILY_TIME_FLOOR_MS,
+    DAILY_TIME_LIMIT_MS - DAILY_TIME_STEP_MS * tier,
+  );
+  return { tier, itemCount, tolerance, timeLimitMs };
+}
+
+/** Deterministic date-seeded daily level using existing themes and item art. */
+export function generateDailyLevel(
+  dateKey: string,
+  options: DailyDifficultyOptions = {},
+): LevelDef {
+  if (!isValidDateKey(dateKey))
+    throw new Error(`Invalid daily date key: ${dateKey}`);
+  const dayNumber = dayNumberForDateKey(dateKey);
+  const difficulty = dailyDifficultyFor(dateKey, options);
   const themeIds = Object.keys(THEMES) as ThemeId[];
   const themeId = themeIds[Math.abs(dayNumber) % themeIds.length];
   const seed = dailySeed(dateKey);
@@ -97,7 +155,7 @@ export function generateDailyLevel(dateKey: string): LevelDef {
   }
   // Safety for sparse custom theme sets: top up from the shared item pool.
   for (const model of ITEM_IDS) {
-    if (themeItems.length >= DAILY_ITEM_COUNT) break;
+    if (themeItems.length >= difficulty.itemCount) break;
     if (themeItems.some((item) => item.model === model)) continue;
     const fallback = globalItems.find((item) => item.model === model);
     if (fallback) themeItems.push(fallback);
@@ -107,13 +165,14 @@ export function generateDailyLevel(dateKey: string): LevelDef {
     const j = Math.floor(rand() * (i + 1));
     [pool[i], pool[j]] = [pool[j], pool[i]];
   }
-  const items = pool.slice(0, DAILY_ITEM_COUNT);
+  const items = pool.slice(0, difficulty.itemCount);
   return {
     id: DAILY_LEVEL_ID_BASE + dayNumber,
     name: 'Daily Tidy',
     theme: themeId,
     difficulty: 3,
-    tolerance: DAILY_TOLERANCE,
+    tolerance: difficulty.tolerance,
+    timeLimitMs: difficulty.timeLimitMs,
     items,
   };
 }

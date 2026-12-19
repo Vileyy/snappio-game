@@ -2,10 +2,13 @@ import { describe, expect, test } from 'bun:test';
 
 import {
   ENDLESS_LEVEL_ID_BASE,
+  ENDLESS_TOLERANCE,
+  ENDLESS_TOLERANCE_FLOOR,
   advanceEndlessRun,
   createEndlessRun,
   generateEndlessTray,
   trayItemCount,
+  trayTolerance,
 } from '@/game/endless';
 import { TABLE, generateLevelLayout } from '@/game/levels/layout';
 import { LEVELS } from '@/game/levels/levels';
@@ -22,7 +25,7 @@ describe('zen endless tray generation', () => {
         expect(a).toEqual(b);
         expect(a.id).toBe(ENDLESS_LEVEL_ID_BASE + tray);
         expect(a.name).toBe('Zen Endless');
-        expect(a.tolerance).toBe(0.62);
+        expect(a.tolerance).toBe(trayTolerance(tray));
         expect(THEMES[a.theme]).toBeDefined();
       }
     }
@@ -43,6 +46,20 @@ describe('zen endless tray generation', () => {
     expect(`${first.theme}:${first.items.map((i) => i.model)}`).not.toBe(
       `${second.theme}:${second.items.map((i) => i.model)}`,
     );
+  });
+
+  test('tolerance tightens gradually per tray and floors at 0.42 from tray 10', () => {
+    expect(trayTolerance(0)).toBe(ENDLESS_TOLERANCE);
+    expect(trayTolerance(1)).toBe(0.6);
+    expect(trayTolerance(5)).toBe(0.52);
+    expect(trayTolerance(10)).toBe(ENDLESS_TOLERANCE_FLOOR);
+    expect(trayTolerance(50)).toBe(ENDLESS_TOLERANCE_FLOOR);
+    expect(trayTolerance(Number.NaN)).toBe(ENDLESS_TOLERANCE);
+    expect(generateEndlessTray(77, 0).tolerance).toBe(0.62);
+    expect(generateEndlessTray(77, 3).tolerance).toBe(0.56);
+    expect(generateEndlessTray(77, 12).tolerance).toBe(0.42);
+    // Still untimed (no timer tier).
+    expect(generateEndlessTray(77, 12).timeLimitMs).toBeUndefined();
   });
 
   test('tray size ramps 5 → 8 with unique valid items and translated labels', () => {

@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Animated, Image, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -7,6 +7,7 @@ import { AppText } from '@/components/common/AppText';
 import { PrimaryButton } from '@/components/common/PrimaryButton';
 import { ProgressBar } from '@/components/common/ProgressBar';
 import { ScreenBackground } from '@/components/common/ScreenBackground';
+import { ToggleSwitch } from '@/components/common/ToggleSwitch';
 import { TOTAL_LEVELS } from '@/game/constants';
 import {
   displayStreak,
@@ -48,7 +49,8 @@ export default function HomeScreen() {
   const todayKey = localDateKey();
   const dailyDone = isDailyCompleted(daily, todayKey);
   const dailyStreak = displayStreak(daily, todayKey);
-  const dailyLevel = generateDailyLevel(todayKey);
+  const dailyLevel = generateDailyLevel(todayKey, { streak: dailyStreak });
+  const [dailyHard, setDailyHard] = useState(false);
   const dailyTheme = getTheme(dailyLevel.theme);
   const dailyThemeName = themeName(dailyLevel.theme, dailyTheme.name);
   const totalStars = getTotalStars(progress);
@@ -96,7 +98,10 @@ export default function HomeScreen() {
   const goDaily = () => {
     audioManager.playSfx('tap');
     haptics.light();
-    router.push({ pathname: '/game/[id]', params: { id: 'daily' } });
+    router.push({
+      pathname: '/game/[id]',
+      params: { id: 'daily', hard: dailyHard ? '1' : '0' },
+    });
   };
   const goEndless = () => {
     audioManager.playSfx('tap');
@@ -237,6 +242,17 @@ export default function HomeScreen() {
                 ? t('daily.doneSubtitle', { theme: dailyThemeName })
                 : t('daily.subtitle', { theme: dailyThemeName })}
             </AppText>
+            <View style={styles.dailyHardRow}>
+              <AppText variant="caption" color={Palette.inkSoft}>
+                {t('daily.hardToggle')}
+              </AppText>
+              <ToggleSwitch
+                value={dailyHard}
+                onValueChange={setDailyHard}
+                accent={dailyTheme.accent}
+                accessibilityLabel={t('daily.hardA11y')}
+              />
+            </View>
             <PrimaryButton
               title={dailyDone ? t('daily.replay') : t('daily.play')}
               onPress={goDaily}
@@ -403,6 +419,13 @@ const styles = StyleSheet.create({
     borderRadius: Radius.pill,
     paddingHorizontal: 10,
     paddingVertical: 3,
+  },
+  dailyHardRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: Spacing.sm,
+    minHeight: 36,
   },
   actions: { marginTop: Spacing.xl, gap: Spacing.md },
   playButton: { marginBottom: 2 },

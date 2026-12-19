@@ -12,6 +12,8 @@ import type {
 /** Endless tray ids live in a reserved range so they never collide with story or daily ids. */
 export const ENDLESS_LEVEL_ID_BASE = 20_000;
 export const ENDLESS_TOLERANCE = 0.62;
+export const ENDLESS_TOLERANCE_STEP = 0.02;
+export const ENDLESS_TOLERANCE_FLOOR = 0.42;
 
 /** In-memory run state for a Zen Endless session; never persisted. */
 export interface EndlessRun {
@@ -39,6 +41,16 @@ function mixSeed(seed: number, tray: number): number {
 export function trayItemCount(tray: number): number {
   const index = Number.isFinite(tray) ? Math.max(0, Math.floor(tray)) : 0;
   return Math.min(8, 5 + index);
+}
+
+/** Tolerance tightens 0.02 per tray from 0.62 and floors at 0.42 from tray 10. */
+export function trayTolerance(tray: number): number {
+  const index = Number.isFinite(tray) ? Math.max(0, Math.floor(tray)) : 0;
+  return Math.max(
+    ENDLESS_TOLERANCE_FLOOR,
+    Math.round((ENDLESS_TOLERANCE - ENDLESS_TOLERANCE_STEP * index) * 100) /
+      100,
+  );
 }
 
 /** Deterministic tray for a run seed and 0-based tray index. Pure; no persistence. */
@@ -82,7 +94,7 @@ export function generateEndlessTray(
     name: 'Zen Endless',
     theme: themeId,
     difficulty: 2,
-    tolerance: ENDLESS_TOLERANCE,
+    tolerance: trayTolerance(index),
     items: pool.slice(0, count),
   };
 }
