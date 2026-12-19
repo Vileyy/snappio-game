@@ -136,7 +136,8 @@ export function evaluateDrop(
     result: 'reject',
     objectId: input.objectId,
     wrongTargetId,
-    mistake: wrongTargetId !== null,
+    // Any missed drop (wrong target or empty table) counts as a mistake.
+    mistake: true,
   };
 }
 
@@ -232,6 +233,16 @@ export function remainingCount(state: GameSessionState): number {
   return state.totalObjects - state.snappedCount;
 }
 
+/**
+ * Star table: 3★ = no hints and no mistakes; 2★ = no hints with ≤1 mistake, or
+ * ≤1 hint with no mistakes; 1★ = completed otherwise. Time never affects stars.
+ */
+export function starsForRun(hintsUsed: number, mistakes: number): number {
+  if (hintsUsed === 0 && mistakes === 0) return 3;
+  if ((hintsUsed === 0 && mistakes <= 1) || (hintsUsed <= 1 && mistakes === 0)) return 2;
+  return 1;
+}
+
 /** Final 1–3 star scoring (completion only; timed-out sessions never score). */
 export function computeResult(
   state: GameSessionState,
@@ -242,10 +253,7 @@ export function computeResult(
   const avgAccuracy = state.snappedCount > 0 ? state.accuracySum / state.snappedCount : 0;
   const raw = n * 100 + avgAccuracy * 60 - state.hintsUsed * 25 - state.mistakes * 10;
   const score = Math.max(n * 50, Math.round(raw));
-  let stars: number;
-  if (state.hintsUsed === 0 && state.mistakes === 0) stars = 3;
-  else if (state.hintsUsed <= 1 && state.mistakes <= 2) stars = 2;
-  else stars = 1;
+  const stars = starsForRun(state.hintsUsed, state.mistakes);
   const end = state.completedAt ?? now;
   return {
     levelId: level.id,
