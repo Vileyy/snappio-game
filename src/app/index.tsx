@@ -16,6 +16,8 @@ import {
 } from '@/game/daily';
 import { buildAlbum, summarizeAlbum } from '@/game/album';
 import {
+  getChallengeCompletedCount,
+  getChallengeStars,
   getCompletedCount,
   getContinueLevelId,
   getTotalStars,
@@ -51,6 +53,8 @@ export default function HomeScreen() {
   const dailyThemeName = themeName(dailyLevel.theme, dailyTheme.name);
   const totalStars = getTotalStars(progress);
   const completed = getCompletedCount(progress);
+  const challengeCompleted = getChallengeCompletedCount(progress);
+  const challengeStars = getChallengeStars(progress);
   const continueId = getContinueLevelId(progress, TOTAL_LEVELS);
   const continueLevel = getLevelById(continueId);
   const theme = getTheme(continueLevel?.theme ?? 'study');
@@ -191,6 +195,15 @@ export default function HomeScreen() {
                     })}
               </AppText>
             </View>
+            {challengeCompleted > 0 && (
+              <AppText variant="tiny" color={Palette.coralDark}>
+                {t('home.challengeProgress', {
+                  completed: challengeCompleted,
+                  total: TOTAL_LEVELS,
+                  stars: challengeStars,
+                })}
+              </AppText>
+            )}
           </View>
 
           <View style={[styles.dailyCard, Shadows.soft]}>

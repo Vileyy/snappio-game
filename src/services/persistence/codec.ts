@@ -3,7 +3,10 @@ import {
   SETTINGS_VERSION,
   TOTAL_LEVELS,
 } from '@/game/constants';
-import { createDefaultProgress } from '@/game/engine/progression';
+import {
+  createDefaultProgress,
+  isLevelUnlocked,
+} from '@/game/engine/progression';
 import {
   DEFAULT_PALETTE_ID,
   DEFAULT_STICKER_ID,
@@ -27,6 +30,7 @@ export const DEFAULT_SETTINGS: SettingsData = {
   sfxVolume: 0.85,
   hapticsEnabled: true,
   relaxedMode: false,
+  challengeMode: false,
   relaxedNudgeSeen: false,
   language: 'system',
 };
@@ -116,7 +120,7 @@ export function parseProgress(
     typeof parsed.selectedSticker === 'string'
       ? parsed.selectedSticker
       : DEFAULT_STICKER_ID;
-  return {
+  const parsedProgress: ProgressData = {
     ...base,
     selectedPalette: isPaletteUnlocked(paletteRaw, base)
       ? paletteRaw
@@ -125,6 +129,20 @@ export function parseProgress(
       ? stickerRaw
       : DEFAULT_STICKER_ID,
   };
+  // Challenge records are optional/additive; keep only valid entries on unlocked
+  // story levels so corrupted data cannot leak or corrupt Normal progress.
+  const challengeRaw = parsed.challengeLevels;
+  if (isRecord(challengeRaw)) {
+    const challenge: Record<string, LevelProgress> = {};
+    for (let id = 1; id <= totalLevels; id++) {
+      if (!isLevelUnlocked(parsedProgress, id)) continue;
+      const entry = parseLevelProgress(challengeRaw[String(id)]);
+      if (entry) challenge[String(id)] = entry;
+    }
+    if (Object.keys(challenge).length > 0)
+      parsedProgress.challengeLevels = challenge;
+  }
+  return parsedProgress;
 }
 
 export function serializeProgress(progress: ProgressData): string {
@@ -139,18 +157,28 @@ export function parseSettings(raw: string | null | undefined): SettingsData {
   } catch {
     return { ...DEFAULT_SETTINGS };
   }
-  // v1 predates relaxedMode/language, v2 predates the Relaxed nudge flag; fill with defaults.
+  // v1 predates relaxedMode/language, v2 predates the Relaxed nudge flag,
+  // v3 predates Challenge mode; older versions fill missing fields with defaults.
   if (
     !isRecord(parsed) ||
     (parsed.version !== SETTINGS_VERSION &&
       parsed.version !== 1 &&
-      parsed.version !== 2)
+      parsed.version !== 2 &&
+      parsed.version !== 3)
   ) {
     return { ...DEFAULT_SETTINGS };
   }
   const language = LANGUAGES.includes(parsed.language as LanguagePreference)
     ? (parsed.language as LanguagePreference)
     : DEFAULT_SETTINGS.language;
+  const challengeMode =
+    typeof parsed.challengeMode === 'boolean'
+      ? parsed.challengeMode
+      : DEFAULT_SETTINGS.challengeMode;
+  const relaxedMode =
+    typeof parsed.relaxedMode === 'boolean'
+      ? parsed.relaxedMode
+      : DEFAULT_SETTINGS.relaxedMode;
   return {
     version: SETTINGS_VERSION,
     musicEnabled:
@@ -175,10 +203,8 @@ export function parseSettings(raw: string | null | undefined): SettingsData {
       typeof parsed.hapticsEnabled === 'boolean'
         ? parsed.hapticsEnabled
         : DEFAULT_SETTINGS.hapticsEnabled,
-    relaxedMode:
-      typeof parsed.relaxedMode === 'boolean'
-        ? parsed.relaxedMode
-        : DEFAULT_SETTINGS.relaxedMode,
+    relaxedMode: challengeMode ? false : relaxedMode,
+    challengeMode,
     relaxedNudgeSeen:
       typeof parsed.relaxedNudgeSeen === 'boolean'
         ? parsed.relaxedNudgeSeen

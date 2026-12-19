@@ -86,6 +86,8 @@ export type LanguagePreference = 'system' | 'en' | 'vi';
 export interface ProgressData {
   version: number;
   levels: Record<string, LevelProgress>;
+  /** Separate Challenge-mode records; never mixed into Normal stars/records. */
+  challengeLevels?: Record<string, LevelProgress>;
   /** True once the Level 1 first-run coach cue has been completed or skipped. */
   tutorialSeen?: boolean;
   /** Cosmetic choices; optional so legacy saves load with defaults. */
@@ -101,6 +103,8 @@ export interface SettingsData {
   sfxVolume: number;
   hapticsEnabled: boolean;
   relaxedMode: boolean;
+  /** Opt-in Challenge mode; mutually exclusive with Relaxed Mode. */
+  challengeMode: boolean;
   /** True once the one-time post-Time's-Up Relaxed Mode nudge has been shown. */
   relaxedNudgeSeen: boolean;
   language: LanguagePreference;

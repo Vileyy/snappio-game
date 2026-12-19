@@ -42,6 +42,11 @@ import {
 import { generateLevelLayout } from '@/game/levels/layout';
 import { getLevelById } from '@/game/levels/levels';
 import { getTheme } from '@/game/levels/themes';
+import {
+  canRequestHint,
+  challengeTimeLimitMs,
+  levelForMode,
+} from '@/game/challenge';
 import { resolveTrayPalette } from '@/game/unlockables';
 import { getThemeAudio } from '@/game/levels/themeAudio';
 import { FlatBoard } from '@/features/gameplay/FlatBoard';
@@ -196,6 +201,7 @@ function GameLevel({
   const markTutorialSeen = useProgressStore((s) => s.markTutorialSeen);
   const tutorialSeen = progress.tutorialSeen === true;
   const relaxedMode = useSettingsStore((s) => s.relaxedMode);
+  const challengeMode = useSettingsStore((s) => s.challengeMode);
   const relaxedNudgeSeen = useSettingsStore((s) => s.relaxedNudgeSeen);
   const setRelaxedMode = useSettingsStore((s) => s.setRelaxedMode);
   const setRelaxedNudgeSeen = useSettingsStore((s) => s.setRelaxedNudgeSeen);
@@ -207,11 +213,18 @@ function GameLevel({
   const ordered = isOrderTwist(level);
   const reverse = isReverseTwist(level);
   const themeAudio = getThemeAudio(level.theme);
-  const limitMs = isDaily
+  const effectiveLevel = useMemo(
+    () => levelForMode(level, challengeMode),
+    [level, challengeMode],
+  );
+  const baseLimitMs = isDaily
     ? DAILY_TIME_LIMIT_MS
     : isEndless
       ? 0
       : timeLimitMs(level.id);
+  const limitMs = challengeMode
+    ? challengeTimeLimitMs(baseLimitMs)
+    : baseLimitMs;
   const sessionRef = useRef<GameSessionState>(createSession(level, Date.now()));
   const pausedRef = useRef(false);
   const completionShownRef = useRef(false);
@@ -242,16 +255,18 @@ function GameLevel({
   const showCompletion = useCallback(() => {
     if (completionShownRef.current) return;
     completionShownRef.current = true;
-    const res = computeResult(sessionRef.current, level, Date.now());
+    const res = computeResult(sessionRef.current, effectiveLevel, Date.now());
     if (isEndless) {
       // Endless is run-only: never touch story or daily progress.
     } else if (dailyKey) useDailyStore.getState().completeDaily(dailyKey);
+    else if (challengeMode)
+      useProgressStore.getState().completeChallengeLevel(res);
     else useProgressStore.getState().completeLevel(res);
     setResult(res);
     setCompletionVisible(true);
     audioManager.playSfx('complete');
     haptics.success();
-  }, [level, dailyKey, isEndless]);
+  }, [effectiveLevel, dailyKey, isEndless, challengeMode]);
 
   const openPause = useCallback(() => {
     if (pausedRef.current || completionShownRef.current || failedRef.current)
@@ -324,11 +339,16 @@ function GameLevel({
   const onDrop = useCallback(
     (objectId: string, x: number, z: number) => {
       if (pausedRef.current || completionShownRef.current) return;
-      const { state, outcome } = applyDrop(level, layout, sessionRef.current, {
-        objectId,
-        x,
-        z,
-      });
+      const { state, outcome } = applyDrop(
+        effectiveLevel,
+        layout,
+        sessionRef.current,
+        {
+          objectId,
+          x,
+          z,
+        },
+      );
       if (outcome.result === 'ignored') return;
       sessionRef.current = state;
       setHud({ placed: state.snappedCount, total: state.totalObjects });
@@ -353,6 +373,7 @@ function GameLevel({
       }
     },
     [
+      effectiveLevel,
       level,
       layout,
       clearHintTimer,
@@ -364,6 +385,14 @@ function GameLevel({
 
   const onHint = useCallback(() => {
     if (pausedRef.current || completionShownRef.current) return;
+    if (!canRequestHint(sessionRef.current.hintsUsed, challengeMode)) {
+      clearHintTimer();
+      setHintObjectId(null);
+      setHintLabel(t('game.hintCapReached', { cap: 2 }));
+      audioManager.playSfx('select');
+      hintTimerRef.current = setTimeout(() => setHintLabel(null), 2800);
+      return;
+    }
     const { state, hint } = requestHint(
       sessionRef.current,
       lastSelectedRef.current,
@@ -391,7 +420,7 @@ function GameLevel({
       setHintLabel(null);
       setHintObjectId(null);
     }, 3800);
-  }, [level, clearHintTimer, ordered, reverse, itemLabel, t]);
+  }, [level, clearHintTimer, ordered, reverse, itemLabel, t, challengeMode]);
 
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => {
@@ -629,6 +658,7 @@ function GameLevel({
         visible={completionVisible}
         result={result}
         level={level}
+        challenge={challengeMode}
         themeName={localizedThemeName}
         hasNext={isEndless ? true : !isDaily && nextLevelId !== null}
         nextLabel={isEndless ? t('endless.nextTray') : undefined}

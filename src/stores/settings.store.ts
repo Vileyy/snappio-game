@@ -14,6 +14,7 @@ interface SettingsState extends SettingsData {
   setSfxVolume: (value: number) => void;
   setHapticsEnabled: (value: boolean) => void;
   setRelaxedMode: (value: boolean) => void;
+  setChallengeMode: (value: boolean) => void;
   setRelaxedNudgeSeen: (value: boolean) => void;
   setLanguage: (value: LanguagePreference) => void;
   resetSettings: () => void;
@@ -33,6 +34,7 @@ function pickData(state: SettingsState): SettingsData {
     sfxVolume: state.sfxVolume,
     hapticsEnabled: state.hapticsEnabled,
     relaxedMode: state.relaxedMode,
+    challengeMode: state.challengeMode,
     relaxedNudgeSeen: state.relaxedNudgeSeen,
     language: state.language,
   };
@@ -62,7 +64,16 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
   setMusicVolume: (value) => commit(set, get, { musicVolume: clamp01(value) }),
   setSfxVolume: (value) => commit(set, get, { sfxVolume: clamp01(value) }),
   setHapticsEnabled: (value) => commit(set, get, { hapticsEnabled: value }),
-  setRelaxedMode: (value) => commit(set, get, { relaxedMode: value }),
+  setRelaxedMode: (value) =>
+    commit(set, get, {
+      relaxedMode: value,
+      ...(value ? { challengeMode: false } : null),
+    }),
+  setChallengeMode: (value) =>
+    commit(set, get, {
+      challengeMode: value,
+      ...(value ? { relaxedMode: false } : null),
+    }),
   setRelaxedNudgeSeen: (value) => commit(set, get, { relaxedNudgeSeen: value }),
   setLanguage: (value) => {
     set({ language: value });

@@ -100,6 +100,7 @@ export default function SettingsScreen() {
     sfxVolume: settings.sfxVolume,
     hapticsEnabled: settings.hapticsEnabled,
     relaxedMode: settings.relaxedMode,
+    challengeMode: settings.challengeMode,
     relaxedNudgeSeen: settings.relaxedNudgeSeen,
     language: settings.language,
   });
@@ -217,6 +218,22 @@ export default function SettingsScreen() {
                 onValueChange={settings.setRelaxedMode}
                 accent={Palette.sky}
                 accessibilityLabel={t('settings.relaxedA11y')}
+                disabled={settings.challengeMode}
+              />
+            </SettingRow>
+            <View style={styles.divider} />
+            <SettingRow
+              glyph="⚑"
+              glyphColor={Palette.coralDark}
+              glyphBg={Palette.coralSoft}
+              title={t('settings.challengeTitle')}
+              subtitle={t('settings.challengeSubtitle')}
+            >
+              <ToggleSwitch
+                value={settings.challengeMode}
+                onValueChange={settings.setChallengeMode}
+                accent={Palette.coral}
+                accessibilityLabel={t('settings.challengeA11y')}
               />
             </SettingRow>
           </View>
