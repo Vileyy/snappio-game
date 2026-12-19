@@ -63,6 +63,10 @@ given, run `bun run todo list --status open` and ask which one (or take the user
    `<short-slug>` is lowercase kebab-case from the task title (≤ 5 words).
 2. Plan in 2–4 bullets (files + approach), then implement strictly what the Context and
    Acceptance criteria require. No scope creep, no placeholder code, no debug leftovers.
+   For design-heavy or large tasks use `grill-with-docs` (with `domain-modeling`) to sharpen
+   the plan and record glossary/ADR decisions; use `codebase-design` for module
+   interfaces/seams/refactors, `diagnosing-bugs` for hard bugs or performance regressions,
+   and `research` for external facts.
 3. Reuse existing helpers/components/design tokens/patterns; prefer maintained standard
    libraries and project conventions. Keep domain logic pure and inside the domain layer,
    follow the dependency rule and ubiquitous language from AGENTS.md (DDD section), and
@@ -104,8 +108,9 @@ Add/adjust tests for every acceptance criterion and edge case, not just the happ
 - Update docs affected by behaviour/UX/config in the same task, including `.env.example`
   for any new variable.
 - **Self-review** the full diff (`git diff origin/main...HEAD`) using the
-  `ponytail-review` checklist: no unrelated files, no secrets, no debug leftovers, no
-  `@ts-ignore`/`eslint-disable` hacks, tests meaningful, no dead/unneeded code. If the task
+  `ponytail-review` checklist and `code-review` (standards vs spec): no unrelated files, no
+  secrets, no debug leftovers, no `@ts-ignore`/`eslint-disable` hacks, tests meaningful, no
+  dead/unneeded code. If the task
   touches high-risk areas from the Stop conditions (destructive
   migration, auth/crypto, deploy/CI secrets, new dependency, breaking API), stop and ask
   the user before merging.

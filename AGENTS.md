@@ -89,7 +89,7 @@ scripts/
 - Do not commit keystores or passwords. Local release tests use the generated debug
   signing config; see `RELEASE_CHECKLIST.md` for Play signing steps.
 - Complete tasks leave changes **uncommitted** unless the user asks to commit/push, or
-  the work is running through the `/claim-task` workflow (see Roadmap workflow below).
+  the work is running through the `/claim-task` workflow (see the agent-workflow block below).
 
 ## Expo SDK 58 specifics (verified, not from memory)
 
@@ -137,71 +137,15 @@ Current release built this way: **versionCode 5 / versionName 1.0.4**.
 
 ## Roadmap / TODO workflow (`tasks/`)
 
-Ideas and known work are captured as roadmap files so nothing is forgotten and
-anyone (human or agent) can pick up the next open item. Same model as Monevo.
+Follow the **Roadmap / TODO workflow**, **Automated task workflow**, **Branch policy**,
+**Definition of done** and **Required skills and tools** sections in the agent-workflow block
+below. Task files live in `tasks/TODO-NNN.md`; `/create-task` captures and `/claim-task` runs
+a task end to end. Tooling rules: `tasks/README.md`.
 
-- **Source of truth:** one file per task — `tasks/TODO-NNN.md` (TOML frontmatter
-  between `+++` fences + markdown body with `## Context` and
-  `## Acceptance criteria`). See `tasks/README.md`.
-- **Generated:** `TODO.md` — a dashboard grouped by status. **Never hand-edit it**;
-  run `bun run todo render`.
-- **Statuses:** `open · wip · done · obsolete`. Priorities `P9` (highest) … `P1`.
-  Buckets: `Correctness · Hardening · Prevention · Security · Performance ·
-  Architecture · Docs · Migration · Cleanup`.
-
-```bash
-bun run todo new --title "<idea>" --bucket Architecture --prio P5 --area "..."
-bun run todo list                 # open items, highest priority first
-bun run todo claim TODO-NNN       # status=wip, agent=$AGENT_ID (fallback: git user.name)
-bun run todo claim TODO-NNN --steal --reason "..."
-bun run todo done TODO-NNN --commit <hash>
-bun run todo render               # regenerate TODO.md
-bun run todo check                # gate: TODO.md fresh + frontmatter valid
-bun run test:roadmap              # roadmap tooling tests (also picked up by bun test)
-```
-
-### Slash commands (OpenCode)
-
-- **`/create-task <idea>`** — loads `.opencode/skills/create-task/SKILL.md`:
-  capture the task (`bun run todo new`), fill `## Context` + `## Acceptance criteria`,
-  render/check the roadmap, **never commit or push**, then reply with a short Vietnamese
-  summary (title + content). Leave files uncommitted for review.
-- **`/claim-task TODO-NNN`** — loads `.opencode/skills/claim-task/SKILL.md`:
-  1. `bun run todo claim TODO-NNN`, commit the wip claim and **push `main`** immediately
-     so other devs/agents see it is claimed by our agent id.
-  2. Create `feature/TODO-NNN-<short-slug>` off `origin/main`.
-  3. Implement strictly per acceptance criteria; prefer maintained libraries/existing
-     helpers, optimize code/perf, add unit tests + coverage (`bun test --coverage`), run
-     `typecheck` / `lint` / tests / `todo check`, and proactively regression-test related
-     flows. Use Playwright when a web surface/Playwright exists; for this RN app use
-     bun tests + adb/emulator smoke.
-  4. Confirm briefly in Vietnamese what is done + test results/gaps, then push the feature
-     branch, wait for CI on the branch (`feature/**` is CI-enabled), fix failures until
-     green.
-  5. Merge into `main` (PR via `gh` when available, otherwise local `--no-ff` merge), wait
-     for `main` CI, delete the feature branch locally + remotely, update local `main`.
-  6. Verify every acceptance criterion against the merged code/tests; tick `- [x]` in
-     `tasks/TODO-NNN.md` only for ACs fully met (never tick partial/unverified ones; stop
-     and report if any AC cannot be met). Then `bun run todo done TODO-NNN --commit
-     <merge-hash>`, commit the done update + ticked ACs and push `main` so others know the
-     task is finished. Final concise Vietnamese report.
-
-Rules:
-
-- **Capture immediately** whenever you find a bug, gap or new idea during work:
-  run `bun run todo new`, fill `## Context` and `## Acceptance criteria`, and leave
-  `status = "open"` — **do not claim** on capture.
-- One task per file, `id` always equals the filename; never reuse a number (mark
-  abandoned work `obsolete` instead of deleting it).
-- Claim before working; `done` only after the change is committed/merged.
-- Acceptance criteria are checkboxes (`- [ ] **AC-1 —** ...`). Before marking a task
-  `done`, verify each one against code/tests/QA and tick `- [x]` only for fully met items.
-- After creating one or more `tasks/TODO-NNN.md` files, summarize what was captured
-  in chat (id, title, priority, bucket, gist of acceptance criteria) and stop — leave
-  the roadmap files **uncommitted** until the user asks to commit/push or runs `/claim-task`.
-- Every push follows the repo push workflow: `git fetch origin` → `git rebase origin/main`
-  → re-run gates → `git push` (never push a branch behind `origin/main`; use
-  `--force-with-lease` only on a rewritten feature branch, never on `main`).
+Snappio specifics: run `bun run typecheck`, `bun run lint`, `bun test` (and
+`bun test --coverage` on changed modules), `bun run todo check`, `bun run test:roadmap`,
+`bun run test:workflow`; use adb/emulator smoke instead of adding Playwright to this RN app;
+tick an AC only after the merged code/tests prove it.
 
 ## Docs
 
@@ -220,12 +164,18 @@ Do not start coding before reading this file and loading the relevant skill for 
 
 - **All coding tasks:** `ponytail` (lazy senior dev mode — smallest complete change).
 - **Self-review before push:** `ponytail-review`; repo audits use `ponytail-audit` / `ponytail-debt`.
+- **Planning ambiguous/large changes:** `grill-with-docs` (creates glossary/ADRs) or `grill-me`
+  for non-code work; record terms/decisions with `domain-modeling` (`GLOSSARY.md` + `docs/adr/`).
+- **Module/interface design, seams, refactors:** `codebase-design`.
 - **Any UI/UX work:** `ui-ux-pro-max` first (+ `design-system` / `ui-styling` when relevant).
-- **Writing/fixing tests:** `test-driven-development`; debugging failures: `debugging-and-error-recovery`.
+- **Writing/fixing tests:** `test-driven-development`; debugging failures: `debugging-and-error-recovery`,
+  `diagnosing-bugs` for hard bugs/performance regressions; external facts: `research`.
 - **Trust boundaries, auth, input, secrets:** `security-and-hardening`.
 - **High-stakes or ambiguous decisions:** `doubt-driven-development`.
-- **Before push/merge:** `code-review-and-quality`; performance work: `performance-optimization`.
-- **Git history/branching:** `git-workflow-and-versioning`; docs/ADRs: `documentation-and-adrs`.
+- **Before push/merge:** `code-review-and-quality` + `code-review` (standards + spec axes),
+  `pr` for PR bodies; performance work: `performance-optimization`.
+- **Git history/branching:** `git-workflow-and-versioning`; docs/ADRs: `documentation-and-adrs`;
+  editing skills/`AGENTS.md`: `writing-for-agents`.
 - **Every non-trivial task:** `agentmemory` recall at start, save durable facts at decision/end.
 
 If a required skill or tool is missing, tell the user the exact install command and continue
@@ -371,8 +321,9 @@ Apply DDD pragmatically — enforce the dependency rule and domain integrity in 
 add tactical patterns (aggregates, domain events, CQRS) only where domain complexity earns it.
 
 - **Ubiquitous language:** use the same domain terms in task Context, code, tests, API docs
-  and UI copy; one term per concept (no synonyms across layers). Record terms in the project
-  guide or docs.
+  and UI copy; one term per concept (no synonyms across layers). Record terms in
+  `GLOSSARY.md` (or the project guide/docs) and architecture decisions in `docs/adr/NNNN-*.md`
+  as described by `domain-modeling`; update them when a term/decision changes.
 - **Bounded contexts:** a model belongs to one context; never reuse another context's
   entities/tables directly. Integrate via explicit contracts, DTOs, events or an
   anti-corruption layer.
