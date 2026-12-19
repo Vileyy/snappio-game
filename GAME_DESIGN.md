@@ -177,6 +177,21 @@ modal shows a Challenge badge/note.
   the screen discards the run.
 - Endless never writes story progress or Daily Tidy state, and adds no storage schema.
 
+### Weekly Challenge
+
+Home shows a **Weekly Challenge** card keyed by the local week (Monday date key,
+`weekKeyForDateKey` in `src/game/weekly.ts`). It offers 3 deterministic trays generated
+from the existing 23 themes and item pool with escalating rules: 6 → 7 → 8 items,
+tolerance 0.56 → 0.52 → 0.48, countdown 80 s → 72 s → 64 s; same week ⇒ same trays,
+Monday local ⇒ fresh set. Tray ids use the reserved `30000+` range. Playing goes through
+`/game/weekly?tray=0..2` (no story unlock check, no Normal progress writes); completing a
+tray is idempotent and stored in the optional additive `progress.weekly` field
+(`weekKey`, `completed`, `badges`, decoded defensively by the codec; old saves load
+unchanged). Completing all 3 trays awards that week's badge, kept in a bounded badge
+history; Home shows progress 0/3–3/3, the badge state/count and the next tray button, and
+the completion modal links to the next tray or shows the badge note. Reset Progress clears
+the weekly state. No backend, notifications, energy or Normal progression changes.
+
 ### Room chapters & Tidy Album
 
 - **Levels screen**: a single virtualized list groups the 69 levels into the 23 theme

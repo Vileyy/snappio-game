@@ -8,6 +8,7 @@ import {
   isLevelUnlocked,
 } from '@/game/engine/progression';
 import { ACHIEVEMENT_IDS, isAchievementId } from '@/game/achievements';
+import { parseWeeklyProgress } from '@/game/weekly';
 import {
   DEFAULT_PALETTE_ID,
   DEFAULT_STICKER_ID,
@@ -158,6 +159,8 @@ export function parseProgress(
     }
     if (Object.keys(dates).length > 0) parsedProgress.achievementDates = dates;
   }
+  const weekly = parseWeeklyProgress(parsed.weekly);
+  if (weekly) parsedProgress.weekly = weekly;
   // Challenge records are optional/additive; keep only valid entries on unlocked
   // story levels so corrupted data cannot leak or corrupt Normal progress.
   const challengeRaw = parsed.challengeLevels;
