@@ -14,6 +14,7 @@ interface SettingsState extends SettingsData {
   setSfxVolume: (value: number) => void;
   setHapticsEnabled: (value: boolean) => void;
   setRelaxedMode: (value: boolean) => void;
+  setRelaxedNudgeSeen: (value: boolean) => void;
   setLanguage: (value: LanguagePreference) => void;
   resetSettings: () => void;
   replaceSettings: (settings: SettingsData) => void;
@@ -32,6 +33,7 @@ function pickData(state: SettingsState): SettingsData {
     sfxVolume: state.sfxVolume,
     hapticsEnabled: state.hapticsEnabled,
     relaxedMode: state.relaxedMode,
+    relaxedNudgeSeen: state.relaxedNudgeSeen,
     language: state.language,
   };
 }
@@ -61,6 +63,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
   setSfxVolume: (value) => commit(set, get, { sfxVolume: clamp01(value) }),
   setHapticsEnabled: (value) => commit(set, get, { hapticsEnabled: value }),
   setRelaxedMode: (value) => commit(set, get, { relaxedMode: value }),
+  setRelaxedNudgeSeen: (value) => commit(set, get, { relaxedNudgeSeen: value }),
   setLanguage: (value) => {
     set({ language: value });
     void saveSettings(pickData(get()));

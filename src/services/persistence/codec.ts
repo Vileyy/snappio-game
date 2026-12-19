@@ -12,6 +12,7 @@ export const DEFAULT_SETTINGS: SettingsData = {
   sfxVolume: 0.85,
   hapticsEnabled: true,
   relaxedMode: false,
+  relaxedNudgeSeen: false,
   language: 'system',
 };
 
@@ -94,8 +95,11 @@ export function parseSettings(raw: string | null | undefined): SettingsData {
   } catch {
     return { ...DEFAULT_SETTINGS };
   }
-  // v1 predates relaxedMode and language; accept it and fill missing fields with defaults.
-  if (!isRecord(parsed) || (parsed.version !== SETTINGS_VERSION && parsed.version !== 1)) {
+  // v1 predates relaxedMode/language, v2 predates the Relaxed nudge flag; fill with defaults.
+  if (
+    !isRecord(parsed) ||
+    (parsed.version !== SETTINGS_VERSION && parsed.version !== 1 && parsed.version !== 2)
+  ) {
     return { ...DEFAULT_SETTINGS };
   }
   const language = LANGUAGES.includes(parsed.language as LanguagePreference)
@@ -110,8 +114,19 @@ export function parseSettings(raw: string | null | undefined): SettingsData {
     hapticsEnabled:
       typeof parsed.hapticsEnabled === 'boolean' ? parsed.hapticsEnabled : DEFAULT_SETTINGS.hapticsEnabled,
     relaxedMode: typeof parsed.relaxedMode === 'boolean' ? parsed.relaxedMode : DEFAULT_SETTINGS.relaxedMode,
+    relaxedNudgeSeen:
+      typeof parsed.relaxedNudgeSeen === 'boolean'
+        ? parsed.relaxedNudgeSeen
+        : DEFAULT_SETTINGS.relaxedNudgeSeen,
     language,
   };
+}
+
+/** One-time nudge after the first Time's Up, only while the timer is still on. */
+export function shouldOfferRelaxedNudge(
+  settings: Pick<SettingsData, 'relaxedMode' | 'relaxedNudgeSeen'>,
+): boolean {
+  return !settings.relaxedMode && !settings.relaxedNudgeSeen;
 }
 
 export function serializeSettings(settings: SettingsData): string {

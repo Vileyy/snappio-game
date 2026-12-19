@@ -96,7 +96,9 @@ export function parseBackup(raw: string): BackupDecodeResult {
   const settingsRaw = parsed.settings;
   if (
     !isRecord(settingsRaw) ||
-    (settingsRaw.version !== SETTINGS_VERSION && settingsRaw.version !== 1)
+    (settingsRaw.version !== SETTINGS_VERSION &&
+      settingsRaw.version !== 1 &&
+      settingsRaw.version !== 2)
   ) {
     return { ok: false, error: 'invalid-settings' };
   }

@@ -152,6 +152,9 @@ export const vi: TranslationDictionary = {
   'game.levelSubtitle': 'Màn {id} · {title}',
   'game.timeUpBody': 'Bạn đã xếp được {placed}/{total} món. Thử lại lần nữa nhé!',
   'game.tryAgain': 'Thử lại',
+  'game.relaxedNudgeTitle': 'Thích chơi không đồng hồ?',
+  'game.relaxedNudgeBody': 'Chế độ thư giãn sẽ tắt đếm ngược. Sao, gợi ý và lỗi vẫn tính như cũ.',
+  'game.relaxedNudgeAction': 'Thử chế độ thư giãn',
 
   'tutorial.drag': 'Kéo từng món vào ô bóng tương ứng',
   'tutorial.hint': 'Bí quá? Nhấn Gợi ý để xem manh mối',

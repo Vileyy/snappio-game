@@ -94,6 +94,8 @@ export interface SettingsData {
   sfxVolume: number;
   hapticsEnabled: boolean;
   relaxedMode: boolean;
+  /** True once the one-time post-Time's-Up Relaxed Mode nudge has been shown. */
+  relaxedNudgeSeen: boolean;
   language: LanguagePreference;
 }
 
