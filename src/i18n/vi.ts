@@ -119,6 +119,14 @@ export const vi: TranslationDictionary = {
   'daily.completeSubtitle': '{theme} · khay hôm nay',
   'daily.completeBody': 'Mai quay lại nhận khay mới nhé!',
 
+  'endless.title': 'Zen Endless',
+  'endless.subtitle': 'Không đồng hồ · mỗi lượt một khay mới, 5–8 món',
+  'endless.play': 'Bắt đầu lượt thư giãn',
+  'endless.trayTitle': 'Zen Endless · Mâm {tray}',
+  'endless.completeTitle': 'Hoàn thành mâm {tray}',
+  'endless.completeSubtitle': '{theme} · Lượt chơi: {cleared} mâm · {score} điểm',
+  'endless.nextTray': 'Mâm tiếp theo',
+
   'game.levelLockedTitle': 'Màn đang khoá',
   'game.levelLockedBody': 'Hoàn thành các màn trước để mở khoá Màn {id}.',
   'game.backToLevels': 'Về danh sách màn',

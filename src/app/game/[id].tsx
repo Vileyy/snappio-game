@@ -9,6 +9,12 @@ import { PrimaryButton } from '@/components/common/PrimaryButton';
 import { ProgressBar } from '@/components/common/ProgressBar';
 import { TOTAL_LEVELS } from '@/game/constants';
 import { DAILY_TIME_LIMIT_MS, generateDailyLevel, localDateKey } from '@/game/daily';
+import {
+  advanceEndlessRun,
+  createEndlessRun,
+  generateEndlessTray,
+  type EndlessRun,
+} from '@/game/endless';
 import { getNextLevelId, isLevelUnlocked } from '@/game/engine/progression';
 import {
   applyDrop,
@@ -45,6 +51,7 @@ export default function GameScreen() {
   const params = useLocalSearchParams<{ id: string }>();
   const rawId = Array.isArray(params.id) ? params.id[0] : params.id;
   const isDaily = rawId === 'daily';
+  const isEndless = rawId === 'endless';
   const dailyKey = useMemo(() => (isDaily ? localDateKey(new Date()) : null), [isDaily]);
   const levelId = Number(rawId);
   const level = isDaily
@@ -55,6 +62,8 @@ export default function GameScreen() {
   const router = useRouter();
   const { t } = useT();
   const progress = useProgressStore((s) => s.progress);
+
+  if (isEndless) return <EndlessGame />;
 
   if (!isDaily && level && !isLevelUnlocked(progress, level.id)) {
     return (
@@ -98,8 +107,42 @@ export default function GameScreen() {
   );
 }
 
-function GameLevel({ level, dailyKey }: { level: LevelDef; dailyKey?: string }) {
+function randomRunSeed(): number {
+  return (Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0;
+}
+
+function EndlessGame() {
+  const [run, setRun] = useState<EndlessRun>(() => createEndlessRun(randomRunSeed()));
+  const tray = useMemo(() => generateEndlessTray(run.seed, run.tray), [run.seed, run.tray]);
+  const handleNextTray = useCallback((result: LevelResult) => {
+    setRun((current) => advanceEndlessRun(current, result));
+  }, []);
+
+  return (
+    <GameLevel
+      key={`endless-${run.seed}-${run.tray}`}
+      level={tray}
+      endless={{ run, onNextTray: handleNextTray }}
+    />
+  );
+}
+
+interface EndlessProps {
+  run: EndlessRun;
+  onNextTray: (result: LevelResult) => void;
+}
+
+function GameLevel({
+  level,
+  dailyKey,
+  endless,
+}: {
+  level: LevelDef;
+  dailyKey?: string;
+  endless?: EndlessProps;
+}) {
   const isDaily = dailyKey !== undefined;
+  const isEndless = endless !== undefined;
   const theme = getTheme(level.theme);
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -107,6 +150,12 @@ function GameLevel({ level, dailyKey }: { level: LevelDef; dailyKey?: string }) 
   const { t, itemLabel, themeName, levelName } = useT();
   const localizedThemeName = themeName(theme.id, theme.name);
   const localizedLevelName = levelName(level.id, level.name);
+  const trayLabel = isEndless
+    ? t('endless.trayTitle', { tray: endless.run.tray + 1 })
+    : isDaily
+      ? t('daily.title')
+      : t('game.levelTitle', { id: level.id });
+  const pauseTitle = isDaily || isEndless ? trayLabel : localizedLevelName;
 
   const progress = useProgressStore((s) => s.progress);
   const markTutorialSeen = useProgressStore((s) => s.markTutorialSeen);
@@ -115,11 +164,11 @@ function GameLevel({ level, dailyKey }: { level: LevelDef; dailyKey?: string }) 
   const relaxedNudgeSeen = useSettingsStore((s) => s.relaxedNudgeSeen);
   const setRelaxedMode = useSettingsStore((s) => s.setRelaxedMode);
   const setRelaxedNudgeSeen = useSettingsStore((s) => s.setRelaxedNudgeSeen);
-  const nextLevelId = isDaily ? null : getNextLevelId(progress, level.id, TOTAL_LEVELS);
+  const nextLevelId = isDaily || isEndless ? null : getNextLevelId(progress, level.id, TOTAL_LEVELS);
 
   const ordered = isOrderTwist(level);
   const themeAudio = getThemeAudio(level.theme);
-  const limitMs = isDaily ? DAILY_TIME_LIMIT_MS : timeLimitMs(level.id);
+  const limitMs = isDaily ? DAILY_TIME_LIMIT_MS : isEndless ? 0 : timeLimitMs(level.id);
   const sessionRef = useRef<GameSessionState>(createSession(level, Date.now()));
   const pausedRef = useRef(false);
   const completionShownRef = useRef(false);
@@ -150,13 +199,15 @@ function GameLevel({ level, dailyKey }: { level: LevelDef; dailyKey?: string }) 
     if (completionShownRef.current) return;
     completionShownRef.current = true;
     const res = computeResult(sessionRef.current, level, Date.now());
-    if (dailyKey) useDailyStore.getState().completeDaily(dailyKey);
+    if (isEndless) {
+      // Endless is run-only: never touch story or daily progress.
+    } else if (dailyKey) useDailyStore.getState().completeDaily(dailyKey);
     else useProgressStore.getState().completeLevel(res);
     setResult(res);
     setCompletionVisible(true);
     audioManager.playSfx('complete');
     haptics.success();
-  }, [level, dailyKey]);
+  }, [level, dailyKey, isEndless]);
 
   const openPause = useCallback(() => {
     if (pausedRef.current || completionShownRef.current || failedRef.current) return;
@@ -203,10 +254,16 @@ function GameLevel({ level, dailyKey }: { level: LevelDef; dailyKey?: string }) 
   }, [router]);
 
   const goNext = useCallback(() => {
+    if (isEndless) {
+      if (!result || !endless) return;
+      audioManager.playSfx('transition');
+      endless.onNextTray(result);
+      return;
+    }
     if (nextLevelId == null) return;
     audioManager.playSfx('transition');
     router.replace({ pathname: '/game/[id]', params: { id: String(nextLevelId) } });
-  }, [nextLevelId, router]);
+  }, [isEndless, result, endless, nextLevelId, router]);
 
   const onSelect = useCallback((objectId: string) => {
     lastSelectedRef.current = objectId;
@@ -275,6 +332,7 @@ function GameLevel({ level, dailyKey }: { level: LevelDef; dailyKey?: string }) 
 
   const handleTimeout = useCallback(() => {
     if (
+      isEndless ||
       relaxedMode ||
       pausedRef.current ||
       completionShownRef.current ||
@@ -295,7 +353,7 @@ function GameLevel({ level, dailyKey }: { level: LevelDef; dailyKey?: string }) 
     }
     audioManager.playSfx('wrong');
     haptics.warning();
-  }, [clearHintTimer, relaxedMode, relaxedNudgeSeen, setRelaxedNudgeSeen]);
+  }, [clearHintTimer, isEndless, relaxedMode, relaxedNudgeSeen, setRelaxedNudgeSeen]);
 
   const acceptRelaxedNudge = useCallback(() => {
     setRelaxedMode(true);
@@ -309,7 +367,7 @@ function GameLevel({ level, dailyKey }: { level: LevelDef; dailyKey?: string }) 
         return true;
       }
       if (completionShownRef.current) {
-        if (isDaily) goHome();
+        if (isDaily || isEndless) goHome();
         else goLevels();
         return true;
       }
@@ -321,7 +379,7 @@ function GameLevel({ level, dailyKey }: { level: LevelDef; dailyKey?: string }) 
       return true;
     });
     return () => sub.remove();
-  }, [openPause, resume, goLevels, goHome, isDaily]);
+  }, [openPause, resume, goLevels, goHome, isDaily, isEndless]);
 
   useEffect(() => {
     return () => {
@@ -372,7 +430,7 @@ function GameLevel({ level, dailyKey }: { level: LevelDef; dailyKey?: string }) 
 
           <View style={[styles.levelPill, Shadows.soft]}>
             <AppText variant="label" color={Palette.ink} numberOfLines={1}>
-              {isDaily ? t('daily.title') : t('game.levelTitle', { id: level.id })}
+              {trayLabel}
             </AppText>
             <View style={[styles.dot, { backgroundColor: theme.accent }]} />
             <AppText variant="caption" color={Palette.inkSoft} numberOfLines={1} style={styles.themeName}>
@@ -391,7 +449,7 @@ function GameLevel({ level, dailyKey }: { level: LevelDef; dailyKey?: string }) 
           <View style={styles.progressBar}>
             <ProgressBar value={progressValue} color={theme.accent} trackColor="rgba(255,255,255,0.72)" height={10} />
           </View>
-          {relaxedMode ? (
+          {relaxedMode || isEndless ? (
             <View style={styles.relaxedPill}>
               <AppText variant="caption" color={Palette.inkSoft}>
                 {t('game.remaining', { count: hud.total - hud.placed })}
@@ -438,7 +496,7 @@ function GameLevel({ level, dailyKey }: { level: LevelDef; dailyKey?: string }) 
 
       <PauseModal
         visible={paused && !completionVisible}
-        levelTitle={isDaily ? t('daily.title') : localizedLevelName}
+        levelTitle={pauseTitle}
         themeName={localizedThemeName}
         accent={theme.accent}
         placed={hud.placed}
@@ -453,10 +511,25 @@ function GameLevel({ level, dailyKey }: { level: LevelDef; dailyKey?: string }) 
         result={result}
         level={level}
         themeName={localizedThemeName}
-        hasNext={!isDaily && nextLevelId !== null}
-        titleOverride={isDaily ? t('daily.completeTitle') : undefined}
+        hasNext={isEndless ? true : !isDaily && nextLevelId !== null}
+        nextLabel={isEndless ? t('endless.nextTray') : undefined}
+        titleOverride={
+          isEndless
+            ? t('endless.completeTitle', { tray: endless.run.tray + 1 })
+            : isDaily
+              ? t('daily.completeTitle')
+              : undefined
+        }
         subtitleOverride={
-          isDaily ? t('daily.completeSubtitle', { theme: localizedThemeName }) : undefined
+          isEndless
+            ? t('endless.completeSubtitle', {
+                theme: localizedThemeName,
+                cleared: endless.run.traysCleared + 1,
+                score: endless.run.totalScore + (result?.score ?? 0),
+              })
+            : isDaily
+              ? t('daily.completeSubtitle', { theme: localizedThemeName })
+              : undefined
         }
         footerNote={isDaily ? t('daily.completeBody') : undefined}
         onReplay={restart}
@@ -467,7 +540,7 @@ function GameLevel({ level, dailyKey }: { level: LevelDef; dailyKey?: string }) 
       <TimeUpModal
         visible={failed && !completionVisible}
         levelId={level.id}
-        levelTitle={isDaily ? t('daily.title') : localizedLevelName}
+        levelTitle={pauseTitle}
         subtitleOverride={
           isDaily ? t('daily.completeSubtitle', { theme: localizedThemeName }) : undefined
         }
