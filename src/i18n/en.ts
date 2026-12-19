@@ -98,6 +98,8 @@ export const en = {
     'Tighter snap, 25% shorter timer and 2 hints per level — forces Relaxed Mode off',
   'settings.challengeA11y': 'Challenge mode',
   'game.challengeBadge': 'CHALLENGE',
+  'game.challengeEndNote':
+    'Challenge run saved separately. Normal progress is unchanged — replay or finish levels in Normal to unlock more.',
   'game.challengeNote':
     'Saved to Challenge records — Normal stars and records stay untouched.',
   'game.hintCapReached': 'Challenge mode allows {cap} hints per level',
