@@ -384,6 +384,62 @@ cannot parse — ML-DSA KeyFactory unavailable). Device: Redmi 12 `23053RN02A`, 
   signature, so migrating back to a future Play build requires export → uninstall →
   install Play build → import.
 
+### TODO-021/025/027/028/029 device QA — Redmi 12 (2026-12-19, QA release APK 1.0.3)
+
+Build under test: `SNAPPIO_QA_RELEASE=1` release QA APK (debug-key signed, versionName
+1.0.3 / versionCode 4, 69-level build), Redmi 12 `23053RN02A`, Android 15, 1080×2460 @
+440 dpi, app language EN (device locale vi-VN), `font_scale` 1.0. Fixture loaded through
+the debug build's `run-as` DB (levels 1–60 completed: L1 1★, L2–60 3★ = 178★,
+`tutorialSeen`; settings v2 `relaxedMode:false`, no nudge flag, `language:"en"`), then
+`adb install -r` swapped to the QA release APK (same debug cert) preserving data.
+
+- **TODO-025 nudge**: first Normal Time's Up (Level 61, 0/6, 35 s floor) showed
+  `Time's up!`, `Prefer no timer?`, the body copy and `Try Relaxed Mode` / `Try Again` /
+  `Home`. Accepting retried L61 in Relaxed (`6 to go`, no countdown) and saved settings
+  v3 `{relaxedMode:true, relaxedNudgeSeen:true, language:"en"}`; L61 completed 3★ clean.
+  Settings showed the Relaxed switch `checked=true`; toggling it off saved
+  `checked=false`. The next Normal Time's Up (Level 62) showed only `Try Again` / `Home`
+  with no nudge prompt. VI copy at `font_scale 1.5` (L60 Time Up) fit the screen with
+  localized title/body/buttons.
+- **TODO-029 curve**: Normal countdowns captured: L1 ~1:30, L30 ~1:01, L31 ~1:00,
+  L60/L61 0:35 floor. Clean 3★ completions on Normal L30 (8 items), L31 (6 items) and
+  L60 (8 items); Relaxed L1 (`5 to go`), L30 (`8 to go`), L31 (`6 to go`) and L60
+  (`8 to go`) showed no countdown, with L30/L31/L60 completed clean 3★. L60 tolerance
+  0.32: dropping item 0 at 0.38 world units off its own target was rejected (`0/8`
+  stayed) while the exact target snapped (`1/8`). Order twist L61 showed the
+  `Snap items in order 1 → 6` tip and order hint.
+- **TODO-027 stars/empty drops**: Relaxed L1 with one empty-table drop: item sprang
+  back, `0/5` / `5 to go` stayed, completion reported Moves 6 (5 snaps + 1 miss),
+  Hints 0, 2★ `NICE WORK!` (not 3★). A clean L1 run next reported Moves 5, 3★
+  `PERFECT!`. DB: L1 saved stars 1★ → 2★ → 3★, and a later dirty run (2★) kept the
+  saved 3★ with clean best score 558 / best moves 5 / best time 9.3 s (no downgrade).
+  Relaxed L60 off-target drop: Moves 9 (8 snaps + 1 miss), 2★. Mistake SFX/haptic uses
+  the existing wrong SFX + warning haptic path (code/unit tested; not listened to by
+  ear).
+- **TODO-028 lookalike/duplicate**: Relaxed L33 Master Mechanic (Wrench 1/2 +
+  Paintbrush/Flat Brush) and L57 Snowed In (Mug 1/2 + Book/Open Book): hints resolved
+  `wrench 1` / `wrench 2` and `mug 1` / `mug 2`; dragging a duplicate or lookalike onto
+  its twin's cutout was rejected (progress stayed `1/8` / `0/8`); every duplicate and
+  lookalike snapped to its own cutout; both levels reached completion (`Level 33
+  Complete` and `Level 57 Complete`, 10 moves, 2 hints each). Numbered labels EN+VI and
+  all 5 modified levels are covered by layout/content tests. Store copy quotes 69
+  levels / 23 rooms (the task's 60/20 note predates the 60→69 pack) and
+  `content-consistency.test.ts` enforces the current counts.
+- **TODO-021 Zen Endless**: Home card (`No timer · a fresh tray every time, 5 to 8
+  items`) → `Start a calm run` opened `Zen Endless · Tray 1` (`0/5`, `5 to go`, no
+  countdown). Cleared 3 consecutive trays with `Next Tray`: Tray 1 Beach Vacation
+  (5 items, 3★, 558 pts, `Run: 1 trays · 558 pts`); Tray 2 Weekend Market (6 items, 3★,
+  +658 = `Run: 2 trays · 1216 pts`); Tray 3 Cozy Library (7 items, 1 hint + 1 rejected
+  empty-table drop → Moves 8, Hints 1, 2★ `NICE WORK!`, 723 pts, `Run: 3 trays · 1939
+  pts`). Tray 4 Picnic Setup capped at `0/8` (`8 to go`). Pause/Resume showed
+  `Cozy Library · Zen Endless · Tray 3` / `0/7`; backgrounding (HOME then relaunch)
+  auto-paused with the same modal; Restart reset to `0/7` on the same tray; idling 42 s
+  on Tray 1 never triggered a Time's Up. SQLite `catalystLocalStorage` values for
+  `snappio:progress:v1` and `snappio:settings:v1` were byte-identical before/after the
+  run with no new keys; Home stayed `183/207`, `61/69`; leaving and re-entering started
+  a fresh Tray 1 (`0/5`). Endless reuses the same FlatBoard/audio/haptics/Reduce Motion
+  path as story levels (`motion-plan.test.ts` + shared screen code).
+
 ## 6. Known limitations
 
 - **Single physical device tested**: Redmi 12 (Android 15, 1080×2460); thermal/battery,

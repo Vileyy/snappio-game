@@ -1,12 +1,12 @@
 +++
 id = "TODO-027"
 title = "Tighten star and hint rules and count empty-table drops as mistakes"
-status = "wip"
+status = "done"
 prio = "P5"
 bucket = "Correctness"
 area = "Scoring"
 agent = "Vileyy"
-commit = "WIP"
+commit = "835bd51"
 created = "2026-12-17"
 updated = "2026-12-19"
 +++
@@ -21,18 +21,18 @@ and rewards careful play, without adding new controls.
 
 ## Acceptance criteria
 
-- [ ] **AC-1 —** Document and implement tightened star thresholds, e.g. 3★ = 0 hints and
+- [x] **AC-1 —** Document and implement tightened star thresholds, e.g. 3★ = 0 hints and
       0 mistakes (including empty-table drops); 2★ = 0 hints and ≤1 mistake, or ≤1 hint
       and 0 mistakes; 1★ = completed otherwise. Exact table must be encoded in pure
       engine and reflected in docs.
-- [ ] **AC-2 —** Dropping on empty table counts as a mistake (and still increments moves)
+- [x] **AC-2 —** Dropping on empty table counts as a mistake (and still increments moves)
       consistently in session state, score and star calculation; wrong-target and
       ignored/invalid drops keep current defined behavior; order-twist out-of-order
       rejection still counts as one mistake as before.
-- [ ] **AC-3 —** Score formula stays coherent with existing minimum/accuracy/hint/mistake
+- [x] **AC-3 —** Score formula stays coherent with existing minimum/accuracy/hint/mistake
       terms and is covered by pure tests for boundary cases (0/1 hints, 0/1/2/3
       mistakes, empty drops, best-star merge never downgrades saved stars).
-- [ ] **AC-4 —** `GAME_DESIGN.md` scoring/stars section and any tests/fixtures updated;
+- [x] **AC-4 —** `GAME_DESIGN.md` scoring/stars section and any tests/fixtures updated;
       device QA verifies empty drop shows mistake feedback and prevents 3★.
 
 ## Notes

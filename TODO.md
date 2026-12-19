@@ -2,17 +2,7 @@
 
 # SNAPPIO roadmap
 
-_Generated 2026-12-19 · 30 tasks: 5 in progress · 5 open · 20 done_
-
-## In progress (5)
-
-| ID       | Prio | Bucket       | Title                                                               | Agent  | Since      |
-| -------- | ---- | ------------ | ------------------------------------------------------------------- | ------ | ---------- |
-| TODO-021 | P5   | Architecture | Add Zen Endless tray mode with random generated levels              | Vileyy | 2026-12-19 |
-| TODO-025 | P5   | Hardening    | Soften first time-up with a Relaxed Mode nudge                      | Vileyy | 2026-12-19 |
-| TODO-027 | P5   | Correctness  | Tighten star and hint rules and count empty-table drops as mistakes | Vileyy | 2026-12-19 |
-| TODO-028 | P5   | Architecture | Add lookalike and duplicate-item difficulty levels                  | Vileyy | 2026-12-19 |
-| TODO-029 | P5   | Architecture | Rebalance late-game difficulty curve levels 31–60                   | Vileyy | 2026-12-19 |
+_Generated 2026-12-19 · 30 tasks: 5 open · 25 done_
 
 ## Open (5)
 
@@ -24,7 +14,7 @@ _Generated 2026-12-19 · 30 tasks: 5 in progress · 5 open · 20 done_
 | TODO-024 | P3   | Architecture | Progression | Add achievements and play-stats derived from progress                               |
 | TODO-030 | P3   | Architecture | Gameplay    | Add time-attack speed medals and escalating Daily/Endless difficulty                |
 
-## Done (20)
+## Done (25)
 
 | ID       | Prio | Bucket       | Title                                                                           | Commit  |
 | -------- | ---- | ------------ | ------------------------------------------------------------------------------- | ------- |
@@ -43,6 +33,11 @@ _Generated 2026-12-19 · 30 tasks: 5 in progress · 5 open · 20 done_
 | TODO-015 | P5   | Cleanup      | Remove leftover expo-gl config and 3D-era comments                              | c86a2ed |
 | TODO-018 | P5   | Architecture | Add Tidy Album with room stamps and theme blurbs                                | 02ad788 |
 | TODO-019 | P5   | Cleanup      | Add per-theme snap sound and haptic variation                                   | 02ad788 |
+| TODO-021 | P5   | Architecture | Add Zen Endless tray mode with random generated levels                          | 8cbdd1b |
+| TODO-025 | P5   | Hardening    | Soften first time-up with a Relaxed Mode nudge                                  | b974877 |
+| TODO-027 | P5   | Correctness  | Tighten star and hint rules and count empty-table drops as mistakes             | 835bd51 |
+| TODO-028 | P5   | Architecture | Add lookalike and duplicate-item difficulty levels                              | df64e63 |
+| TODO-029 | P5   | Architecture | Rebalance late-game difficulty curve levels 31–60                               | 1069f0b |
 | TODO-011 | P4   | Architecture | Add Daily Tidy seeded challenge with streak                                     | 52fd2a2 |
 | TODO-012 | P4   | Architecture | Add localization support and Vietnamese strings                                 | 7cc3e95 |
 | TODO-013 | P4   | Architecture | Add progress backup export and import                                           | 420c99e |
