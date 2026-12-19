@@ -24,7 +24,11 @@
    Pausing (button, back or backgrounding) freezes the countdown. **Relaxed Mode**
    (Settings → Play, off by default) disables the countdown and Time's Up modal; the HUD
    swaps the timer for a calm "N to go" pill. Scoring, hints, mistakes and stars do not
-   depend on time, so they behave exactly the same in both modes.
+   depend on time, so they behave exactly the same in both modes. The first Time's Up
+   while the timer is on also offers a one-tap "Try Relaxed Mode" nudge (EN + VI) that
+   enables Relaxed Mode, persists the choice and retries the level without a countdown.
+   The nudge is shown at most once (`relaxedNudgeSeen`, persisted); Try Again / Home
+   dismiss it and keep the timed default.
 7. When the last object snaps, the completion modal shows stars (popping in one by one
    with chimes), score, moves, time and hints. Choose **Next Level**, **Replay** or
    **Home**.
@@ -155,9 +159,10 @@ auto-complete objects.
 - Saved: per-level completed, stars, best score, best moves, best time, times played;
   total stars shown on Home, Levels and Settings.
 - Settings: music on/off + volume, SFX on/off + volume, haptics on/off, Relaxed Mode,
-  language (`system` / `en` / `vi`) — v2 payload, v1 saves migrate with
-  `relaxedMode: false` and language `system`. Reset Progress requires confirmation and
-  keeps settings.
+  Relaxed nudge seen flag, language (`system` / `en` / `vi`) — v3 payload. v1 saves
+  migrate with `relaxedMode: false`, language `system` and the nudge unshown; v2 saves
+  gain `relaxedNudgeSeen: false`. Reset Progress requires confirmation and keeps
+  settings.
 - Per-theme sound/haptics come from `src/game/levels/themeAudio.ts` (4 surface profiles:
   wood, ceramic, fabric, airy; see `AUDIO_GUIDE.md`). Chapters and Tidy Album are pure
   derivations of progress — no new saved fields.

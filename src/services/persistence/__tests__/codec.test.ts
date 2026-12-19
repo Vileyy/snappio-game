@@ -3,7 +3,14 @@ import { describe, expect, test } from 'bun:test';
 import { PROGRESS_VERSION } from '@/game/constants';
 import { createDefaultProgress } from '@/game/engine/progression';
 
-import { DEFAULT_SETTINGS, parseProgress, parseSettings, serializeProgress, serializeSettings } from '../codec';
+import {
+  DEFAULT_SETTINGS,
+  parseProgress,
+  parseSettings,
+  serializeProgress,
+  serializeSettings,
+  shouldOfferRelaxedNudge,
+} from '../codec';
 
 const validLevel = {
   completed: true,
@@ -80,12 +87,13 @@ describe('settings codec', () => {
     expect(parsed.hapticsEnabled).toBe(DEFAULT_SETTINGS.hapticsEnabled);
   });
 
-  test('round-trips relaxedMode on v2 settings', () => {
-    const settings = { ...DEFAULT_SETTINGS, relaxedMode: true, sfxVolume: 0.4 };
+  test('round-trips relaxedMode and the nudge flag on v3 settings', () => {
+    const settings = { ...DEFAULT_SETTINGS, relaxedMode: true, relaxedNudgeSeen: true, sfxVolume: 0.4 };
     const parsed = parseSettings(serializeSettings(settings));
     expect(parsed.relaxedMode).toBe(true);
+    expect(parsed.relaxedNudgeSeen).toBe(true);
     expect(parsed.sfxVolume).toBe(0.4);
-    expect(parsed.version).toBe(2);
+    expect(parsed.version).toBe(3);
   });
 
   test('migrates v1 settings without relaxedMode, preserving saved values', () => {
@@ -98,13 +106,36 @@ describe('settings codec', () => {
       hapticsEnabled: false,
     };
     const parsed = parseSettings(JSON.stringify(v1));
-    expect(parsed).toEqual({ ...v1, version: 2, relaxedMode: false, language: 'system' });
+    expect(parsed).toEqual({
+      ...v1,
+      version: 3,
+      relaxedMode: false,
+      relaxedNudgeSeen: false,
+      language: 'system',
+    });
   });
 
-  test('defaults relaxedMode safely on corrupt values inside v2 payloads', () => {
-    const raw = JSON.stringify({ ...DEFAULT_SETTINGS, relaxedMode: 'yes' });
+  test('migrates v2 settings with a fresh, unshown nudge flag', () => {
+    const v2 = { ...DEFAULT_SETTINGS, version: 2, relaxedMode: true };
+    const parsed = parseSettings(JSON.stringify(v2));
+    expect(parsed.version).toBe(3);
+    expect(parsed.relaxedMode).toBe(true);
+    expect(parsed.relaxedNudgeSeen).toBe(false);
+  });
+
+  test('defaults relaxedMode and nudge flag safely on corrupt values', () => {
+    const raw = JSON.stringify({ ...DEFAULT_SETTINGS, relaxedMode: 'yes', relaxedNudgeSeen: 'yes' });
     expect(parseSettings(raw).relaxedMode).toBe(false);
+    expect(parseSettings(raw).relaxedNudgeSeen).toBe(false);
     expect(parseSettings(JSON.stringify({ version: 2 })).relaxedMode).toBe(false);
+    expect(parseSettings(JSON.stringify({ version: 2 })).relaxedNudgeSeen).toBe(false);
+  });
+
+  test('offers the Relaxed nudge only once while the timer is on', () => {
+    expect(shouldOfferRelaxedNudge({ relaxedMode: false, relaxedNudgeSeen: false })).toBe(true);
+    expect(shouldOfferRelaxedNudge({ relaxedMode: false, relaxedNudgeSeen: true })).toBe(false);
+    expect(shouldOfferRelaxedNudge({ relaxedMode: true, relaxedNudgeSeen: false })).toBe(false);
+    expect(shouldOfferRelaxedNudge({ relaxedMode: true, relaxedNudgeSeen: true })).toBe(false);
   });
 
   test('round-trips language preference and rejects invalid values', () => {

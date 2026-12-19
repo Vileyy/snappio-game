@@ -109,7 +109,25 @@ describe('progress backup', () => {
     expect(result.snapshot.settings.musicVolume).toBe(1);
     expect(result.snapshot.settings.sfxVolume).toBe(0);
     expect(result.snapshot.settings.relaxedMode).toBe(false);
+    expect(result.snapshot.settings.relaxedNudgeSeen).toBe(false);
     expect(result.snapshot.settings.language).toBe('system');
+  });
+
+  test('accepts v2 settings payloads and adds the default nudge flag', () => {
+    const v2 = { ...settings, version: 2 };
+    delete (v2 as Partial<typeof v2>).relaxedNudgeSeen;
+    const raw = JSON.stringify({
+      format: BACKUP_FORMAT,
+      version: BACKUP_VERSION,
+      progress,
+      settings: v2,
+    });
+    const result = parseBackup(raw);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.snapshot.settings.version).toBe(SETTINGS_VERSION);
+    expect(result.snapshot.settings.relaxedMode).toBe(true);
+    expect(result.snapshot.settings.relaxedNudgeSeen).toBe(false);
   });
 
   test('rejects corrupt, wrong-format, future-version and incomplete backups', () => {

@@ -62,6 +62,7 @@ export default function SettingsScreen() {
     sfxVolume: settings.sfxVolume,
     hapticsEnabled: settings.hapticsEnabled,
     relaxedMode: settings.relaxedMode,
+    relaxedNudgeSeen: settings.relaxedNudgeSeen,
     language: settings.language,
   });
 

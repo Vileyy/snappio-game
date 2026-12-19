@@ -35,6 +35,7 @@ import { Palette, Radius, Shadows } from '@/constants/theme';
 import { useT } from '@/i18n/useTranslation';
 import { audioManager } from '@/services/audio/audio-manager';
 import { haptics } from '@/services/haptics';
+import { shouldOfferRelaxedNudge } from '@/services/persistence/codec';
 import { useDailyStore } from '@/stores/daily.store';
 import { useProgressStore } from '@/stores/progress.store';
 import { useSettingsStore } from '@/stores/settings.store';
@@ -111,6 +112,9 @@ function GameLevel({ level, dailyKey }: { level: LevelDef; dailyKey?: string }) 
   const markTutorialSeen = useProgressStore((s) => s.markTutorialSeen);
   const tutorialSeen = progress.tutorialSeen === true;
   const relaxedMode = useSettingsStore((s) => s.relaxedMode);
+  const relaxedNudgeSeen = useSettingsStore((s) => s.relaxedNudgeSeen);
+  const setRelaxedMode = useSettingsStore((s) => s.setRelaxedMode);
+  const setRelaxedNudgeSeen = useSettingsStore((s) => s.setRelaxedNudgeSeen);
   const nextLevelId = isDaily ? null : getNextLevelId(progress, level.id, TOTAL_LEVELS);
 
   const ordered = isOrderTwist(level);
@@ -130,6 +134,7 @@ function GameLevel({ level, dailyKey }: { level: LevelDef; dailyKey?: string }) 
   const [result, setResult] = useState<LevelResult | null>(null);
   const [completionVisible, setCompletionVisible] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [relaxedNudge, setRelaxedNudge] = useState(false);
   const [timerKey, setTimerKey] = useState(0);
   const [hintLabel, setHintLabel] = useState<string | null>(null);
   const [hintObjectId, setHintObjectId] = useState<string | null>(null);
@@ -175,6 +180,7 @@ function GameLevel({ level, dailyKey }: { level: LevelDef; dailyKey?: string }) 
     lastSelectedRef.current = null;
     setTimerKey((k) => k + 1);
     setFailed(false);
+    setRelaxedNudge(false);
     setResult(null);
     setCompletionVisible(false);
     setHintLabel(null);
@@ -283,9 +289,18 @@ function GameLevel({ level, dailyKey }: { level: LevelDef; dailyKey?: string }) 
     setHintLabel(null);
     setHintObjectId(null);
     setFailed(true);
+    if (shouldOfferRelaxedNudge({ relaxedMode, relaxedNudgeSeen })) {
+      setRelaxedNudge(true);
+      setRelaxedNudgeSeen(true);
+    }
     audioManager.playSfx('wrong');
     haptics.warning();
-  }, [clearHintTimer, relaxedMode]);
+  }, [clearHintTimer, relaxedMode, relaxedNudgeSeen, setRelaxedNudgeSeen]);
+
+  const acceptRelaxedNudge = useCallback(() => {
+    setRelaxedMode(true);
+    restart();
+  }, [restart, setRelaxedMode]);
 
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -458,6 +473,8 @@ function GameLevel({ level, dailyKey }: { level: LevelDef; dailyKey?: string }) 
         }
         placed={hud.placed}
         total={hud.total}
+        relaxedNudge={relaxedNudge}
+        onRelaxed={acceptRelaxedNudge}
         onRetry={restart}
         onHome={goHome}
       />

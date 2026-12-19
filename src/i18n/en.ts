@@ -150,6 +150,10 @@ export const en = {
   'game.levelSubtitle': 'Level {id} · {title}',
   'game.timeUpBody': 'You organized {placed} of {total} items. Give it another go!',
   'game.tryAgain': 'Try Again',
+  'game.relaxedNudgeTitle': 'Prefer no timer?',
+  'game.relaxedNudgeBody':
+    'Relaxed Mode removes the countdown. Stars, hints and mistakes work exactly the same.',
+  'game.relaxedNudgeAction': 'Try Relaxed Mode',
 
   'tutorial.drag': 'Drag each item into its matching cutout',
   'tutorial.hint': 'Stuck? Tap Hint for a glowing nudge',
