@@ -2,13 +2,18 @@
 
 # Snappio roadmap
 
-_Generated 2026-12-19 · 30 tasks: 5 open · 25 done_
+_Generated 2026-12-19 · 30 tasks: 1 in progress · 4 open · 25 done_
 
-## Open (5)
+## In progress (1)
+
+| ID       | Prio | Bucket       | Title                                                               | Agent  | Since      |
+| -------- | ---- | ------------ | ------------------------------------------------------------------- | ------ | ---------- |
+| TODO-022 | P4   | Architecture | Expand twist variety with hidden-silhouette and limited-tray twists | Vileyy | 2026-12-19 |
+
+## Open (4)
 
 | ID       | Prio | Bucket       | Area        | Title                                                                               |
 | -------- | ---- | ------------ | ----------- | ----------------------------------------------------------------------------------- |
-| TODO-022 | P4   | Architecture | Gameplay    | Expand twist variety with hidden-silhouette and limited-tray twists                 |
 | TODO-023 | P4   | Architecture | Progression | Give stars a long-term use with unlockable tray palettes and stickers               |
 | TODO-026 | P4   | Architecture | Gameplay    | Add optional Hard Challenge mode with tighter snap, shorter timer and limited hints |
 | TODO-024 | P3   | Architecture | Progression | Add achievements and play-stats derived from progress                               |

@@ -1,14 +1,14 @@
 +++
 id = "TODO-022"
 title = "Expand twist variety with hidden-silhouette and limited-tray twists"
-status = "open"
+status = "wip"
 prio = "P4"
 bucket = "Architecture"
 area = "Gameplay"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-17"
-updated = "2026-12-17"
+updated = "2026-12-19"
 +++
 # TODO-022 · Expand twist variety with hidden-silhouette and limited-tray twists
 
