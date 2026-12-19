@@ -48,10 +48,20 @@ import { haptics } from '@/services/haptics';
 import { useDailyStore } from '@/stores/daily.store';
 import { useProgressStore } from '@/stores/progress.store';
 import { useSettingsStore } from '@/stores/settings.store';
-import type { LanguagePreference, SettingsData } from '@/types/game';
+import type {
+  LanguagePreference,
+  MusicTrackPreference,
+  SettingsData,
+} from '@/types/game';
 
 const APP_VERSION = '1.0.4';
 const LANGUAGE_OPTIONS: LanguagePreference[] = ['system', 'en', 'vi'];
+const MUSIC_TRACK_OPTIONS: MusicTrackPreference[] = [
+  'auto',
+  'calm',
+  'cozy',
+  'bright',
+];
 
 export default function SettingsScreen() {
   const router = useRouter();
@@ -96,6 +106,7 @@ export default function SettingsScreen() {
   const currentSettings = (): SettingsData => ({
     version: settings.version,
     musicEnabled: settings.musicEnabled,
+    musicTrack: settings.musicTrack,
     sfxEnabled: settings.sfxEnabled,
     musicVolume: settings.musicVolume,
     sfxVolume: settings.sfxVolume,
@@ -459,6 +470,53 @@ export default function SettingsScreen() {
                 />
               </View>
             )}
+            <View style={styles.sliderWrap}>
+              <AppText variant="caption" color={Palette.inkSoft}>
+                {t('settings.musicTrackTitle')}
+              </AppText>
+              <AppText
+                variant="caption"
+                color={Palette.inkSoft}
+                style={{ lineHeight: 16, marginTop: 1 }}
+              >
+                {t('settings.musicTrackSubtitle')}
+              </AppText>
+              <View
+                style={styles.trackRow}
+                accessibilityLabel={t('settings.musicTrackA11y')}
+              >
+                {MUSIC_TRACK_OPTIONS.map((option) => {
+                  const selected = settings.musicTrack === option;
+                  const label = t(`musicTrack.${option}`);
+                  return (
+                    <Pressable
+                      key={option}
+                      onPress={() => {
+                        settings.setMusicTrack(option);
+                        haptics.light();
+                        if (settings.musicEnabled) audioManager.playSfx('tap');
+                      }}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected }}
+                      accessibilityLabel={label}
+                      style={({ pressed }) => [
+                        styles.trackOption,
+                        selected && styles.trackOptionSelected,
+                        pressed && { opacity: 0.8 },
+                      ]}
+                    >
+                      <AppText
+                        variant="caption"
+                        color={selected ? Palette.coralDark : Palette.ink}
+                        style={styles.trackOptionText}
+                      >
+                        {label}
+                      </AppText>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
 
             <View style={styles.divider} />
 
@@ -988,6 +1046,30 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 2,
   },
+  trackRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+    marginTop: 6,
+  },
+  trackOption: {
+    flexGrow: 1,
+    flexBasis: '47%',
+    minHeight: 42,
+    borderRadius: Radius.pill,
+    borderWidth: 1.5,
+    borderColor: Palette.creamDeep,
+    backgroundColor: Palette.cream,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  trackOptionSelected: {
+    backgroundColor: Palette.coralSoft,
+    borderColor: Palette.coral,
+  },
+  trackOptionText: { fontWeight: '700', textAlign: 'center', lineHeight: 16 },
   divider: {
     height: 1,
     backgroundColor: Palette.creamDeep,

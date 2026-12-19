@@ -140,9 +140,13 @@ export interface WeeklyProgress {
   badges: string[];
 }
 
+export type MusicTrackPreference = 'auto' | 'calm' | 'cozy' | 'bright';
+
 export interface SettingsData {
   version: number;
   musicEnabled: boolean;
+  /** Manual background-track override; `auto` follows screen/mode context. */
+  musicTrack: MusicTrackPreference;
   sfxEnabled: boolean;
   musicVolume: number;
   sfxVolume: number;

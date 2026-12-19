@@ -112,7 +112,12 @@ interruptionMode: 'doNotMix', allowsRecording: false })`, then create the single
 ## 4. Settings integration
 
 `src/stores/settings.store.ts` persists `musicEnabled`, `sfxEnabled`, `musicVolume`,
-`sfxVolume` (0–1, 5% steps in the UI) and notifies the audio manager on every change.
+`sfxVolume` (0–1, 5% steps in the UI), `musicTrack` (`auto` default or a fixed
+`calm`/`cozy`/`bright` override chosen in Settings → Sound → Background track) and
+notifies the audio manager on every change. Manual selection overrides the contextual
+`setMusicTrack` choices from Home/game screens and applies/persists immediately; choosing
+Auto returns control to the contextual selector (calm on Home). Legacy saves without
+`musicTrack` load with `auto`.
 Verified behaviors: toggling music off pauses immediately and hides its volume slider;
 toggling on restarts the loop; SFX off silences all effects immediately; enabling SFX
 plays a confirmation tap; volume changes apply live; settings restore after app restart.

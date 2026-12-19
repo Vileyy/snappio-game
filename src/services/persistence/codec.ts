@@ -18,16 +18,24 @@ import {
 } from '@/game/unlockables';
 import type {
   LanguagePreference,
+  MusicTrackPreference,
   LevelProgress,
   ProgressData,
   SettingsData,
 } from '@/types/game';
 
 const LANGUAGES: readonly LanguagePreference[] = ['system', 'en', 'vi'];
+const MUSIC_TRACKS: readonly MusicTrackPreference[] = [
+  'auto',
+  'calm',
+  'cozy',
+  'bright',
+];
 
 export const DEFAULT_SETTINGS: SettingsData = {
   version: SETTINGS_VERSION,
   musicEnabled: true,
+  musicTrack: 'auto',
   sfxEnabled: true,
   musicVolume: 0.6,
   sfxVolume: 0.85,
@@ -206,6 +214,11 @@ export function parseSettings(raw: string | null | undefined): SettingsData {
   const language = LANGUAGES.includes(parsed.language as LanguagePreference)
     ? (parsed.language as LanguagePreference)
     : DEFAULT_SETTINGS.language;
+  const musicTrack = MUSIC_TRACKS.includes(
+    parsed.musicTrack as MusicTrackPreference,
+  )
+    ? (parsed.musicTrack as MusicTrackPreference)
+    : DEFAULT_SETTINGS.musicTrack;
   const challengeMode =
     typeof parsed.challengeMode === 'boolean'
       ? parsed.challengeMode
@@ -216,6 +229,7 @@ export function parseSettings(raw: string | null | undefined): SettingsData {
       : DEFAULT_SETTINGS.relaxedMode;
   return {
     version: SETTINGS_VERSION,
+    musicTrack,
     musicEnabled:
       typeof parsed.musicEnabled === 'boolean'
         ? parsed.musicEnabled
