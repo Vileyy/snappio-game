@@ -2,7 +2,17 @@
 
 # Snappio roadmap
 
-_Generated 2026-12-19 · 30 tasks: 0 open · 30 done_
+_Generated 2026-12-19 · 35 tasks: 5 open · 30 done_
+
+## Open (5)
+
+| ID       | Prio | Bucket       | Area              | Title                                                               |
+| -------- | ---- | ------------ | ----------------- | ------------------------------------------------------------------- |
+| TODO-031 | P5   | Architecture | Audio             | Refresh the soundtrack with multiple varied original tracks         |
+| TODO-032 | P5   | Architecture | Gameplay feedback | Polish snap and missed-drag feel with stronger juice and feedback   |
+| TODO-033 | P4   | Architecture | Gameplay          | Add an optional limited-tray twist for Challenge, Daily and Endless |
+| TODO-034 | P4   | Architecture | Retention         | Add a weekly seeded challenge with a short-term goal and badge      |
+| TODO-035 | P4   | Architecture | Retention         | Add daily goals derived from Daily Tidy and Album progress          |
 
 ## Done (30)
 
