@@ -19,7 +19,7 @@
    - **Empty table area** → quiet return, moves +1, counted as a mistake (wrong-drop
      sound + haptic).
 6. Each level has a countdown by default (HUD beside the progress bar): 90 s on Level 1,
-   −1 s per level, floored at 45 s. It turns coral in the final 10 s. Running out of time
+   −1 s per level, floored at 35 s from Level 56. It turns coral in the final 10 s. Running out of time
    fails the attempt: the **Time's Up** modal shows organized count with Try Again / Home.
    Pausing (button, back or backgrounding) freezes the countdown. **Relaxed Mode**
    (Settings → Play, off by default) disables the countdown and Time's Up modal; the HUD
@@ -46,8 +46,19 @@
 ## Levels & themes
 
 69 data-driven levels: 23 themes × 3 levels. Levels 1–30 ramp 5 → 6–7 → 8 objects at
-default tolerance; levels 31–69 use 6 → 7 → 8 objects with progressively tighter drop
-tolerance (0.56 → 0.41 floor, default 0.62).
+default tolerance 0.62; levels 31–69 use 6 → 7 → 8 objects with a tighter drop tolerance
+curve: 0.56 at Level 31, −0.05 every 5 levels, floored at 0.32 from Level 56
+(`toleranceForLevel` in `levels.ts`). The countdown is 90 s − 1 s per level, floored at
+35 s from Level 56, so late rooms combine tighter snaps with less time.
+
+| Levels | Items | Drop tolerance | Countdown |
+| --- | --- | --- | --- |
+| 1 | 5 | 0.62 | 90 s |
+| 30 | 8 | 0.62 | 61 s |
+| 31–35 | 6 | 0.56 | 60–56 s |
+| 36–55 | 6–7 | 0.51 → 0.36 (−0.05 / 5 levels) | 55–36 s |
+| 56–60 | 7–8 | 0.32 floor | 35 s floor |
+| 61–69 | 6–8 | 0.32 floor | 35 s floor |
 
 ### Daily Tidy
 
@@ -80,12 +91,13 @@ tolerance (0.56 → 0.41 floor, default 0.62).
 
 ### Order-twist levels
 
-Four levels across different rooms carry `twist: { kind: 'order' }` in `levels.ts`:
-Level 16 (Travel Packing), 26 (Toy Room), 37 (Café Counter) and 46 (Science Lab).
+Seven levels across different rooms carry `twist: { kind: 'order' }` in `levels.ts`:
+Level 16 (Travel Packing), 26 (Toy Room), 37 (Café Counter), 46 (Science Lab),
+55 (Winter Cabin), 61 (Cozy Library) and 67 (Pantry Shelf).
 Slots show numbered badges 1→N; items must be snapped in slot order. Dropping an item
 out of order (even on its own slot) is rejected as a mistake, hints always point at the
 next required item ("Next up: … goes in slot N"), and scoring, stars, tolerance and
-completion are unchanged. The other 65 levels keep free-order drag & snap.
+completion are unchanged. The other 62 levels keep free-order drag & snap.
 
 | # | Theme | Levels | Identity | Items (shared across the room's 3 levels) |
 | --- | --- | --- | --- | --- |
