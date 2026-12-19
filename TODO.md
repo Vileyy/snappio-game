@@ -2,9 +2,9 @@
 
 # Snappio roadmap
 
-_Generated 2026-12-19 · 35 tasks: 4 in progress · 1 open · 30 done_
+_Generated 2026-12-19 · 35 tasks: 5 in progress · 0 open · 30 done_
 
-## In progress (4)
+## In progress (5)
 
 | ID       | Prio | Bucket       | Title                                                               | Agent  | Since      |
 | -------- | ---- | ------------ | ------------------------------------------------------------------- | ------ | ---------- |
@@ -12,12 +12,7 @@ _Generated 2026-12-19 · 35 tasks: 4 in progress · 1 open · 30 done_
 | TODO-032 | P5   | Architecture | Polish snap and missed-drag feel with stronger juice and feedback   | Vileyy | 2026-12-19 |
 | TODO-033 | P4   | Architecture | Add an optional limited-tray twist for Challenge, Daily and Endless | Vileyy | 2026-12-19 |
 | TODO-034 | P4   | Architecture | Add a weekly seeded challenge with a short-term goal and badge      | Vileyy | 2026-12-19 |
-
-## Open (1)
-
-| ID       | Prio | Bucket       | Area      | Title                                                      |
-| -------- | ---- | ------------ | --------- | ---------------------------------------------------------- |
-| TODO-035 | P4   | Architecture | Retention | Add daily goals derived from Daily Tidy and Album progress |
+| TODO-035 | P4   | Architecture | Add daily goals derived from Daily Tidy and Album progress          | Vileyy | 2026-12-19 |
 
 ## Done (30)
 

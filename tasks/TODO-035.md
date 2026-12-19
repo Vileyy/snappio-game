@@ -1,12 +1,12 @@
 +++
 id = "TODO-035"
 title = "Add daily goals derived from Daily Tidy and Album progress"
-status = "open"
+status = "wip"
 prio = "P4"
 bucket = "Architecture"
 area = "Retention"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-19"
 updated = "2026-12-19"
 +++
