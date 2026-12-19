@@ -3,12 +3,17 @@ import { create } from 'zustand';
 import { DEFAULT_SETTINGS } from '@/services/persistence/codec';
 import { saveSettings } from '@/services/persistence/storage';
 import { audioManager } from '@/services/audio/audio-manager';
-import type { LanguagePreference, SettingsData } from '@/types/game';
+import type {
+  LanguagePreference,
+  MusicTrackPreference,
+  SettingsData,
+} from '@/types/game';
 
 interface SettingsState extends SettingsData {
   hydrated: boolean;
   hydrate: (settings: SettingsData) => void;
   setMusicEnabled: (value: boolean) => void;
+  setMusicTrack: (value: MusicTrackPreference) => void;
   setSfxEnabled: (value: boolean) => void;
   setMusicVolume: (value: number) => void;
   setSfxVolume: (value: number) => void;
@@ -29,6 +34,7 @@ function pickData(state: SettingsState): SettingsData {
   return {
     version: state.version,
     musicEnabled: state.musicEnabled,
+    musicTrack: state.musicTrack,
     sfxEnabled: state.sfxEnabled,
     musicVolume: state.musicVolume,
     sfxVolume: state.sfxVolume,
@@ -60,6 +66,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
     audioManager.applySettings(settings);
   },
   setMusicEnabled: (value) => commit(set, get, { musicEnabled: value }),
+  setMusicTrack: (value) => commit(set, get, { musicTrack: value }),
   setSfxEnabled: (value) => commit(set, get, { sfxEnabled: value }),
   setMusicVolume: (value) => commit(set, get, { musicVolume: clamp01(value) }),
   setSfxVolume: (value) => commit(set, get, { sfxVolume: clamp01(value) }),

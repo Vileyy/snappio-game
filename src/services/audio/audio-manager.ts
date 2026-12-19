@@ -6,7 +6,12 @@ import {
 
 import { getThemeAudio } from '@/game/levels/themeAudio';
 import { MUSIC_TRACKS, type MusicTrackId } from '@/game/audio-plan';
-import type { SettingsData, SfxName, ThemeId } from '@/types/game';
+import type {
+  MusicTrackPreference,
+  SettingsData,
+  SfxName,
+  ThemeId,
+} from '@/types/game';
 
 const MUSIC_SOURCES: Record<MusicTrackId, number> = {
   calm: require('../../../assets/audio/main_loop.m4a') as number,
@@ -54,6 +59,7 @@ const MIN_REPLAY_MS = 40;
 class AudioManager {
   private musicPlayers = new Map<MusicTrackId, AudioPlayer>();
   private currentTrack: MusicTrackId = 'calm';
+  private musicPreference: MusicTrackPreference = 'auto';
   private sfx = new Map<SfxName, AudioPlayer>();
   private lastPlayed = new Map<SfxName, number>();
   private settings: SettingsData | null = null;
@@ -63,6 +69,8 @@ class AudioManager {
 
   async init(settings: SettingsData): Promise<void> {
     this.settings = { ...settings };
+    this.musicPreference = settings.musicTrack;
+    if (settings.musicTrack !== 'auto') this.currentTrack = settings.musicTrack;
     if (this.initialized) {
       this.applySettings(settings);
       return;
@@ -114,8 +122,14 @@ class AudioManager {
     return player;
   }
 
-  /** Switches the looping track without overlapping players; keeps play state. */
+  /** Contextual track requests are ignored while the user picked a manual track. */
   setMusicTrack(trackId: MusicTrackId): void {
+    if (this.musicPreference !== 'auto') return;
+    this.switchMusicTrack(trackId);
+  }
+
+  /** Switches the looping track without overlapping players; keeps play state. */
+  private switchMusicTrack(trackId: MusicTrackId): void {
     if (!MUSIC_TRACKS.includes(trackId) || trackId === this.currentTrack)
       return;
     try {
@@ -143,7 +157,14 @@ class AudioManager {
   }
 
   applySettings(settings: SettingsData): void {
+    const previousPreference = this.musicPreference;
+    this.musicPreference = settings.musicTrack;
     this.settings = { ...settings };
+    if (settings.musicTrack !== 'auto') {
+      this.switchMusicTrack(settings.musicTrack);
+    } else if (previousPreference !== 'auto') {
+      this.switchMusicTrack('calm');
+    }
     for (const player of this.musicPlayers.values()) {
       player.volume = this.musicTargetVolume();
     }

@@ -140,6 +140,7 @@ describe('settings codec', () => {
       challengeMode: false,
       relaxedNudgeSeen: false,
       language: 'system',
+      musicTrack: 'auto',
     });
   });
 
@@ -319,5 +320,42 @@ describe('challenge mode persistence', () => {
     expect(parsed.challengeLevels).toBeUndefined();
     expect(parsed.levels['1'].stars).toBe(2);
     expect(createDefaultProgress().challengeLevels).toBeUndefined();
+  });
+});
+
+describe('music track preference persistence', () => {
+  test('defaults to auto and round-trips manual tracks', () => {
+    expect(DEFAULT_SETTINGS.musicTrack).toBe('auto');
+    for (const track of ['auto', 'calm', 'cozy', 'bright'] as const) {
+      const parsed = parseSettings(
+        serializeSettings({ ...DEFAULT_SETTINGS, musicTrack: track }),
+      );
+      expect(parsed.musicTrack).toBe(track);
+    }
+    const legacy = parseSettings(
+      JSON.stringify({
+        version: 4,
+        musicEnabled: true,
+        sfxEnabled: true,
+        musicVolume: 0.6,
+        sfxVolume: 0.85,
+        hapticsEnabled: true,
+        relaxedMode: false,
+        challengeMode: false,
+        relaxedNudgeSeen: false,
+        language: 'vi',
+      }),
+    );
+    expect(legacy.musicTrack).toBe('auto');
+    expect(legacy.language).toBe('vi');
+  });
+
+  test('falls back to auto for corrupt or unknown musicTrack values', () => {
+    for (const bad of ['jazz', 42, null, { track: 'cozy' }]) {
+      const parsed = parseSettings(
+        JSON.stringify({ ...DEFAULT_SETTINGS, musicTrack: bad }),
+      );
+      expect(parsed.musicTrack).toBe('auto');
+    }
   });
 });
