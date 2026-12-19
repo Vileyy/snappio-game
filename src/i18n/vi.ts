@@ -14,6 +14,10 @@ export const vi: TranslationDictionary = {
   'splash.loading': 'SNAPPIO đang tải',
 
   'home.settings': 'Cài đặt',
+  'home.playShort': 'Chơi',
+  'home.navLevels': 'Màn chơi',
+  'home.navAlbum': 'Album · {stamps}/{total}',
+  'home.navAchievements': 'Thành tích',
   'home.achievementsButton': 'Thành tích & thống kê',
   'achievement.unlockedTitle': 'Mở khóa thành tích!',
   'achievement.more': '+{count} nữa',

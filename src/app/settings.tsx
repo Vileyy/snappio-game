@@ -18,6 +18,7 @@ import { ScreenBackground } from '@/components/common/ScreenBackground';
 import { ToggleSwitch } from '@/components/common/ToggleSwitch';
 import { VolumeSlider } from '@/components/common/VolumeSlider';
 import {
+  Fonts,
   Gradients,
   Palette,
   Radius,
@@ -314,15 +315,13 @@ export default function SettingsScreen() {
                       variant="caption"
                       color={unlocked ? Palette.ink : Palette.inkSoft}
                       style={{ fontWeight: '700', textAlign: 'center' }}
-                      numberOfLines={2}
                     >
                       {name}
                     </AppText>
                     <AppText
-                      variant="tiny"
+                      variant="caption"
                       color={selected ? Palette.coralDark : Palette.inkSoft}
-                      style={{ textAlign: 'center' }}
-                      numberOfLines={2}
+                      style={{ textAlign: 'center', lineHeight: 16 }}
                     >
                       {status}
                     </AppText>
@@ -341,7 +340,7 @@ export default function SettingsScreen() {
             >
               {t('settings.stickerSubtitle')}
             </AppText>
-            <View style={styles.cosmeticGrid}>
+            <View style={styles.stickerList}>
               {STICKERS.map((item) => {
                 const unlocked = isRequirementMet(item.requirement, unlocks);
                 const selected =
@@ -365,38 +364,52 @@ export default function SettingsScreen() {
                     accessibilityState={{ disabled: !unlocked, selected }}
                     accessibilityLabel={`${name}, ${status}`}
                     style={({ pressed }) => [
-                      styles.cosmeticOption,
+                      styles.stickerRow,
                       selected && styles.cosmeticSelected,
                       !unlocked && styles.cosmeticLocked,
                       pressed && { opacity: 0.8 },
                     ]}
                   >
-                    <AppText
-                      style={{
-                        fontSize: 24,
-                        lineHeight: 28,
-                        fontWeight: '900',
-                        color: unlocked ? Palette.lavender : Palette.inkFaint,
-                      }}
+                    <View
+                      style={[
+                        styles.stickerBadge,
+                        {
+                          backgroundColor: selected
+                            ? Palette.lavender
+                            : Palette.lavenderSoft,
+                        },
+                      ]}
                     >
-                      {item.glyph}
-                    </AppText>
-                    <AppText
-                      variant="caption"
-                      color={unlocked ? Palette.ink : Palette.inkSoft}
-                      style={{ fontWeight: '700', textAlign: 'center' }}
-                      numberOfLines={2}
-                    >
-                      {name}
-                    </AppText>
-                    <AppText
-                      variant="tiny"
-                      color={selected ? Palette.coralDark : Palette.inkSoft}
-                      style={{ textAlign: 'center' }}
-                      numberOfLines={2}
-                    >
-                      {status}
-                    </AppText>
+                      <AppText
+                        style={[
+                          styles.stickerGlyph,
+                          {
+                            color: selected
+                              ? '#FFFFFF'
+                              : unlocked
+                                ? Palette.lavender
+                                : Palette.inkFaint,
+                          },
+                        ]}
+                      >
+                        {item.glyph}
+                      </AppText>
+                    </View>
+                    <View style={styles.stickerText}>
+                      <AppText
+                        variant="label"
+                        color={unlocked ? Palette.ink : Palette.inkSoft}
+                      >
+                        {name}
+                      </AppText>
+                      <AppText
+                        variant="caption"
+                        color={selected ? Palette.coralDark : Palette.inkSoft}
+                        style={{ lineHeight: 17 }}
+                      >
+                        {status}
+                      </AppText>
+                    </View>
                   </Pressable>
                 );
               })}
@@ -922,26 +935,53 @@ const styles = StyleSheet.create({
   },
   cosmeticOption: {
     flexGrow: 1,
-    flexBasis: '22%',
-    minWidth: 78,
+    flexBasis: '47%',
+    minWidth: 132,
     minHeight: 44,
     borderRadius: Radius.md,
     borderWidth: 2,
     borderColor: Palette.creamDeep,
     backgroundColor: Palette.cream,
-    paddingHorizontal: 6,
-    paddingVertical: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 10,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 3,
+    gap: 4,
   },
   cosmeticSelected: {
     borderColor: Palette.coral,
     backgroundColor: Palette.coralSoft,
   },
-  cosmeticLocked: { opacity: 0.62 },
+  cosmeticLocked: { opacity: 0.68 },
   swatchRow: { flexDirection: 'row', gap: 3 },
   swatch: { width: 16, height: 16, borderRadius: 8 },
+  stickerList: { marginTop: Spacing.sm, gap: Spacing.sm },
+  stickerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+    minHeight: 58,
+    borderRadius: Radius.md,
+    borderWidth: 2,
+    borderColor: Palette.creamDeep,
+    backgroundColor: Palette.cream,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+  },
+  stickerBadge: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stickerGlyph: {
+    fontFamily: Fonts.regular,
+    fontSize: 20,
+    lineHeight: 25,
+    fontWeight: '700',
+  },
+  stickerText: { flex: 1, gap: 1 },
   sliderWrap: { marginTop: Spacing.sm, paddingLeft: 38 + Spacing.md - 2 },
   sliderLabelRow: {
     flexDirection: 'row',
