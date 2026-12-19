@@ -12,6 +12,10 @@ export const en = {
   'splash.loading': 'SNAPPIO is loading',
 
   'home.settings': 'Settings',
+  'home.playShort': 'Play',
+  'home.navLevels': 'Levels',
+  'home.navAlbum': 'Album · {stamps}/{total}',
+  'home.navAchievements': 'Achievements',
   'home.achievementsButton': 'Achievements & stats',
   'achievement.unlockedTitle': 'Achievement unlocked!',
   'achievement.more': '+{count} more',

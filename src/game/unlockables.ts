@@ -47,8 +47,8 @@ export const PALETTES: readonly PaletteDef[] = [
 
 export const STICKERS: readonly StickerDef[] = [
   { id: 'star', glyph: '★', requirement: { kind: 'always' } },
-  { id: 'bloom', glyph: '✿', requirement: { kind: 'stamps', value: 1 } },
-  { id: 'crown', glyph: '♛', requirement: { kind: 'stamps', value: 8 } },
+  { id: 'bloom', glyph: '✦', requirement: { kind: 'stamps', value: 1 } },
+  { id: 'crown', glyph: '◆', requirement: { kind: 'stamps', value: 8 } },
 ];
 
 export interface UnlockStats {

@@ -7,6 +7,7 @@ import { AppText } from '@/components/common/AppText';
 import { RoundButton } from '@/components/common/RoundButton';
 import { ScreenBackground } from '@/components/common/ScreenBackground';
 import {
+  Fonts,
   Gradients,
   Palette,
   Radius,
@@ -266,9 +267,10 @@ const styles = StyleSheet.create({
   },
   stampPillGlyph: {
     color: Palette.lavender,
+    fontFamily: Fonts.regular,
     fontSize: 16,
     lineHeight: 20,
-    fontWeight: '900',
+    fontWeight: '700',
   },
   list: {
     paddingHorizontal: Spacing.lg,
@@ -315,9 +317,10 @@ const styles = StyleSheet.create({
   },
   stampCheck: {
     color: '#FFFFFF',
-    fontSize: 22,
+    fontFamily: Fonts.regular,
+    fontSize: 20,
     lineHeight: 26,
-    fontWeight: '900',
+    fontWeight: '700',
   },
   stampEmpty: {
     width: 44,
