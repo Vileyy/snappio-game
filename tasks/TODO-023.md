@@ -1,12 +1,12 @@
 +++
 id = "TODO-023"
 title = "Give stars a long-term use with unlockable tray palettes and stickers"
-status = "wip"
+status = "done"
 prio = "P4"
 bucket = "Architecture"
 area = "Progression"
 agent = "Vileyy"
-commit = "WIP"
+commit = "4172f89"
 created = "2026-12-17"
 updated = "2026-12-19"
 +++
@@ -21,16 +21,16 @@ progress with no ads, purchases or backend.
 
 ## Acceptance criteria
 
-- [ ] **AC-1 —** Define a small catalog of unlockables (e.g. 4–6 tray palettes or album
+- [x] **AC-1 —** Define a small catalog of unlockables (e.g. 4–6 tray palettes or album
       stickers) with star thresholds or room/star milestones; unlocking is automatic via
       pure selector logic from saved progress, no currency grind.
-- [ ] **AC-2 —** Players can choose an unlocked palette/sticker in a tidy UI (e.g. from
+- [x] **AC-2 —** Players can choose an unlocked palette/sticker in a tidy UI (e.g. from
       Tidy Album or Settings → Appearance) and the choice persists; locked items show
       their requirement and locked state, and Reset Progress re-locks them while keeping
       settings consistent with documented rules.
-- [ ] **AC-3 —** Chosen palette visibly applies to the board trace/tray or album without
+- [x] **AC-3 —** Chosen palette visibly applies to the board trace/tray or album without
       breaking contrast, Reduce Motion or large-font layouts; no new native dependency.
-- [ ] **AC-4 —** Pure tests cover unlock derivation, selection persistence and codec
+- [x] **AC-4 —** Pure tests cover unlock derivation, selection persistence and codec
       migration (old saves load unchanged); EN + VI strings added; device QA toggles a
       palette, restarts app, and checks locked state after Reset Progress.
 

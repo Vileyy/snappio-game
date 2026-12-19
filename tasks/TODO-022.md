@@ -1,12 +1,12 @@
 +++
 id = "TODO-022"
 title = "Expand twist variety with hidden-silhouette and limited-tray twists"
-status = "wip"
+status = "done"
 prio = "P4"
 bucket = "Architecture"
 area = "Gameplay"
 agent = "Vileyy"
-commit = "WIP"
+commit = "8276a23"
 created = "2026-12-17"
 updated = "2026-12-19"
 +++
@@ -21,17 +21,17 @@ new art or backend.
 
 ## Acceptance criteria
 
-- [ ] **AC-1 —** Add a `hidden` twist kind where a level's slot ghost silhouettes are
+- [x] **AC-1 —** Add a `hidden` twist kind where a level's slot ghost silhouettes are
       hidden (or only shown briefly/after selection), with hint behavior defined and a
       documented list of levels using it (4–6 levels across rooms).
-- [ ] **AC-2 —** Add a second twist (e.g. limited temporary tray / must clear in batches
+- [x] **AC-2 —** Add a second twist (e.g. limited temporary tray / must clear in batches
       or item covers another) OR a reverse/alternating order variant, implemented as pure
       engine state validation with no FlatBoard fork; invalid drops reject gently as
       mistakes consistent with existing rules.
-- [ ] **AC-3 —** Scoring/stars/tolerance/hints/i18n (EN + VI) and completion flow remain
+- [x] **AC-3 —** Scoring/stars/tolerance/hints/i18n (EN + VI) and completion flow remain
       coherent for twist levels; non-twist levels unchanged; docs (`GAME_DESIGN.md`)
       describe each twist.
-- [ ] **AC-4 —** Pure engine tests cover accept/reject/hint paths for each new twist and
+- [x] **AC-4 —** Pure engine tests cover accept/reject/hint paths for each new twist and
       layout tests confirm every twist level still passes non-overlap/clearance; device
       QA plays one level of each twist.
 

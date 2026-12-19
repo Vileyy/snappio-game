@@ -2,44 +2,39 @@
 
 # Snappio roadmap
 
-_Generated 2026-12-19 · 30 tasks: 5 in progress · 0 open · 25 done_
+_Generated 2026-12-19 · 30 tasks: 0 open · 30 done_
 
-## In progress (5)
+## Done (30)
 
-| ID       | Prio | Bucket       | Title                                                                               | Agent  | Since      |
-| -------- | ---- | ------------ | ----------------------------------------------------------------------------------- | ------ | ---------- |
-| TODO-022 | P4   | Architecture | Expand twist variety with hidden-silhouette and limited-tray twists                 | Vileyy | 2026-12-19 |
-| TODO-023 | P4   | Architecture | Give stars a long-term use with unlockable tray palettes and stickers               | Vileyy | 2026-12-19 |
-| TODO-026 | P4   | Architecture | Add optional Hard Challenge mode with tighter snap, shorter timer and limited hints | Vileyy | 2026-12-19 |
-| TODO-024 | P3   | Architecture | Add achievements and play-stats derived from progress                               | Vileyy | 2026-12-19 |
-| TODO-030 | P3   | Architecture | Add time-attack speed medals and escalating Daily/Endless difficulty                | Vileyy | 2026-12-19 |
-
-## Done (25)
-
-| ID       | Prio | Bucket       | Title                                                                           | Commit  |
-| -------- | ---- | ------------ | ------------------------------------------------------------------------------- | ------- |
-| TODO-001 | P9   | Security     | Configure Play upload signing and build the first signed AAB                    | fd8c05c |
-| TODO-002 | P8   | Migration    | Complete Play Console declarations and closed testing                           | 9cc2618 |
-| TODO-003 | P8   | Correctness  | Refresh Play store listing copy and screenshots for 60 levels / 20 themes       | 446d940 |
-| TODO-004 | P8   | Hardening    | Verify the signed Play build on a physical device and update release checklist  | b0ad533 |
-| TODO-016 | P7   | Architecture | Add optional Relaxed Mode without the countdown                                 | 02ad788 |
-| TODO-005 | P6   | Docs         | Sync GAME_DESIGN, ASSET_GUIDE, TESTING and RELEASE_CHECKLIST with current board | cb82619 |
-| TODO-006 | P6   | Prevention   | Add a consistency test for level counts, level names and store copy             | 6d4f00c |
-| TODO-007 | P6   | Hardening    | Add GitHub Actions CI for typecheck, lint, tests and roadmap check              | fd8c05c |
-| TODO-017 | P6   | Architecture | Group Levels screen into 20 room chapters with per-room progress                | 02ad788 |
-| TODO-008 | P5   | Hardening    | Make adb E2E and stress scripts work on any device resolution                   | 6e72806 |
-| TODO-009 | P5   | Hardening    | Respect system Reduce Motion and large font scale                               | 7cc3e95 |
-| TODO-010 | P5   | Architecture | Add a first-run tutorial cue for Level 1                                        | 7cc3e95 |
-| TODO-015 | P5   | Cleanup      | Remove leftover expo-gl config and 3D-era comments                              | c86a2ed |
-| TODO-018 | P5   | Architecture | Add Tidy Album with room stamps and theme blurbs                                | 02ad788 |
-| TODO-019 | P5   | Cleanup      | Add per-theme snap sound and haptic variation                                   | 02ad788 |
-| TODO-021 | P5   | Architecture | Add Zen Endless tray mode with random generated levels                          | 8cbdd1b |
-| TODO-025 | P5   | Hardening    | Soften first time-up with a Relaxed Mode nudge                                  | b974877 |
-| TODO-027 | P5   | Correctness  | Tighten star and hint rules and count empty-table drops as mistakes             | 835bd51 |
-| TODO-028 | P5   | Architecture | Add lookalike and duplicate-item difficulty levels                              | df64e63 |
-| TODO-029 | P5   | Architecture | Rebalance late-game difficulty curve levels 31–60                               | 1069f0b |
-| TODO-011 | P4   | Architecture | Add Daily Tidy seeded challenge with streak                                     | 52fd2a2 |
-| TODO-012 | P4   | Architecture | Add localization support and Vietnamese strings                                 | 7cc3e95 |
-| TODO-013 | P4   | Architecture | Add progress backup export and import                                           | 420c99e |
-| TODO-020 | P4   | Architecture | Add special twist levels for variety within drag-snap                           | 02ad788 |
-| TODO-014 | P3   | Architecture | Expand with new themed level packs beyond 60                                    | df36fe6 |
+| ID       | Prio | Bucket       | Title                                                                               | Commit  |
+| -------- | ---- | ------------ | ----------------------------------------------------------------------------------- | ------- |
+| TODO-001 | P9   | Security     | Configure Play upload signing and build the first signed AAB                        | fd8c05c |
+| TODO-002 | P8   | Migration    | Complete Play Console declarations and closed testing                               | 9cc2618 |
+| TODO-003 | P8   | Correctness  | Refresh Play store listing copy and screenshots for 60 levels / 20 themes           | 446d940 |
+| TODO-004 | P8   | Hardening    | Verify the signed Play build on a physical device and update release checklist      | b0ad533 |
+| TODO-016 | P7   | Architecture | Add optional Relaxed Mode without the countdown                                     | 02ad788 |
+| TODO-005 | P6   | Docs         | Sync GAME_DESIGN, ASSET_GUIDE, TESTING and RELEASE_CHECKLIST with current board     | cb82619 |
+| TODO-006 | P6   | Prevention   | Add a consistency test for level counts, level names and store copy                 | 6d4f00c |
+| TODO-007 | P6   | Hardening    | Add GitHub Actions CI for typecheck, lint, tests and roadmap check                  | fd8c05c |
+| TODO-017 | P6   | Architecture | Group Levels screen into 20 room chapters with per-room progress                    | 02ad788 |
+| TODO-008 | P5   | Hardening    | Make adb E2E and stress scripts work on any device resolution                       | 6e72806 |
+| TODO-009 | P5   | Hardening    | Respect system Reduce Motion and large font scale                                   | 7cc3e95 |
+| TODO-010 | P5   | Architecture | Add a first-run tutorial cue for Level 1                                            | 7cc3e95 |
+| TODO-015 | P5   | Cleanup      | Remove leftover expo-gl config and 3D-era comments                                  | c86a2ed |
+| TODO-018 | P5   | Architecture | Add Tidy Album with room stamps and theme blurbs                                    | 02ad788 |
+| TODO-019 | P5   | Cleanup      | Add per-theme snap sound and haptic variation                                       | 02ad788 |
+| TODO-021 | P5   | Architecture | Add Zen Endless tray mode with random generated levels                              | 8cbdd1b |
+| TODO-025 | P5   | Hardening    | Soften first time-up with a Relaxed Mode nudge                                      | b974877 |
+| TODO-027 | P5   | Correctness  | Tighten star and hint rules and count empty-table drops as mistakes                 | 835bd51 |
+| TODO-028 | P5   | Architecture | Add lookalike and duplicate-item difficulty levels                                  | df64e63 |
+| TODO-029 | P5   | Architecture | Rebalance late-game difficulty curve levels 31–60                                   | 1069f0b |
+| TODO-011 | P4   | Architecture | Add Daily Tidy seeded challenge with streak                                         | 52fd2a2 |
+| TODO-012 | P4   | Architecture | Add localization support and Vietnamese strings                                     | 7cc3e95 |
+| TODO-013 | P4   | Architecture | Add progress backup export and import                                               | 420c99e |
+| TODO-020 | P4   | Architecture | Add special twist levels for variety within drag-snap                               | 02ad788 |
+| TODO-022 | P4   | Architecture | Expand twist variety with hidden-silhouette and limited-tray twists                 | 8276a23 |
+| TODO-023 | P4   | Architecture | Give stars a long-term use with unlockable tray palettes and stickers               | 4172f89 |
+| TODO-026 | P4   | Architecture | Add optional Hard Challenge mode with tighter snap, shorter timer and limited hints | 86011ef |
+| TODO-014 | P3   | Architecture | Expand with new themed level packs beyond 60                                        | df36fe6 |
+| TODO-024 | P3   | Architecture | Add achievements and play-stats derived from progress                               | 44e96f0 |
+| TODO-030 | P3   | Architecture | Add time-attack speed medals and escalating Daily/Endless difficulty                | 35d79e3 |
