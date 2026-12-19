@@ -21,6 +21,7 @@ export interface CompletionModalProps {
   titleOverride?: string;
   subtitleOverride?: string;
   footerNote?: string;
+  nextLabel?: string;
   onReplay: () => void;
   onNext: () => void;
   onHome: () => void;
@@ -42,6 +43,7 @@ export function CompletionModal({
   titleOverride,
   subtitleOverride,
   footerNote,
+  nextLabel,
   onReplay,
   onNext,
   onHome,
@@ -148,7 +150,7 @@ export function CompletionModal({
         </View>
 
         {hasNext ? (
-          <PrimaryButton title={t('game.nextLevel')} onPress={onNext} variant="coral" size="lg" style={styles.full} />
+          <PrimaryButton title={nextLabel ?? t('game.nextLevel')} onPress={onNext} variant="coral" size="lg" style={styles.full} />
         ) : (
           <View style={styles.finishedBox}>
             <AppText variant="label" color={Palette.success} style={{ textAlign: 'center' }}>

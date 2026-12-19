@@ -71,6 +71,11 @@ export default function HomeScreen() {
     haptics.light();
     router.push({ pathname: '/game/[id]', params: { id: 'daily' } });
   };
+  const goEndless = () => {
+    audioManager.playSfx('tap');
+    haptics.light();
+    router.push({ pathname: '/game/[id]', params: { id: 'endless' } });
+  };
   const goSettings = () => {
     audioManager.playSfx('tap');
     router.push('/settings');
@@ -150,6 +155,22 @@ export default function HomeScreen() {
               title={dailyDone ? t('daily.replay') : t('daily.play')}
               onPress={goDaily}
               variant={dailyDone ? 'ghost' : 'mint'}
+              size="md"
+              style={{ marginTop: Spacing.md }}
+            />
+          </View>
+
+          <View style={[styles.dailyCard, Shadows.soft]}>
+            <AppText variant="body" color={Palette.ink}>
+              {t('endless.title')}
+            </AppText>
+            <AppText variant="caption" color={Palette.inkSoft} style={{ marginTop: 2 }}>
+              {t('endless.subtitle')}
+            </AppText>
+            <PrimaryButton
+              title={t('endless.play')}
+              onPress={goEndless}
+              variant="mint"
               size="md"
               style={{ marginTop: Spacing.md }}
             />

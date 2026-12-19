@@ -117,6 +117,14 @@ export const en = {
   'daily.completeSubtitle': '{theme} · today’s tray',
   'daily.completeBody': 'Come back tomorrow for a fresh daily tray!',
 
+  'endless.title': 'Zen Endless',
+  'endless.subtitle': 'No timer · a fresh tray every time, 5 to 8 items',
+  'endless.play': 'Start a calm run',
+  'endless.trayTitle': 'Zen Endless · Tray {tray}',
+  'endless.completeTitle': 'Tray {tray} Complete',
+  'endless.completeSubtitle': '{theme} · Run: {cleared} trays · {score} pts',
+  'endless.nextTray': 'Next Tray',
+
   'game.levelLockedTitle': 'Level locked',
   'game.levelLockedBody': 'Finish the earlier levels to unlock Level {id}.',
   'game.backToLevels': 'Back to Levels',

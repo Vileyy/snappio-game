@@ -18,22 +18,23 @@ Bun 1.4.0, cached `bun install --frozen-lockfile`, then `typecheck`, `lint`, `bu
 secrets, and stays fast because it only runs pure tests. The workflow YAML is validated
 by a YAML parser; run `actionlint` locally if available.
 
-## 2. Unit tests (bun:test, 112 tests across 16 files)
+## 2. Unit tests (bun:test, 132 tests across 17 files)
 
 | File | Coverage |
 | --- | --- |
-| `src/game/engine/__tests__/session.test.ts` (22) | Own-target snapping, tolerance boundary, wrong-target + empty-table mistake flag, out-of-range release, already-placed/unknown ids ignored, exactly-once state transitions, completion once, moves/mistakes accounting, hint preference/counting, tightened 1–3 star boundaries + score floor, countdown budget, Relaxed Mode expiry no-op + unchanged scoring, order twist rejection/sequence/hints + valid twist content |
+| `src/game/engine/__tests__/session.test.ts` (28) | Own-target snapping, tolerance boundary, wrong-target + empty-table mistake flag, out-of-range release, already-placed/unknown ids ignored, exactly-once state transitions, completion once, moves/mistakes accounting, hint preference/counting, tightened 1–3 star boundaries + score floor, countdown budget (35 s floor from level 56), late tolerance curve + level 60 snap/scoring sanity, duplicate/lookalike distinct targets + hint mapping, Relaxed Mode expiry no-op + unchanged scoring, order twist rejection/sequence/hints + valid twist content |
 | `src/game/engine/__tests__/progression.test.ts` (5) | Sequential unlocking, continue/next logic, totals, best-record merging, 69-level completion |
-| `src/game/levels/__tests__/layout.test.ts` (9) | 69 unique levels, 23 theme counts (3/theme, ramping to 8 objects), tighter tolerance for late levels (0.41 floor), deterministic layout, in-bounds poses, target separation, scatter non-overlap, odd-count centering, seeded PRNG |
+| `src/game/levels/__tests__/layout.test.ts` (13) | 69 unique levels, 23 theme counts (3/theme, ramping to 8 objects), tighter tolerance for late levels (0.32 floor), lookalike/duplicate levels (numbered labels, 5 modified rooms), every level item has an art asset on disk, deterministic layout, in-bounds poses, target separation, scatter non-overlap, modified-level clearance, odd-count centering, seeded PRNG |
+| `src/game/__tests__/endless.test.ts` (6) | Deterministic Zen Endless trays per run seed + tray, varying seeds/indexes, 5 → 8 item ramp with unique valid translated items, 150 consecutive trays with target/scatter clearance, immutable run counter/score/star progression, bad-input normalization |
 | `src/game/levels/__tests__/chapters.test.ts` (6) | 23 chapters in theme order, all 69 level ids, per-room completion/stars/9 max, chapter unlock boundaries, star clamping, custom level sets |
 | `src/game/levels/__tests__/themeAudio.test.ts` (4) | 23 themes ↔ profile map sync with `THEMES`, distinct snap/correct variants per profile, haptic style validity, asset files present on disk, unknown-theme fallback |
 | `src/game/__tests__/album.test.ts` (6) | 23 album entries from progress, empty/partial/complete states, stamp requires 3/3 completed with ≥1 star, next-goal summary, corrupt progress fallback, star clamping |
-| `src/services/persistence/__tests__/codec.test.ts` (13) | Progress round-trip, corrupt JSON/versions/arrays fallback, star/score clamping, impossible unlock gaps dropped, level cap, `tutorialSeen` legacy/default/corrupt handling; settings round-trip/clamping, `relaxedMode` v2 round-trip, v1 → v2 migration, language validation, corrupt field defaults |
+| `src/services/persistence/__tests__/codec.test.ts` (15) | Progress round-trip, corrupt JSON/versions/arrays fallback, star/score clamping, impossible unlock gaps dropped, level cap, `tutorialSeen` legacy/default/corrupt handling; settings round-trip/clamping, `relaxedMode` + `relaxedNudgeSeen` v3 round-trip, v1/v2 → v3 migration, one-time nudge eligibility, language validation, corrupt field defaults |
 | `src/i18n/__tests__/i18n.test.ts` (6) | en/vi key parity, interpolation, English fallback, device-locale detection and preference resolution, full item-label/theme/level Vietnamese coverage |
 | `src/services/__tests__/motion-plan.test.ts` (2) | Reduce Motion plan keeps all animations when off; disables confetti/snap burst/loops/springs/star reveal/splash/toggle motion when on |
 | `src/game/__tests__/daily.test.ts` (9) | Local date keys, month/year/leap-day shifts, deterministic per-date daily levels with unique reserved ids, 7 unique theme items/tolerance, 60-day scatter clearance, idempotent same-day completion, consecutive/gap streaks + best streak, corrupt/version-mismatch daily codec fallback |
 | `src/game/__tests__/content-consistency.test.ts` (4) | Store listing copy blocks quote real level/theme counts (EN + VI), release checklist points to the single source, `GAME_DESIGN` theme table matches `LEVELS`/`THEMES` names, store feature-graphic script uses `TOTAL_LEVELS` |
-| `src/services/persistence/__tests__/backup.test.ts` (5) | Backup snapshot export format/version/date, round-trip and summary counts, sanitizing stars/unlock gaps/volumes, v1 settings migration, rejecting corrupt/wrong-format/future/incomplete backups, source immutability |
+| `src/services/persistence/__tests__/backup.test.ts` (6) | Backup snapshot export format/version/date, round-trip and summary counts, sanitizing stars/unlock gaps/volumes, v1/v2 settings migration, rejecting corrupt/wrong-format/future/incomplete backups, source immutability |
 | `scripts/e2e-lib.test.ts` (5) | `wm size`/`wm density` override + physical parsing, system-bar inset parsing from `dumpsys window` frames, FlatBoard WORLD/inset projection, HUD button positions scale with device geometry |
 | `scripts/roadmap.test.mjs` (14) | Roadmap parser/renderer/claim/check tests (`bun run test:roadmap`) |
 | `plugins/__tests__/releaseSigningGradle.test.mjs` (3) | Release signing Gradle injector: env-driven signing config + release guard injected, idempotent prebuild reruns, loud failure on missing template blocks |
@@ -41,10 +42,10 @@ by a YAML parser; run `actionlint` locally if available.
 Current result:
 
 ```
-112 pass
+132 pass
 0 fail
-11518 expect() calls
-Ran 112 tests across 16 files.
+32626 expect() calls
+Ran 132 tests across 17 files.
 ```
 
 Run a single file with `bun test src/game/engine/__tests__/session.test.ts`.

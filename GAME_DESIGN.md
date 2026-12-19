@@ -35,6 +35,8 @@
 8. Pause any time (button or Android back): Resume / Restart / Home. Backgrounding the
    app auto-pauses, stops rendering and pauses music, and freezes the countdown.
 9. Home → **Tidy Album** opens the 23-room stamp collection (see below).
+10. Home → **Zen Endless** starts a no-timer run of procedurally generated trays
+    (see below); leaving the run discards it and never touches story progress.
 
 ## Controls
 
@@ -75,6 +77,23 @@ curve: 0.56 at Level 31, −0.05 every 5 levels, floored at 0.32 from Level 56
   Corrupt/version-mismatched data falls back to the empty state. **Reset Progress** also
   clears the Daily Tidy streak/completion along with story progress; audio/settings are
   kept.
+
+### Zen Endless
+
+- Home has a **Zen Endless** card ("Start a calm run") that opens `/game/endless`.
+  Each run gets a random seed held in memory; pure `generateEndlessTray(seed, tray)`
+  in `src/game/endless.ts` builds deterministic trays from the existing 23 themes,
+  item pool and layout generator. Tray size ramps 5 → 6 → 7 → 8 items and stays at 8;
+  tray ids use the reserved `20000+` range.
+- No countdown and no Time's Up: the HUD always shows the calm "N to go" pill, and
+  hints, mistakes, scoring, audio/haptics and Reduce Motion behave exactly like
+  normal levels. The HUD title shows `Zen Endless · Tray N`.
+- Completing a tray shows a calm run summary ("Tray N Complete · theme · Run: X trays ·
+  Y pts") with **Next Tray** / Replay / Home. The run tracks `tray`, `traysCleared`,
+  `totalScore` and `totalStars` in memory only; **Next Tray** advances the same run.
+  Pause / Restart act on the current tray; backgrounding auto-pauses; Home or leaving
+  the screen discards the run.
+- Endless never writes story progress or Daily Tidy state, and adds no storage schema.
 
 ### Room chapters & Tidy Album
 
