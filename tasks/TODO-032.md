@@ -1,12 +1,12 @@
 +++
 id = "TODO-032"
 title = "Polish snap and missed-drag feel with stronger juice and feedback"
-status = "open"
+status = "wip"
 prio = "P5"
 bucket = "Architecture"
 area = "Gameplay feedback"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-19"
 updated = "2026-12-19"
 +++
