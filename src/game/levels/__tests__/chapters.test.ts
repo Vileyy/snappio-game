@@ -1,7 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 
 import { PROGRESS_VERSION } from '@/game/constants';
-import { createDefaultProgress, isLevelUnlocked } from '@/game/engine/progression';
+import {
+  createDefaultProgress,
+  isLevelUnlocked,
+} from '@/game/engine/progression';
 import { LEVELS } from '@/game/levels/levels';
 import { THEMES } from '@/game/levels/themes';
 import type { LevelProgress, ProgressData } from '@/types/game';
@@ -30,14 +33,20 @@ describe('level chapters', () => {
     const chapters = buildLevelChapters(createDefaultProgress());
     const themeIds = Object.keys(THEMES);
     expect(chapters.length).toBe(23);
-    expect(chapters.map((c) => c.themeId)).toEqual(themeIds as (keyof typeof THEMES)[]);
-    expect(chapters.map((c) => c.name)).toEqual(themeIds.map((id) => THEMES[id as keyof typeof THEMES].name));
+    expect(chapters.map((c) => c.themeId)).toEqual(
+      themeIds as (keyof typeof THEMES)[],
+    );
+    expect(chapters.map((c) => c.name)).toEqual(
+      themeIds.map((id) => THEMES[id as keyof typeof THEMES].name),
+    );
 
     const ids = chapters.flatMap((c) => c.levels.map((l) => l.id));
     expect(ids).toEqual(Array.from({ length: 69 }, (_, i) => i + 1));
     for (const chapter of chapters) {
       expect(chapter.levels.length).toBe(3);
-      expect(chapter.levels.every((l) => l.theme === chapter.themeId)).toBe(true);
+      expect(chapter.levels.every((l) => l.theme === chapter.themeId)).toBe(
+        true,
+      );
       expect(chapter.maxStars).toBe(9);
     }
   });
@@ -90,7 +99,11 @@ describe('level chapters', () => {
     expect(chaptersAfterTwo[1].unlocked).toBe(false);
     expect(isLevelUnlocked(afterTwo, 4)).toBe(false);
 
-    const afterThree = withLevels({ 1: completed(3), 2: completed(3), 3: completed(2) });
+    const afterThree = withLevels({
+      1: completed(3),
+      2: completed(3),
+      3: completed(2),
+    });
     const chaptersAfterThree = buildLevelChapters(afterThree);
     expect(chaptersAfterThree[0].complete).toBe(true);
     expect(chaptersAfterThree[1].unlocked).toBe(true);
@@ -99,8 +112,13 @@ describe('level chapters', () => {
   });
 
   test('accepts a custom level list without inventing empty chapters', () => {
-    const sample = LEVELS.filter((l) => l.theme === 'study' || l.theme === 'cafe');
-    const chapters = buildLevelChapters(withLevels({ 1: completed(3) }), sample);
+    const sample = LEVELS.filter(
+      (l) => l.theme === 'study' || l.theme === 'cafe',
+    );
+    const chapters = buildLevelChapters(
+      withLevels({ 1: completed(3) }),
+      sample,
+    );
     expect(chapters.map((c) => c.themeId)).toEqual(['study', 'cafe']);
     expect(chapters[1].levels.map((l) => l.id)).toEqual([37, 38, 39]);
   });

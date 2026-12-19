@@ -30,7 +30,8 @@ export function useT(): Translator {
   const locale = resolveLocale(preference, getDeviceLocaleTag());
 
   const t = useCallback(
-    (key: TranslationKey, params?: Record<string, string | number>) => translate(locale, key, params),
+    (key: TranslationKey, params?: Record<string, string | number>) =>
+      translate(locale, key, params),
     [locale],
   );
 
@@ -39,9 +40,12 @@ export function useT(): Translator {
       locale,
       t,
       itemLabel: (englishLabel: string) => itemLabelPure(locale, englishLabel),
-      themeName: (themeId: ThemeId, fallback: string) => themeNamePure(locale, themeId, fallback),
-      themeTagline: (themeId: ThemeId, fallback: string) => themeTaglinePure(locale, themeId, fallback),
-      levelName: (levelId: number, fallback: string) => levelNamePure(locale, levelId, fallback),
+      themeName: (themeId: ThemeId, fallback: string) =>
+        themeNamePure(locale, themeId, fallback),
+      themeTagline: (themeId: ThemeId, fallback: string) =>
+        themeTaglinePure(locale, themeId, fallback),
+      levelName: (levelId: number, fallback: string) =>
+        levelNamePure(locale, levelId, fallback),
     }),
     [locale, t],
   );

@@ -14,9 +14,12 @@ export function useReduceMotion(): boolean {
         if (mounted) setReduce(enabled);
       })
       .catch(() => undefined);
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', (enabled) => {
-      if (mounted) setReduce(enabled);
-    });
+    const subscription = AccessibilityInfo.addEventListener(
+      'reduceMotionChanged',
+      (enabled) => {
+        if (mounted) setReduce(enabled);
+      },
+    );
     return () => {
       mounted = false;
       subscription.remove();

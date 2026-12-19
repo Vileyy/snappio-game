@@ -1,5 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Image, PanResponder, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import {
+  Animated,
+  Easing,
+  Image,
+  PanResponder,
+  StyleSheet,
+  View,
+  type LayoutChangeEvent,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/common/AppText';
@@ -79,7 +87,9 @@ export function FlatBoard({
   const ordered = level.twist?.kind === 'order';
 
   // Sparkle burst whenever an item snaps into its slot.
-  const [bursts, setBursts] = useState<{ id: number; x: number; y: number }[]>([]);
+  const [bursts, setBursts] = useState<{ id: number; x: number; y: number }[]>(
+    [],
+  );
   const burstId = useRef(0);
   const prevPlaced = useRef<Record<string, true>>({});
   useEffect(() => {
@@ -89,11 +99,17 @@ export function FlatBoard({
     const added = fresh.map((id) => {
       const index = Number(id.replace('obj-', ''));
       const target = layout.targets[index];
-      return { id: ++burstId.current, x: project.x(target.x), y: project.y(target.z) };
+      return {
+        id: ++burstId.current,
+        x: project.x(target.x),
+        y: project.y(target.z),
+      };
     });
     setBursts((prev) => [...prev, ...added]);
     const timer = setTimeout(() => {
-      setBursts((prev) => prev.filter((b) => !added.some((a) => a.id === b.id)));
+      setBursts((prev) =>
+        prev.filter((b) => !added.some((a) => a.id === b.id)),
+      );
     }, 750);
     return () => clearTimeout(timer);
   }, [placed, layout.targets, project, motion.snapBurst]);
@@ -128,8 +144,14 @@ export function FlatBoard({
             },
           ]}
         />
-        <View style={[styles.trayFrame, tray, { backgroundColor: theme.frame }]}>
-          <Image source={trayAssets.frame} resizeMode="repeat" style={StyleSheet.absoluteFill} />
+        <View
+          style={[styles.trayFrame, tray, { backgroundColor: theme.frame }]}
+        >
+          <Image
+            source={trayAssets.frame}
+            resizeMode="repeat"
+            style={StyleSheet.absoluteFill}
+          />
         </View>
         <View
           style={[
@@ -143,7 +165,11 @@ export function FlatBoard({
             },
           ]}
         >
-          <Image source={trayAssets.insert} resizeMode="repeat" style={StyleSheet.absoluteFill} />
+          <Image
+            source={trayAssets.insert}
+            resizeMode="repeat"
+            style={StyleSheet.absoluteFill}
+          />
         </View>
 
         {layout.targets.map((target, index) => {
@@ -161,7 +187,9 @@ export function FlatBoard({
                   top: project.y(target.z) - slotH / 2,
                   width: slotW,
                   height: slotH,
-                  backgroundColor: hinted ? 'rgba(255,255,255,0.24)' : 'transparent',
+                  backgroundColor: hinted
+                    ? 'rgba(255,255,255,0.24)'
+                    : 'transparent',
                   borderColor: hinted ? theme.accent : 'transparent',
                 },
               ]}
@@ -188,13 +216,20 @@ export function FlatBoard({
                     resizeMode="contain"
                     style={[
                       styles.slotGhost,
-                      { width: slotW * 0.82, height: slotH * 0.82, opacity: hinted ? 0.9 : 0.38 },
+                      {
+                        width: slotW * 0.82,
+                        height: slotH * 0.82,
+                        opacity: hinted ? 0.9 : 0.38,
+                      },
                     ]}
                   />
                 </>
               )}
               {ordered && !filled && (
-                <View pointerEvents="none" style={[styles.orderBadge, { backgroundColor: theme.accent }]}>
+                <View
+                  pointerEvents="none"
+                  style={[styles.orderBadge, { backgroundColor: theme.accent }]}
+                >
                   <AppText style={styles.orderBadgeText}>{index + 1}</AppText>
                 </View>
               )}
@@ -204,7 +239,9 @@ export function FlatBoard({
       </View>
 
       {motion.snapBurst &&
-        bursts.map((b) => <SnapBurst key={b.id} x={b.x} y={b.y} color={theme.accent} />)}
+        bursts.map((b) => (
+          <SnapBurst key={b.id} x={b.x} y={b.y} color={theme.accent} />
+        ))}
 
       {level.items.map((item, index) => (
         <BoardItem
@@ -212,13 +249,14 @@ export function FlatBoard({
           objectId={objectIdForIndex(index)}
           asset={getItemAsset(item.model)}
           home={layout.scatter[index]}
-          target={placed[objectIdForIndex(index)] ? layout.targets[index] : null}
+          target={
+            placed[objectIdForIndex(index)] ? layout.targets[index] : null
+          }
           project={project}
           onDrop={onDrop}
           onSelect={onSelect}
         />
       ))}
-
     </View>
   );
 }
@@ -235,8 +273,14 @@ function SnapBurst({ x, y, color }: { x: number; y: number; color: string }) {
     }).start();
   }, [t]);
 
-  const ringScale = t.interpolate({ inputRange: [0, 1], outputRange: [0.72, 1.32] });
-  const ringOpacity = t.interpolate({ inputRange: [0, 0.45, 1], outputRange: [0.9, 0.55, 0] });
+  const ringScale = t.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0.72, 1.32],
+  });
+  const ringOpacity = t.interpolate({
+    inputRange: [0, 0.45, 1],
+    outputRange: [0.9, 0.55, 0],
+  });
   const dots = [0, 45, 90, 135, 180, 225, 270, 315];
   const dotColors = [color, '#FFC94D', '#A98BFF', '#4FD1B0'];
 
@@ -245,14 +289,27 @@ function SnapBurst({ x, y, color }: { x: number; y: number; color: string }) {
       <Animated.View
         style={[
           styles.burstRing,
-          { borderColor: color, opacity: ringOpacity, transform: [{ scale: ringScale }] },
+          {
+            borderColor: color,
+            opacity: ringOpacity,
+            transform: [{ scale: ringScale }],
+          },
         ]}
       />
       {dots.map((deg, i) => {
         const rad = (deg * Math.PI) / 180;
-        const dist = t.interpolate({ inputRange: [0, 1], outputRange: [10, 58] });
-        const dotOpacity = t.interpolate({ inputRange: [0, 0.25, 1], outputRange: [0, 1, 0] });
-        const scale = t.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0.4, 1.1, 0.5] });
+        const dist = t.interpolate({
+          inputRange: [0, 1],
+          outputRange: [10, 58],
+        });
+        const dotOpacity = t.interpolate({
+          inputRange: [0, 0.25, 1],
+          outputRange: [0, 1, 0],
+        });
+        const scale = t.interpolate({
+          inputRange: [0, 0.4, 1],
+          outputRange: [0.4, 1.1, 0.5],
+        });
         // Interpolated translate values for the fixed radial direction.
         const [dx, dy] = [Math.cos(rad), Math.sin(rad)];
         return (
@@ -264,8 +321,18 @@ function SnapBurst({ x, y, color }: { x: number; y: number; color: string }) {
                 backgroundColor: dotColors[i % dotColors.length],
                 opacity: dotOpacity,
                 transform: [
-                  { translateX: dist.interpolate({ inputRange: [0, 58], outputRange: [0, 58 * dx] }) },
-                  { translateY: dist.interpolate({ inputRange: [0, 58], outputRange: [0, 58 * dy] }) },
+                  {
+                    translateX: dist.interpolate({
+                      inputRange: [0, 58],
+                      outputRange: [0, 58 * dx],
+                    }),
+                  },
+                  {
+                    translateY: dist.interpolate({
+                      inputRange: [0, 58],
+                      outputRange: [0, 58 * dy],
+                    }),
+                  },
                   { scale },
                 ],
               },
@@ -287,9 +354,19 @@ interface BoardItemProps {
   onSelect: (objectId: string) => void;
 }
 
-function BoardItem({ objectId, asset, home, target, project, onDrop, onSelect }: BoardItemProps) {
+function BoardItem({
+  objectId,
+  asset,
+  home,
+  target,
+  project,
+  onDrop,
+  onSelect,
+}: BoardItemProps) {
   const motion = useMotionPlan();
-  const rest = useRef(new Animated.ValueXY({ x: project.x(home.x), y: project.y(home.z) })).current;
+  const rest = useRef(
+    new Animated.ValueXY({ x: project.x(home.x), y: project.y(home.z) }),
+  ).current;
   const pan = useRef(new Animated.ValueXY()).current;
   const pop = useRef(new Animated.Value(1)).current;
   const tilt = useRef(new Animated.Value((home.rotY * 180) / Math.PI)).current;
@@ -303,7 +380,12 @@ function BoardItem({ objectId, asset, home, target, project, onDrop, onSelect }:
       return;
     }
     pop.setValue(0.72);
-    Animated.spring(pop, { toValue: 1, useNativeDriver: false, friction: 4, tension: 180 }).start();
+    Animated.spring(pop, {
+      toValue: 1,
+      useNativeDriver: false,
+      friction: 4,
+      tension: 180,
+    }).start();
   }, [pop, target, motion.itemSprings]);
 
   // Scattered items sit tilted; snapped items straighten up in their slot.
@@ -323,12 +405,19 @@ function BoardItem({ objectId, asset, home, target, project, onDrop, onSelect }:
 
   // Rest position follows the engine: scattered spot, or the target slot once snapped.
   useEffect(() => {
-    const goal = target ? { x: project.x(target.x), y: project.y(target.z) } : { x: project.x(home.x), y: project.y(home.z) };
+    const goal = target
+      ? { x: project.x(target.x), y: project.y(target.z) }
+      : { x: project.x(home.x), y: project.y(home.z) };
     if (!motion.itemSprings) {
       rest.setValue(goal);
       return;
     }
-    Animated.spring(rest, { toValue: goal, useNativeDriver: false, speed: 18, bounciness: 7 }).start();
+    Animated.spring(rest, {
+      toValue: goal,
+      useNativeDriver: false,
+      speed: 18,
+      bounciness: 7,
+    }).start();
   }, [rest, project, home.x, home.z, target, motion.itemSprings]);
 
   const scaleX = project.x(1) - project.x(0);
@@ -337,32 +426,57 @@ function BoardItem({ objectId, asset, home, target, project, onDrop, onSelect }:
   const responder = useMemo(
     () =>
       PanResponder.create({
-      onStartShouldSetPanResponder: () => !target,
-      onMoveShouldSetPanResponder: () => !target,
-      onPanResponderGrant: () => {
-        setLifted(true);
-        onSelect(objectId);
-      },
-      onPanResponderMove: Animated.event([null, { dx: pan.x, dy: pan.y }], { useNativeDriver: false }),
-      onPanResponderRelease: (_, gesture) => {
-        setLifted(false);
-        if (motion.itemSprings) {
-          Animated.spring(pan, { toValue: { x: 0, y: 0 }, useNativeDriver: false, speed: 20, bounciness: 0 }).start();
-        } else {
-          pan.setValue({ x: 0, y: 0 });
-        }
-        onDrop(objectId, home.x + gesture.dx / scaleX, home.z + gesture.dy / scaleY);
-      },
-      onPanResponderTerminate: () => {
-        setLifted(false);
-        if (motion.itemSprings) {
-          Animated.spring(pan, { toValue: { x: 0, y: 0 }, useNativeDriver: false }).start();
-        } else {
-          pan.setValue({ x: 0, y: 0 });
-        }
-      },
+        onStartShouldSetPanResponder: () => !target,
+        onMoveShouldSetPanResponder: () => !target,
+        onPanResponderGrant: () => {
+          setLifted(true);
+          onSelect(objectId);
+        },
+        onPanResponderMove: Animated.event([null, { dx: pan.x, dy: pan.y }], {
+          useNativeDriver: false,
+        }),
+        onPanResponderRelease: (_, gesture) => {
+          setLifted(false);
+          if (motion.itemSprings) {
+            Animated.spring(pan, {
+              toValue: { x: 0, y: 0 },
+              useNativeDriver: false,
+              speed: 20,
+              bounciness: 0,
+            }).start();
+          } else {
+            pan.setValue({ x: 0, y: 0 });
+          }
+          onDrop(
+            objectId,
+            home.x + gesture.dx / scaleX,
+            home.z + gesture.dy / scaleY,
+          );
+        },
+        onPanResponderTerminate: () => {
+          setLifted(false);
+          if (motion.itemSprings) {
+            Animated.spring(pan, {
+              toValue: { x: 0, y: 0 },
+              useNativeDriver: false,
+            }).start();
+          } else {
+            pan.setValue({ x: 0, y: 0 });
+          }
+        },
       }),
-    [home.x, home.z, objectId, onDrop, onSelect, pan, scaleX, scaleY, target, motion.itemSprings],
+    [
+      home.x,
+      home.z,
+      objectId,
+      onDrop,
+      onSelect,
+      pan,
+      scaleX,
+      scaleY,
+      target,
+      motion.itemSprings,
+    ],
   );
 
   return (
@@ -376,7 +490,12 @@ function BoardItem({ objectId, asset, home, target, project, onDrop, onSelect }:
           transform: [
             { translateX: Animated.add(rest.x, pan.x) },
             { translateY: Animated.add(rest.y, pan.y) },
-            { rotate: tilt.interpolate({ inputRange: [-180, 180], outputRange: ['-180deg', '180deg'] }) },
+            {
+              rotate: tilt.interpolate({
+                inputRange: [-180, 180],
+                outputRange: ['-180deg', '180deg'],
+              }),
+            },
             { scale: lifted ? 1.15 : pop },
           ],
         },
@@ -385,7 +504,10 @@ function BoardItem({ objectId, asset, home, target, project, onDrop, onSelect }:
       <View
         style={[
           styles.itemShadow,
-          { opacity: lifted ? 0.35 : target ? 0.6 : 1, transform: [{ scale: lifted ? 0.8 : 1 }] },
+          {
+            opacity: lifted ? 0.35 : target ? 0.6 : 1,
+            transform: [{ scale: lifted ? 0.8 : 1 }],
+          },
         ]}
       />
       <Image source={asset} resizeMode="contain" style={styles.itemImage} />
@@ -445,7 +567,12 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: 'rgba(255,255,255,0.92)',
   },
-  orderBadgeText: { fontSize: 11, lineHeight: 14, fontWeight: '900', color: '#FFFFFF' },
+  orderBadgeText: {
+    fontSize: 11,
+    lineHeight: 14,
+    fontWeight: '900',
+    color: '#FFFFFF',
+  },
   item: {
     position: 'absolute',
     width: ITEM_SIZE,
@@ -464,7 +591,13 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(30,20,45,0.22)',
   },
   itemImage: { width: ITEM_SIZE, height: ITEM_SIZE },
-  burst: { position: 'absolute', width: 0, height: 0, alignItems: 'center', justifyContent: 'center' },
+  burst: {
+    position: 'absolute',
+    width: 0,
+    height: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   burstRing: {
     position: 'absolute',
     width: 78,

@@ -13,7 +13,12 @@ export interface ModalCardProps {
   dismissOnBackdrop?: boolean;
 }
 
-export function ModalCard({ visible, onRequestClose, children, dismissOnBackdrop = true }: ModalCardProps) {
+export function ModalCard({
+  visible,
+  onRequestClose,
+  children,
+  dismissOnBackdrop = true,
+}: ModalCardProps) {
   const { t } = useT();
   const motion = useMotionPlan();
   const progress = useRef(new Animated.Value(0)).current;
@@ -25,14 +30,31 @@ export function ModalCard({ visible, onRequestClose, children, dismissOnBackdrop
       return;
     }
     progress.setValue(0);
-    Animated.spring(progress, { toValue: 1, useNativeDriver: true, speed: 16, bounciness: 8 }).start();
+    Animated.spring(progress, {
+      toValue: 1,
+      useNativeDriver: true,
+      speed: 16,
+      bounciness: 8,
+    }).start();
   }, [visible, progress, motion.springs]);
 
-  const scale = progress.interpolate({ inputRange: [0, 1], outputRange: [0.86, 1] });
-  const opacity = progress.interpolate({ inputRange: [0, 1], outputRange: [0, 1] });
+  const scale = progress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0.86, 1],
+  });
+  const opacity = progress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, 1],
+  });
 
   return (
-    <Modal visible={visible} transparent animationType="fade" statusBarTranslucent onRequestClose={onRequestClose}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      statusBarTranslucent
+      onRequestClose={onRequestClose}
+    >
       <View style={styles.root}>
         <Pressable
           style={styles.backdrop}
@@ -40,7 +62,11 @@ export function ModalCard({ visible, onRequestClose, children, dismissOnBackdrop
           accessibilityLabel={t('common.closeDialog')}
           accessibilityRole="button"
         />
-        <Animated.View style={[styles.card, { opacity, transform: [{ scale }] }]}>{children}</Animated.View>
+        <Animated.View
+          style={[styles.card, { opacity, transform: [{ scale }] }]}
+        >
+          {children}
+        </Animated.View>
       </View>
     </Modal>
   );

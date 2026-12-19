@@ -7,7 +7,15 @@
  * Requires standalone app installed on any connected device/emulator; coordinates come
  * from `hudPoints()` (device size/density/insets) and modal buttons from UI text.
  */
-import { adb, findElementBounds, hudPoints, screenshot, sleep, tap, uiDump } from './e2e-lib';
+import {
+  adb,
+  findElementBounds,
+  hudPoints,
+  screenshot,
+  sleep,
+  tap,
+  uiDump,
+} from './e2e-lib';
 
 const CYCLES = Number(process.argv[2] ?? '10');
 const pkg = 'com.snappio.game';
@@ -33,7 +41,9 @@ async function tapPlay() {
   const start = Date.now();
   while (Date.now() - start < 15000) {
     const dump = uiDump();
-    const play = findElementBounds(dump, 'Play ·') ?? findElementBounds(dump, 'Play Again');
+    const play =
+      findElementBounds(dump, 'Play ·') ??
+      findElementBounds(dump, 'Play Again');
     if (play) {
       tap(play.x, play.y);
       return;
@@ -70,7 +80,8 @@ async function main() {
     await sleep(1600);
     await tapPlay();
     await sleep(7500);
-    if (i % 5 === 0) console.log(`[stress] scene-churn ${i}/${CYCLES}`, memInfo());
+    if (i % 5 === 0)
+      console.log(`[stress] scene-churn ${i}/${CYCLES}`, memInfo());
   }
   await screenshot('stress-after-churn');
 
@@ -100,7 +111,8 @@ async function main() {
     await sleep(500);
     startApp();
     await sleep(5000);
-    if (i % 5 === 0) console.log(`[stress] cold-start ${i}/${CYCLES}`, memInfo());
+    if (i % 5 === 0)
+      console.log(`[stress] cold-start ${i}/${CYCLES}`, memInfo());
   }
 
   await screenshot('stress-final');
@@ -110,7 +122,9 @@ async function main() {
   console.log(`[stress] fatal exceptions: ${fatal.length}`);
   if (fatal.length) console.log(fatal.join('\n'));
   const js = adb('logcat', '-d', '-s', 'ReactNativeJS:E').out;
-  console.log(`[stress] JS error lines: ${js.split('\n').filter((l) => l.trim()).length}`);
+  console.log(
+    `[stress] JS error lines: ${js.split('\n').filter((l) => l.trim()).length}`,
+  );
   console.log('[stress] done');
 }
 

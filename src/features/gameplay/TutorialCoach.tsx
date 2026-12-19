@@ -48,8 +48,14 @@ export function TutorialCoach({ accent, onSkip }: TutorialCoachProps) {
     return () => loop.stop();
   }, [glide, motion.pulseLoops]);
 
-  const translateX = glide.interpolate({ inputRange: [0, 1], outputRange: [0, 96] });
-  const handOpacity = glide.interpolate({ inputRange: [0, 0.2, 0.8, 1], outputRange: [0.35, 1, 1, 0.35] });
+  const translateX = glide.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, 96],
+  });
+  const handOpacity = glide.interpolate({
+    inputRange: [0, 0.2, 0.8, 1],
+    outputRange: [0.35, 1, 1, 0.35],
+  });
 
   return (
     <View
@@ -57,13 +63,21 @@ export function TutorialCoach({ accent, onSkip }: TutorialCoachProps) {
       style={[styles.root, { bottom: insets.bottom + 78 }]}
       accessibilityLiveRegion="polite"
     >
-      <View pointerEvents="none" style={[styles.bubble, Shadows.soft, { borderColor: accent }]}>
+      <View
+        pointerEvents="none"
+        style={[styles.bubble, Shadows.soft, { borderColor: accent }]}
+      >
         <View style={styles.dragRow}>
-          <View style={[styles.dragLane, { backgroundColor: accentSoft(accent) }]}>
+          <View
+            style={[styles.dragLane, { backgroundColor: accentSoft(accent) }]}
+          >
             <Animated.Text
               style={[
                 styles.hand,
-                { opacity: reduceMotion ? 1 : handOpacity, transform: [{ translateX: reduceMotion ? 44 : translateX }] },
+                {
+                  opacity: reduceMotion ? 1 : handOpacity,
+                  transform: [{ translateX: reduceMotion ? 44 : translateX }],
+                },
               ]}
             >
               ☝
@@ -73,7 +87,11 @@ export function TutorialCoach({ accent, onSkip }: TutorialCoachProps) {
             {t('tutorial.drag')}
           </AppText>
         </View>
-        <AppText variant="caption" color={Palette.inkSoft} style={styles.hintText}>
+        <AppText
+          variant="caption"
+          color={Palette.inkSoft}
+          style={styles.hintText}
+        >
           ✦ {t('tutorial.hint')}
         </AppText>
       </View>

@@ -2,7 +2,12 @@ import { mulberry32 } from '@/game/levels/layout';
 import { LEVELS } from '@/game/levels/levels';
 import { THEMES } from '@/game/levels/themes';
 import { ITEM_IDS } from '@/game/objects/item-ids';
-import type { LevelDef, LevelItemDef, LevelResult, ThemeId } from '@/types/game';
+import type {
+  LevelDef,
+  LevelItemDef,
+  LevelResult,
+  ThemeId,
+} from '@/types/game';
 
 /** Endless tray ids live in a reserved range so they never collide with story or daily ids. */
 export const ENDLESS_LEVEL_ID_BASE = 20_000;
@@ -37,9 +42,14 @@ export function trayItemCount(tray: number): number {
 }
 
 /** Deterministic tray for a run seed and 0-based tray index. Pure; no persistence. */
-export function generateEndlessTray(runSeed: number, trayIndex: number): LevelDef {
+export function generateEndlessTray(
+  runSeed: number,
+  trayIndex: number,
+): LevelDef {
   const seed = normalizeSeed(runSeed);
-  const index = Number.isFinite(trayIndex) ? Math.max(0, Math.floor(trayIndex)) : 0;
+  const index = Number.isFinite(trayIndex)
+    ? Math.max(0, Math.floor(trayIndex))
+    : 0;
   const rand = mulberry32(mixSeed(seed, index));
   const themeIds = Object.keys(THEMES) as ThemeId[];
   const themeId = themeIds[Math.floor(rand() * themeIds.length)];
@@ -78,7 +88,13 @@ export function generateEndlessTray(runSeed: number, trayIndex: number): LevelDe
 }
 
 export function createEndlessRun(seed: number): EndlessRun {
-  return { seed: normalizeSeed(seed), tray: 0, traysCleared: 0, totalScore: 0, totalStars: 0 };
+  return {
+    seed: normalizeSeed(seed),
+    tray: 0,
+    traysCleared: 0,
+    totalScore: 0,
+    totalStars: 0,
+  };
 }
 
 /** Records a completed tray and rolls the run to the next tray (pure, immutable). */
@@ -86,7 +102,9 @@ export function advanceEndlessRun(
   run: EndlessRun,
   result: Pick<LevelResult, 'score' | 'stars'>,
 ): EndlessRun {
-  const score = Number.isFinite(result.score) ? Math.max(0, Math.round(result.score)) : 0;
+  const score = Number.isFinite(result.score)
+    ? Math.max(0, Math.round(result.score))
+    : 0;
   const stars = Number.isFinite(result.stars)
     ? Math.max(0, Math.min(3, Math.round(result.stars)))
     : 0;

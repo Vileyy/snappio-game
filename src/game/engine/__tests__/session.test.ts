@@ -73,11 +73,21 @@ describe('placement validation', () => {
   });
 
   test('ignores already placed objects and unknown ids', () => {
-    const state = { ...fresh(), placed: { [objectIdForIndex(0)]: true as const } };
+    const state = {
+      ...fresh(),
+      placed: { [objectIdForIndex(0)]: true as const },
+    };
     expect(
-      evaluateDrop(level, layout, state, { objectId: objectIdForIndex(0), x: 0, z: 0 }).result,
+      evaluateDrop(level, layout, state, {
+        objectId: objectIdForIndex(0),
+        x: 0,
+        z: 0,
+      }).result,
     ).toBe('ignored');
-    expect(evaluateDrop(level, layout, fresh(), { objectId: 'nope', x: 0, z: 0 }).result).toBe('ignored');
+    expect(
+      evaluateDrop(level, layout, fresh(), { objectId: 'nope', x: 0, z: 0 })
+        .result,
+    ).toBe('ignored');
   });
 
   test('tolerance is inclusive at the boundary', () => {
@@ -141,7 +151,8 @@ describe('drop application', () => {
       z: 2.9,
     });
     expect(empty.outcome.result).toBe('reject');
-    if (empty.outcome.result === 'reject') expect(empty.outcome.mistake).toBe(true);
+    if (empty.outcome.result === 'reject')
+      expect(empty.outcome.mistake).toBe(true);
     expect(empty.state.mistakes).toBe(2);
     expect(empty.state.moves).toBe(2);
   });
@@ -208,7 +219,8 @@ describe('duplicate and lookalike levels', () => {
       z: dupLayout.targets[2].z,
     });
     expect(right.result).toBe('snap');
-    if (right.result === 'snap') expect(right.targetId).toBe(targetIdForIndex(2));
+    if (right.result === 'snap')
+      expect(right.targetId).toBe(targetIdForIndex(2));
 
     const { state: hinted, hint } = requestHint(state, objectIdForIndex(2));
     expect(hinted.activeHintObjectId).toBe(objectIdForIndex(2));
@@ -238,24 +250,35 @@ describe('duplicate and lookalike levels', () => {
     const library = getLevelById(63) as LevelDef;
     const libraryLayout = generateLevelLayout(library);
     const penIndex = library.items.findIndex((item) => item.model === 'pen');
-    const pencilIndex = library.items.findIndex((item) => item.model === 'pencil');
+    const pencilIndex = library.items.findIndex(
+      (item) => item.model === 'pencil',
+    );
     expect(penIndex).toBeGreaterThanOrEqual(0);
     expect(pencilIndex).toBeGreaterThanOrEqual(0);
-    const wrong = evaluateDrop(library, libraryLayout, createSession(library, T0), {
-      objectId: objectIdForIndex(penIndex),
-      x: libraryLayout.targets[pencilIndex].x,
-      z: libraryLayout.targets[pencilIndex].z,
-    });
+    const wrong = evaluateDrop(
+      library,
+      libraryLayout,
+      createSession(library, T0),
+      {
+        objectId: objectIdForIndex(penIndex),
+        x: libraryLayout.targets[pencilIndex].x,
+        z: libraryLayout.targets[pencilIndex].z,
+      },
+    );
     expect(wrong.result).toBe('reject');
     if (wrong.result === 'reject') expect(wrong.mistake).toBe(true);
   });
 });
 
 describe('scoring', () => {
-  function completedState(overrides: Partial<GameSessionState> = {}): GameSessionState {
+  function completedState(
+    overrides: Partial<GameSessionState> = {},
+  ): GameSessionState {
     return {
       ...fresh(),
-      placed: Object.fromEntries(level.items.map((_, i) => [objectIdForIndex(i), true as const])),
+      placed: Object.fromEntries(
+        level.items.map((_, i) => [objectIdForIndex(i), true as const]),
+      ),
       snappedCount: level.items.length,
       accuracySum: level.items.length,
       status: 'completed',
@@ -285,13 +308,20 @@ describe('scoring', () => {
     ];
     for (const [hints, mistakes, stars] of cases) {
       expect(starsForRun(hints, mistakes)).toBe(stars);
-      expect(computeResult(completedState({ hintsUsed: hints, mistakes }), level).stars).toBe(stars);
+      expect(
+        computeResult(completedState({ hintsUsed: hints, mistakes }), level)
+          .stars,
+      ).toBe(stars);
     }
   });
 
   test('an empty-table drop prevents 3 stars but keeps the score formula', () => {
     let state = fresh();
-    state = applyDrop(level, layout, state, { objectId: objectIdForIndex(0), x: 0, z: 2.9 }).state;
+    state = applyDrop(level, layout, state, {
+      objectId: objectIdForIndex(0),
+      x: 0,
+      z: 2.9,
+    }).state;
     expect(state.mistakes).toBe(1);
     for (let i = 0; i < level.items.length; i++) {
       const target = layout.targets[i];
@@ -309,7 +339,10 @@ describe('scoring', () => {
   });
 
   test('score has a floor and never becomes negative', () => {
-    const result = computeResult(completedState({ hintsUsed: 50, mistakes: 50, accuracySum: 0 }), level);
+    const result = computeResult(
+      completedState({ hintsUsed: 50, mistakes: 50, accuracySum: 0 }),
+      level,
+    );
     expect(result.score).toBe(level.items.length * 50);
   });
 });
@@ -417,7 +450,9 @@ describe('time limit', () => {
   test('relaxed completion keeps the same stars, score and hints as timed play', () => {
     const state: GameSessionState = {
       ...fresh(),
-      placed: Object.fromEntries(level.items.map((_, i) => [objectIdForIndex(i), true as const])),
+      placed: Object.fromEntries(
+        level.items.map((_, i) => [objectIdForIndex(i), true as const]),
+      ),
       snappedCount: level.items.length,
       accuracySum: level.items.length,
       status: 'completed',

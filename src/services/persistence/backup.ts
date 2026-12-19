@@ -1,8 +1,17 @@
-import { PROGRESS_VERSION, SETTINGS_VERSION, TOTAL_LEVELS } from '@/game/constants';
+import {
+  PROGRESS_VERSION,
+  SETTINGS_VERSION,
+  TOTAL_LEVELS,
+} from '@/game/constants';
 import { getCompletedCount, getTotalStars } from '@/game/engine/progression';
 import type { ProgressData, SettingsData } from '@/types/game';
 
-import { parseProgress, parseSettings, serializeProgress, serializeSettings } from './codec';
+import {
+  parseProgress,
+  parseSettings,
+  serializeProgress,
+  serializeSettings,
+} from './codec';
 
 export const BACKUP_FORMAT = 'snappio-backup';
 export const BACKUP_VERSION = 1;
@@ -104,8 +113,10 @@ export function parseBackup(raw: string): BackupDecodeResult {
   }
   const progress = parseProgress(JSON.stringify(progressRaw), TOTAL_LEVELS);
   const settings = parseSettings(JSON.stringify(settingsRaw));
-  const appVersion = typeof parsed.appVersion === 'string' ? parsed.appVersion.slice(0, 32) : '';
-  const exportedAt = typeof parsed.exportedAt === 'string' ? parsed.exportedAt.slice(0, 64) : '';
+  const appVersion =
+    typeof parsed.appVersion === 'string' ? parsed.appVersion.slice(0, 32) : '';
+  const exportedAt =
+    typeof parsed.exportedAt === 'string' ? parsed.exportedAt.slice(0, 64) : '';
   const snapshot: BackupSnapshot = {
     format: BACKUP_FORMAT,
     version: BACKUP_VERSION,

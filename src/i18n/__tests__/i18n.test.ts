@@ -5,7 +5,15 @@ import { THEMES } from '@/game/levels/themes';
 import type { ThemeId } from '@/types/game';
 
 import { ITEM_LABELS_VI, LEVEL_NAMES_VI, THEME_TEXT_VI } from '../content';
-import { DICTIONARIES, levelName, localeFromTag, resolveLocale, themeName, themeTagline, translate } from '../index';
+import {
+  DICTIONARIES,
+  levelName,
+  localeFromTag,
+  resolveLocale,
+  themeName,
+  themeTagline,
+  translate,
+} from '../index';
 import { en } from '../en';
 import { vi } from '../vi';
 
@@ -23,7 +31,9 @@ describe('i18n dictionary', () => {
   test('interpolates params and leaves unknown placeholders intact', () => {
     expect(translate('en', 'home.playLevel', { id: 7 })).toBe('Play · Level 7');
     expect(translate('vi', 'home.playLevel', { id: 7 })).toBe('Chơi · Màn 7');
-    expect(translate('vi', 'home.upNext', { theme: 'Bàn Học', level: 'X' })).toBe('Tiếp theo · Bàn Học: X');
+    expect(
+      translate('vi', 'home.upNext', { theme: 'Bàn Học', level: 'X' }),
+    ).toBe('Tiếp theo · Bàn Học: X');
   });
 
   test('falls back to English for unsupported locales', () => {
@@ -44,7 +54,9 @@ describe('i18n dictionary', () => {
   });
 
   test('every level item label has a Vietnamese translation', () => {
-    const labels = new Set(LEVELS.flatMap((level) => level.items.map((item) => item.label)));
+    const labels = new Set(
+      LEVELS.flatMap((level) => level.items.map((item) => item.label)),
+    );
     for (const label of labels) {
       expect(ITEM_LABELS_VI[label]?.trim().length ?? 0).toBeGreaterThan(0);
     }
@@ -52,15 +64,27 @@ describe('i18n dictionary', () => {
 
   test('every theme and level has a Vietnamese name and tagline', () => {
     for (const themeId of Object.keys(THEMES) as ThemeId[]) {
-      expect(THEME_TEXT_VI[themeId]?.name.trim().length ?? 0).toBeGreaterThan(0);
-      expect(THEME_TEXT_VI[themeId]?.tagline.trim().length ?? 0).toBeGreaterThan(0);
-      expect(themeName('vi', themeId, THEMES[themeId].name)).toBe(THEME_TEXT_VI[themeId].name);
-      expect(themeTagline('vi', themeId, THEMES[themeId].tagline)).toBe(THEME_TEXT_VI[themeId].tagline);
-      expect(themeName('en', themeId, THEMES[themeId].name)).toBe(THEMES[themeId].name);
+      expect(THEME_TEXT_VI[themeId]?.name.trim().length ?? 0).toBeGreaterThan(
+        0,
+      );
+      expect(
+        THEME_TEXT_VI[themeId]?.tagline.trim().length ?? 0,
+      ).toBeGreaterThan(0);
+      expect(themeName('vi', themeId, THEMES[themeId].name)).toBe(
+        THEME_TEXT_VI[themeId].name,
+      );
+      expect(themeTagline('vi', themeId, THEMES[themeId].tagline)).toBe(
+        THEME_TEXT_VI[themeId].tagline,
+      );
+      expect(themeName('en', themeId, THEMES[themeId].name)).toBe(
+        THEMES[themeId].name,
+      );
     }
     for (const level of LEVELS) {
       expect(LEVEL_NAMES_VI[level.id]?.trim().length ?? 0).toBeGreaterThan(0);
-      expect(levelName('vi', level.id, level.name)).toBe(LEVEL_NAMES_VI[level.id]);
+      expect(levelName('vi', level.id, level.name)).toBe(
+        LEVEL_NAMES_VI[level.id],
+      );
       expect(levelName('en', level.id, level.name)).toBe(level.name);
     }
   });

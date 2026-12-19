@@ -1,7 +1,11 @@
 import { create } from 'zustand';
 
 import { TOTAL_LEVELS, STORAGE_KEYS } from '@/game/constants';
-import { createDefaultProgress, isLevelUnlocked, recordLevelResult } from '@/game/engine/progression';
+import {
+  createDefaultProgress,
+  isLevelUnlocked,
+  recordLevelResult,
+} from '@/game/engine/progression';
 import { clearProgress, saveProgress } from '@/services/persistence/storage';
 import type { ProgressData } from '@/types/game';
 
@@ -9,7 +13,9 @@ interface ProgressState {
   progress: ProgressData;
   hydrated: boolean;
   hydrate: (progress: ProgressData) => void;
-  completeLevel: (result: Parameters<typeof recordLevelResult>[1]) => ProgressData;
+  completeLevel: (
+    result: Parameters<typeof recordLevelResult>[1],
+  ) => ProgressData;
   markTutorialSeen: () => void;
   replaceProgress: (progress: ProgressData) => void;
   resetProgress: () => void;
@@ -42,7 +48,10 @@ export const useProgressStore = create<ProgressState>((set, get) => ({
   },
 
   resetProgress: () => {
-    const empty = { ...createDefaultProgress(), tutorialSeen: get().progress.tutorialSeen === true };
+    const empty = {
+      ...createDefaultProgress(),
+      tutorialSeen: get().progress.tutorialSeen === true,
+    };
     set({ progress: empty });
     void clearProgress();
     void saveProgress(empty);

@@ -6,7 +6,14 @@
  * Usage: bun scripts/stress.ts [cycles=20]
  * Requires the standalone APK installed (release or debug).
  */
-import { adb, findElementBounds, screenshot, sleep, tap, uiDump } from './e2e-lib';
+import {
+  adb,
+  findElementBounds,
+  screenshot,
+  sleep,
+  tap,
+  uiDump,
+} from './e2e-lib';
 
 const CYCLES = Number(process.argv[2] ?? '20');
 const pkg = 'com.snappio.game';
@@ -28,7 +35,10 @@ async function waitAndTap(contains: string, timeoutMs = 45000) {
 
 function memInfo(): string {
   const out = adb('shell', 'dumpsys', 'meminfo', pkg).out;
-  const total = /TOTAL PSS:\s+(\d+)/.exec(out)?.[1] ?? /TOTAL\s+(\d+)/.exec(out)?.[1] ?? '?';
+  const total =
+    /TOTAL PSS:\s+(\d+)/.exec(out)?.[1] ??
+    /TOTAL\s+(\d+)/.exec(out)?.[1] ??
+    '?';
   const native = /Native Heap\s+(\d+)/.exec(out)?.[1] ?? '?';
   return `pss=${total}KB native=${native}KB`;
 }
@@ -41,7 +51,9 @@ async function launch() {
 }
 
 async function enterGame() {
-  const play = findElementBounds(uiDump(), 'Play · Level') ?? findElementBounds(uiDump(), 'Play Again');
+  const play =
+    findElementBounds(uiDump(), 'Play · Level') ??
+    findElementBounds(uiDump(), 'Play Again');
   if (play) tap(play.x, play.y);
   await waitFor('Pause game', 60000);
   await sleep(400);
@@ -60,7 +72,8 @@ async function main() {
     await waitAndTap('Home');
     await waitFor('All Levels');
     await enterGame();
-    if (i % 5 === 0) console.log(`[stress] scene-churn ${i}/${CYCLES}`, memInfo());
+    if (i % 5 === 0)
+      console.log(`[stress] scene-churn ${i}/${CYCLES}`, memInfo());
   }
   await screenshot('stress-after-churn');
 
@@ -97,7 +110,9 @@ async function main() {
   await screenshot('stress-final');
 
   const crashes = adb('logcat', '-d', '-s', 'AndroidRuntime:E').out;
-  const fatal = crashes.split('\n').filter((l) => l.includes('FATAL EXCEPTION'));
+  const fatal = crashes
+    .split('\n')
+    .filter((l) => l.includes('FATAL EXCEPTION'));
   console.log(`[stress] fatal exceptions: ${fatal.length}`);
   if (fatal.length) console.log(fatal.join('\n'));
   console.log('[stress] done');

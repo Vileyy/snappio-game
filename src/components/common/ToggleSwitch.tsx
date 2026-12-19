@@ -35,7 +35,10 @@ export function ToggleSwitch({
     }).start();
   }, [value, anim, motion.toggleSpring]);
 
-  const translateX = anim.interpolate({ inputRange: [0, 1], outputRange: [2, 24] });
+  const translateX = anim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [2, 24],
+  });
   const backgroundColor = anim.interpolate({
     inputRange: [0, 1],
     outputRange: ['#E3D9EB', accent],
@@ -52,7 +55,9 @@ export function ToggleSwitch({
       style={disabled ? styles.disabled : undefined}
     >
       <Animated.View style={[styles.track, { backgroundColor }]}>
-        <Animated.View style={[styles.thumb, { transform: [{ translateX }] }]} />
+        <Animated.View
+          style={[styles.thumb, { transform: [{ translateX }] }]}
+        />
       </Animated.View>
     </Pressable>
   );

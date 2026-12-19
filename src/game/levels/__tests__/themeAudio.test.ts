@@ -23,7 +23,12 @@ describe('theme audio profiles', () => {
     const themeIds = Object.keys(THEMES) as ThemeId[];
     expect(themeIds.length).toBe(23);
     expect(Object.keys(THEME_SOUND).sort()).toEqual([...themeIds].sort());
-    expect(Object.keys(THEME_SOUND_PROFILES).sort()).toEqual(['airy', 'ceramic', 'fabric', 'wood']);
+    expect(Object.keys(THEME_SOUND_PROFILES).sort()).toEqual([
+      'airy',
+      'ceramic',
+      'fabric',
+      'wood',
+    ]);
     for (const themeId of themeIds) {
       const profile = THEME_SOUND[themeId];
       expect(PROFILES).toContain(profile);

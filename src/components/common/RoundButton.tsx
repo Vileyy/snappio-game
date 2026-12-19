@@ -1,4 +1,9 @@
-import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  Pressable,
+  StyleSheet,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 
 import { AppText } from '@/components/common/AppText';
 import { Palette, Shadows } from '@/constants/theme';
@@ -12,7 +17,13 @@ export interface RoundButtonProps {
 }
 
 /** Circular soft-white icon button used for back/close/pause actions. */
-export function RoundButton({ glyph, onPress, accessibilityLabel, size = 46, style }: RoundButtonProps) {
+export function RoundButton({
+  glyph,
+  onPress,
+  accessibilityLabel,
+  size = 46,
+  style,
+}: RoundButtonProps) {
   return (
     <Pressable
       onPress={onPress}

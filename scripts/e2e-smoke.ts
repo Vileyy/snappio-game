@@ -8,7 +8,17 @@
  *
  * Screenshots land in /tmp/e2e-*.png. Run it against a booted device only.
  */
-import { adb, drag, findElementBounds, hudPoints, levelPoints, screenshot, sleep, tap, uiDump } from './e2e-lib';
+import {
+  adb,
+  drag,
+  findElementBounds,
+  hudPoints,
+  levelPoints,
+  screenshot,
+  sleep,
+  tap,
+  uiDump,
+} from './e2e-lib';
 
 const levelId = Number(process.argv[2] ?? '1');
 const useExpoGo = process.env.E2E_EXPO === '1';
@@ -20,7 +30,15 @@ async function launchApp() {
   if (useExpoGo) {
     adb('shell', 'am', 'force-stop', pkg);
     await sleep(800);
-    adb('shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', 'exp://127.0.0.1:8081');
+    adb(
+      'shell',
+      'am',
+      'start',
+      '-a',
+      'android.intent.action.VIEW',
+      '-d',
+      'exp://127.0.0.1:8081',
+    );
   } else {
     adb('shell', 'am', 'force-stop', pkg);
     await sleep(800);
@@ -42,7 +60,9 @@ async function waitFor(contains: string, timeoutMs = 60000, tapIt = false) {
 }
 
 async function main() {
-  console.log(`[e2e] level ${levelId} (${useExpoGo ? 'Expo Go' : 'standalone'})`);
+  console.log(
+    `[e2e] level ${levelId} (${useExpoGo ? 'Expo Go' : 'standalone'})`,
+  );
   await launchApp();
   await waitFor('All Levels', 90000);
   const levelsButton = findElementBounds(uiDump(), 'All Levels');
@@ -56,7 +76,9 @@ async function main() {
 
   const points = levelPoints(levelId);
   const { pause, hint } = hudPoints(points.geometry);
-  console.log(`[e2e] ${points.items.length} objects on ${points.geometry.width}x${points.geometry.height} @ ${points.geometry.density}x`);
+  console.log(
+    `[e2e] ${points.items.length} objects on ${points.geometry.width}x${points.geometry.height} @ ${points.geometry.density}x`,
+  );
 
   // Wrong target: drag object 0 onto the neighbouring target, expect no progress.
   const first = points.items[0];
@@ -85,7 +107,9 @@ async function main() {
   const complete = await waitFor('Next Level', 45000);
   const completeDump = uiDump();
   const stars = (completeDump.match(/★/g) ?? []).length;
-  console.log(`[e2e] complete screen reached; Next at ${complete.x},${complete.y}; star glyphs=${stars}`);
+  console.log(
+    `[e2e] complete screen reached; Next at ${complete.x},${complete.y}; star glyphs=${stars}`,
+  );
   await sleep(1000);
   await screenshot('e2e-04-complete');
 
@@ -98,7 +122,9 @@ async function main() {
   await sleep(1200);
   await screenshot('e2e-06-pause');
   const pauseDump = uiDump();
-  console.log(`[e2e] next level pause modal: ${!!findElementBounds(pauseDump, 'Restart')}`);
+  console.log(
+    `[e2e] next level pause modal: ${!!findElementBounds(pauseDump, 'Restart')}`,
+  );
   const restart = findElementBounds(pauseDump, 'Restart');
   if (restart) {
     tap(restart.x, restart.y);
@@ -110,7 +136,15 @@ async function main() {
   adb('shell', 'input', 'keyevent', 'KEYCODE_HOME');
   await sleep(2500);
   if (useExpoGo) {
-    adb('shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', 'exp://127.0.0.1:8081');
+    adb(
+      'shell',
+      'am',
+      'start',
+      '-a',
+      'android.intent.action.VIEW',
+      '-d',
+      'exp://127.0.0.1:8081',
+    );
   } else {
     adb('shell', 'am', 'start', '-n', `${pkg}/.MainActivity`);
   }
@@ -118,7 +152,9 @@ async function main() {
   await screenshot('e2e-08-foreground');
 
   const dump = uiDump();
-  console.log(`[e2e] foreground pause visible: ${!!findElementBounds(dump, 'Paused')}`);
+  console.log(
+    `[e2e] foreground pause visible: ${!!findElementBounds(dump, 'Paused')}`,
+  );
   console.log('[e2e] done');
 }
 

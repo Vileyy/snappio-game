@@ -1,5 +1,10 @@
 import { DEFAULT_TOLERANCE } from '@/game/levels/layout';
-import type { LevelDef, LevelLayout, LevelResult, ObjectPose } from '@/types/game';
+import type {
+  LevelDef,
+  LevelLayout,
+  LevelResult,
+  ObjectPose,
+} from '@/types/game';
 
 export interface GameSessionState {
   levelId: number;
@@ -26,7 +31,12 @@ export interface DropInput {
 
 export type DropEvaluation =
   | { result: 'snap'; objectId: string; targetId: string; accuracy: number }
-  | { result: 'reject'; objectId: string; wrongTargetId: string | null; mistake: boolean }
+  | {
+      result: 'reject';
+      objectId: string;
+      wrongTargetId: string | null;
+      mistake: boolean;
+    }
   | { result: 'ignored' };
 
 export type DropOutcome = DropEvaluation;
@@ -50,7 +60,10 @@ export function timeLimitMs(levelId: number): number {
 }
 
 /** Relaxed mode skips the countdown, so expiry never fails a playing session. */
-export function expireSession(state: GameSessionState, relaxed = false): GameSessionState {
+export function expireSession(
+  state: GameSessionState,
+  relaxed = false,
+): GameSessionState {
   if (relaxed || state.status !== 'playing') return state;
   return { ...state, status: 'failed' };
 }
@@ -67,7 +80,10 @@ export function nextOrderIndex(state: GameSessionState): number {
   return -1;
 }
 
-export function createSession(level: Pick<LevelDef, 'id' | 'items'>, now: number = Date.now()): GameSessionState {
+export function createSession(
+  level: Pick<LevelDef, 'id' | 'items'>,
+  now: number = Date.now(),
+): GameSessionState {
   return {
     levelId: level.id,
     totalObjects: level.items.length,
@@ -96,7 +112,8 @@ export function evaluateDrop(
 ): DropEvaluation {
   const index = objectIndexFromId(input.objectId);
   if (index < 0 || index >= level.items.length) return { result: 'ignored' };
-  if (state.placed[input.objectId] || state.status !== 'playing') return { result: 'ignored' };
+  if (state.placed[input.objectId] || state.status !== 'playing')
+    return { result: 'ignored' };
 
   const tolerance = level.tolerance ?? DEFAULT_TOLERANCE;
   const own: ObjectPose = layout.targets[index];
@@ -172,7 +189,9 @@ export function applyDrop(
       status: completed ? 'completed' : 'playing',
       completedAt: completed ? now : null,
       activeHintObjectId:
-        state.activeHintObjectId === evaluation.objectId ? null : state.activeHintObjectId,
+        state.activeHintObjectId === evaluation.objectId
+          ? null
+          : state.activeHintObjectId,
     };
     return { state: next, outcome: evaluation };
   }
@@ -239,7 +258,8 @@ export function remainingCount(state: GameSessionState): number {
  */
 export function starsForRun(hintsUsed: number, mistakes: number): number {
   if (hintsUsed === 0 && mistakes === 0) return 3;
-  if ((hintsUsed === 0 && mistakes <= 1) || (hintsUsed <= 1 && mistakes === 0)) return 2;
+  if ((hintsUsed === 0 && mistakes <= 1) || (hintsUsed <= 1 && mistakes === 0))
+    return 2;
   return 1;
 }
 
@@ -250,8 +270,10 @@ export function computeResult(
   now: number = Date.now(),
 ): LevelResult {
   const n = level.items.length;
-  const avgAccuracy = state.snappedCount > 0 ? state.accuracySum / state.snappedCount : 0;
-  const raw = n * 100 + avgAccuracy * 60 - state.hintsUsed * 25 - state.mistakes * 10;
+  const avgAccuracy =
+    state.snappedCount > 0 ? state.accuracySum / state.snappedCount : 0;
+  const raw =
+    n * 100 + avgAccuracy * 60 - state.hintsUsed * 25 - state.mistakes * 10;
   const score = Math.max(n * 50, Math.round(raw));
   const stars = starsForRun(state.hintsUsed, state.mistakes);
   const end = state.completedAt ?? now;

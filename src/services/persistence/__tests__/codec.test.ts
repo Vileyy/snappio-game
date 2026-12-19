@@ -33,7 +33,15 @@ describe('progress codec', () => {
   });
 
   test('falls back safely for corrupted or missing data', () => {
-    for (const raw of [null, undefined, '', '{oops', '[]', '"string"', JSON.stringify({ version: 99, levels: {} })]) {
+    for (const raw of [
+      null,
+      undefined,
+      '',
+      '{oops',
+      '[]',
+      '"string"',
+      JSON.stringify({ version: 99, levels: {} }),
+    ]) {
       expect(parseProgress(raw)).toEqual(createDefaultProgress());
     }
   });
@@ -58,7 +66,10 @@ describe('progress codec', () => {
   });
 
   test('respects the total level count', () => {
-    const raw = JSON.stringify({ version: PROGRESS_VERSION, levels: { '1': validLevel, '2': validLevel } });
+    const raw = JSON.stringify({
+      version: PROGRESS_VERSION,
+      levels: { '1': validLevel, '2': validLevel },
+    });
     const parsed = parseProgress(raw, 1);
     expect(Object.keys(parsed.levels)).toEqual(['1']);
   });
@@ -78,9 +89,16 @@ describe('settings codec', () => {
 
   test('falls back for corrupt data and clamps volumes', () => {
     expect(parseSettings('{bad')).toEqual(DEFAULT_SETTINGS);
-    expect(parseSettings(JSON.stringify({ version: 77 }))).toEqual(DEFAULT_SETTINGS);
+    expect(parseSettings(JSON.stringify({ version: 77 }))).toEqual(
+      DEFAULT_SETTINGS,
+    );
     const parsed = parseSettings(
-      JSON.stringify({ ...DEFAULT_SETTINGS, musicVolume: 4, sfxVolume: -2, hapticsEnabled: 'yes' }),
+      JSON.stringify({
+        ...DEFAULT_SETTINGS,
+        musicVolume: 4,
+        sfxVolume: -2,
+        hapticsEnabled: 'yes',
+      }),
     );
     expect(parsed.musicVolume).toBe(1);
     expect(parsed.sfxVolume).toBe(0);
@@ -88,7 +106,12 @@ describe('settings codec', () => {
   });
 
   test('round-trips relaxedMode and the nudge flag on v3 settings', () => {
-    const settings = { ...DEFAULT_SETTINGS, relaxedMode: true, relaxedNudgeSeen: true, sfxVolume: 0.4 };
+    const settings = {
+      ...DEFAULT_SETTINGS,
+      relaxedMode: true,
+      relaxedNudgeSeen: true,
+      sfxVolume: 0.4,
+    };
     const parsed = parseSettings(serializeSettings(settings));
     expect(parsed.relaxedMode).toBe(true);
     expect(parsed.relaxedNudgeSeen).toBe(true);
@@ -124,25 +147,47 @@ describe('settings codec', () => {
   });
 
   test('defaults relaxedMode and nudge flag safely on corrupt values', () => {
-    const raw = JSON.stringify({ ...DEFAULT_SETTINGS, relaxedMode: 'yes', relaxedNudgeSeen: 'yes' });
+    const raw = JSON.stringify({
+      ...DEFAULT_SETTINGS,
+      relaxedMode: 'yes',
+      relaxedNudgeSeen: 'yes',
+    });
     expect(parseSettings(raw).relaxedMode).toBe(false);
     expect(parseSettings(raw).relaxedNudgeSeen).toBe(false);
-    expect(parseSettings(JSON.stringify({ version: 2 })).relaxedMode).toBe(false);
-    expect(parseSettings(JSON.stringify({ version: 2 })).relaxedNudgeSeen).toBe(false);
+    expect(parseSettings(JSON.stringify({ version: 2 })).relaxedMode).toBe(
+      false,
+    );
+    expect(parseSettings(JSON.stringify({ version: 2 })).relaxedNudgeSeen).toBe(
+      false,
+    );
   });
 
   test('offers the Relaxed nudge only once while the timer is on', () => {
-    expect(shouldOfferRelaxedNudge({ relaxedMode: false, relaxedNudgeSeen: false })).toBe(true);
-    expect(shouldOfferRelaxedNudge({ relaxedMode: false, relaxedNudgeSeen: true })).toBe(false);
-    expect(shouldOfferRelaxedNudge({ relaxedMode: true, relaxedNudgeSeen: false })).toBe(false);
-    expect(shouldOfferRelaxedNudge({ relaxedMode: true, relaxedNudgeSeen: true })).toBe(false);
+    expect(
+      shouldOfferRelaxedNudge({ relaxedMode: false, relaxedNudgeSeen: false }),
+    ).toBe(true);
+    expect(
+      shouldOfferRelaxedNudge({ relaxedMode: false, relaxedNudgeSeen: true }),
+    ).toBe(false);
+    expect(
+      shouldOfferRelaxedNudge({ relaxedMode: true, relaxedNudgeSeen: false }),
+    ).toBe(false);
+    expect(
+      shouldOfferRelaxedNudge({ relaxedMode: true, relaxedNudgeSeen: true }),
+    ).toBe(false);
   });
 
   test('round-trips language preference and rejects invalid values', () => {
     const viSettings = { ...DEFAULT_SETTINGS, language: 'vi' as const };
     expect(parseSettings(serializeSettings(viSettings)).language).toBe('vi');
-    expect(parseSettings(JSON.stringify({ ...DEFAULT_SETTINGS, language: 'fr' })).language).toBe('system');
-    expect(parseSettings(JSON.stringify({ ...DEFAULT_SETTINGS, language: 42 })).language).toBe('system');
+    expect(
+      parseSettings(JSON.stringify({ ...DEFAULT_SETTINGS, language: 'fr' }))
+        .language,
+    ).toBe('system');
+    expect(
+      parseSettings(JSON.stringify({ ...DEFAULT_SETTINGS, language: 42 }))
+        .language,
+    ).toBe('system');
   });
 });
 
@@ -150,20 +195,34 @@ describe('tutorial flag codec', () => {
   test('fresh and corrupt progress shows the tutorial (false)', () => {
     expect(parseProgress(null).tutorialSeen).toBe(false);
     expect(parseProgress('{corrupt').tutorialSeen).toBe(false);
-    expect(JSON.parse(serializeProgress(createDefaultProgress())).tutorialSeen).toBe(false);
+    expect(
+      JSON.parse(serializeProgress(createDefaultProgress())).tutorialSeen,
+    ).toBe(false);
   });
 
   test('legacy saves with progress skip the tutorial', () => {
-    const legacy = JSON.stringify({ version: PROGRESS_VERSION, levels: { '1': validLevel } });
+    const legacy = JSON.stringify({
+      version: PROGRESS_VERSION,
+      levels: { '1': validLevel },
+    });
     expect(parseProgress(legacy).tutorialSeen).toBe(true);
   });
 
   test('persists seen flag and falls back safely on invalid flag values', () => {
     const seen = { ...createDefaultProgress(), tutorialSeen: true };
     expect(parseProgress(serializeProgress(seen)).tutorialSeen).toBe(true);
-    expect(parseProgress(JSON.stringify({ ...seen, tutorialSeen: 'nope' })).tutorialSeen).toBe(false);
-    expect(parseProgress(JSON.stringify({ ...seen, tutorialSeen: 'nope', levels: { '1': validLevel } })).tutorialSeen).toBe(
-      true,
-    );
+    expect(
+      parseProgress(JSON.stringify({ ...seen, tutorialSeen: 'nope' }))
+        .tutorialSeen,
+    ).toBe(false);
+    expect(
+      parseProgress(
+        JSON.stringify({
+          ...seen,
+          tutorialSeen: 'nope',
+          levels: { '1': validLevel },
+        }),
+      ).tutorialSeen,
+    ).toBe(true);
   });
 });

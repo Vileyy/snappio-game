@@ -7,11 +7,12 @@ recordings, samples, loops or copyrighted music are used. License: same as the p
 
 ## 1. Music
 
-| File | Format | Duration | Bitrate | Size |
-| --- | --- | --- | --- | --- |
+| File                         | Format                                | Duration              | Bitrate | Size    |
+| ---------------------------- | ------------------------------------- | --------------------- | ------- | ------- |
 | `assets/audio/main_loop.m4a` | AAC-LC, stereo, 32 kHz, MP4 faststart | 40.0 s, seamless loop | 96 kbps | ~497 KB |
 
 "Tidy Morning" — 96 BPM, C major progression C–Am–F–G ×4 bars, 16 bars:
+
 - kalimba-style additive plucks in 8th-note arpeggios with dotted-8th echo,
 - warm detuned sine/triangle pad per bar + soft sub bass on beats 1 & 3,
 - quiet high-passed shaker on off-beats,
@@ -20,28 +21,28 @@ recordings, samples, loops or copyrighted music are used. License: same as the p
 
 ## 2. Sound effects (`assets/audio/sfx/*.mp3`, mono 44.1 kHz, 80 kbps)
 
-| Name | Used for | Length | Size |
-| --- | --- | --- | --- |
-| `tap.mp3` | Generic button taps, restart | 0.12 s | ~1.9 KB |
-| `pick.mp3` | Short object tick (reserved / available) | 0.08 s | ~1.6 KB |
-| `select.mp3` | Object touch-down selection | 0.16 s | ~2.4 KB |
-| `snap.mp3` | Object snap impact (layered with correct) | 0.30 s | ~3.7 KB |
-| `correct.mp3` | Correct placement rising 3-note chime | 0.50 s | ~5.8 KB |
-| `wrong.mp3` | Gentle descending "boop" on wrong target | 0.36 s | ~4.2 KB |
-| `complete.mp3` | Level complete fanfare | 1.9 s | ~19.6 KB |
-| `star.mp3` | Each star popping in on completion | 0.42 s | ~5.0 KB |
-| `transition.mp3` | Next level / screen transition whoosh | 0.38 s | ~4.5 KB |
-| `hint.mp3` | Hint activation sparkle arpeggio | 0.60 s | ~6.6 KB |
-| `pause.mp3` | Pause modal open | 0.22 s | ~2.9 KB |
-| `resume.mp3` | Resume from pause | 0.22 s | ~2.9 KB |
-| `snapWood.mp3` | Wood rooms snap (wood knock + tick) | 0.24 s | ~3.2 KB |
-| `snapCeramic.mp3` | Ceramic/tile rooms snap (bright clink) | 0.20 s | ~2.7 KB |
-| `snapFabric.mp3` | Fabric/soft rooms snap (muffled thump) | 0.22 s | ~2.9 KB |
-| `snapAiry.mp3` | Airy/outdoor rooms snap (soft puff + light chime) | 0.26 s | ~3.2 KB |
-| `correctWood.mp3` | Wood rooms correct (warm marimba rise) | 0.52 s | ~5.8 KB |
-| `correctCeramic.mp3` | Ceramic rooms correct (glassy high arpeggio) | 0.42 s | ~5.0 KB |
-| `correctFabric.mp3` | Fabric rooms correct (soft low two-note chime) | 0.50 s | ~5.8 KB |
-| `correctAiry.mp3` | Airy rooms correct (shimmering high chime) | 0.55 s | ~6.3 KB |
+| Name                 | Used for                                          | Length | Size     |
+| -------------------- | ------------------------------------------------- | ------ | -------- |
+| `tap.mp3`            | Generic button taps, restart                      | 0.12 s | ~1.9 KB  |
+| `pick.mp3`           | Short object tick (reserved / available)          | 0.08 s | ~1.6 KB  |
+| `select.mp3`         | Object touch-down selection                       | 0.16 s | ~2.4 KB  |
+| `snap.mp3`           | Object snap impact (layered with correct)         | 0.30 s | ~3.7 KB  |
+| `correct.mp3`        | Correct placement rising 3-note chime             | 0.50 s | ~5.8 KB  |
+| `wrong.mp3`          | Gentle descending "boop" on wrong target          | 0.36 s | ~4.2 KB  |
+| `complete.mp3`       | Level complete fanfare                            | 1.9 s  | ~19.6 KB |
+| `star.mp3`           | Each star popping in on completion                | 0.42 s | ~5.0 KB  |
+| `transition.mp3`     | Next level / screen transition whoosh             | 0.38 s | ~4.5 KB  |
+| `hint.mp3`           | Hint activation sparkle arpeggio                  | 0.60 s | ~6.6 KB  |
+| `pause.mp3`          | Pause modal open                                  | 0.22 s | ~2.9 KB  |
+| `resume.mp3`         | Resume from pause                                 | 0.22 s | ~2.9 KB  |
+| `snapWood.mp3`       | Wood rooms snap (wood knock + tick)               | 0.24 s | ~3.2 KB  |
+| `snapCeramic.mp3`    | Ceramic/tile rooms snap (bright clink)            | 0.20 s | ~2.7 KB  |
+| `snapFabric.mp3`     | Fabric/soft rooms snap (muffled thump)            | 0.22 s | ~2.9 KB  |
+| `snapAiry.mp3`       | Airy/outdoor rooms snap (soft puff + light chime) | 0.26 s | ~3.2 KB  |
+| `correctWood.mp3`    | Wood rooms correct (warm marimba rise)            | 0.52 s | ~5.8 KB  |
+| `correctCeramic.mp3` | Ceramic rooms correct (glassy high arpeggio)      | 0.42 s | ~5.0 KB  |
+| `correctFabric.mp3`  | Fabric rooms correct (soft low two-note chime)    | 0.50 s | ~5.8 KB  |
+| `correctAiry.mp3`    | Airy rooms correct (shimmering high chime)        | 0.55 s | ~6.3 KB  |
 
 Total audio payload: **~594 KB** (music ~497 KB, SFX ~97 KB).
 No WAV files ship; WAVs are only temporary files written to the OS temp directory during
@@ -51,12 +52,12 @@ generation.
 
 Pure `ThemeId → profile` map (unit-tested against all 20 `THEMES`):
 
-| Profile | Themes | Snap / Correct | Haptic |
-| --- | --- | --- | --- |
-| `wood` | Study Desk, Living Room, Garage Bench, Café Counter, Winter Cabin | `snapWood` / `correctWood` | `medium()` |
-| `ceramic` | Kitchen, Bathroom, Dresser Top, Workspace, Science Lab | `snapCeramic` / `correctCeramic` | `rigid()` |
-| `fabric` | Bedroom, Travel Packing, Toy Room, Picnic Setup, Weekend Market | `snapFabric` / `correctFabric` | `soft()` |
-| `airy` | Art Studio, Music Room, Camping Trip, Beach Vacation, Game Night | `snapAiry` / `correctAiry` | `light()` |
+| Profile   | Themes                                                            | Snap / Correct                   | Haptic     |
+| --------- | ----------------------------------------------------------------- | -------------------------------- | ---------- |
+| `wood`    | Study Desk, Living Room, Garage Bench, Café Counter, Winter Cabin | `snapWood` / `correctWood`       | `medium()` |
+| `ceramic` | Kitchen, Bathroom, Dresser Top, Workspace, Science Lab            | `snapCeramic` / `correctCeramic` | `rigid()`  |
+| `fabric`  | Bedroom, Travel Packing, Toy Room, Picnic Setup, Weekend Market   | `snapFabric` / `correctFabric`   | `soft()`   |
+| `airy`    | Art Studio, Music Room, Camping Trip, Beach Vacation, Game Night  | `snapAiry` / `correctAiry`       | `light()`  |
 
 Gameplay calls `audioManager.playThemeSfx(theme, 'snap' | 'correct')` and
 `haptics[profile.haptic]()` on each snap. Haptics wrappers respect the user's Haptics
@@ -67,7 +68,7 @@ toggle; audio respects SFX enabled/volume.
 Built on **expo-audio** (`createAudioPlayer`, `setAudioModeAsync`):
 
 - **Init**: `setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: false,
-  interruptionMode: 'doNotMix', allowsRecording: false })`, then create the single music
+interruptionMode: 'doNotMix', allowsRecording: false })`, then create the single music
   player with `loop = true`. Config plugin disables background playback, microphone and
   Android `RECORD_AUDIO` / foreground-service permissions.
 - **Music**: created once; `applySettings` starts it when `musicEnabled` and the app is

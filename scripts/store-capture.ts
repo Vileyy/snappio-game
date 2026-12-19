@@ -3,7 +3,16 @@
  * Usage: bun scripts/store-capture.ts [levelId=1]
  * Writes /tmp/final-*.png (feed them to scripts/generate-store-assets.py).
  */
-import { adb, drag, findElementBounds, levelPoints, screenshot, sleep, tap, uiDump } from './e2e-lib';
+import {
+  adb,
+  drag,
+  findElementBounds,
+  levelPoints,
+  screenshot,
+  sleep,
+  tap,
+  uiDump,
+} from './e2e-lib';
 
 const levelId = Number(process.argv[2] ?? '1');
 const pkg = 'com.snappio.game';

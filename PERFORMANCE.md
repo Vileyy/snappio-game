@@ -23,13 +23,13 @@ measures on the Pixel 9 emulator (software GPU).
 
 ## APK size (release, arm64)
 
-| Part | Approx |
-| --- | --- |
-| Native libraries | ~19 MB (React Native/Hermes/Expo modules) |
-| JS bundle | ~2 MB |
-| Item art (55 PNGs) | ~250 KB |
-| Audio | ~0.55 MB |
-| Icons / splash | ~180 KB |
+| Part               | Approx                                    |
+| ------------------ | ----------------------------------------- |
+| Native libraries   | ~19 MB (React Native/Hermes/Expo modules) |
+| JS bundle          | ~2 MB                                     |
+| Item art (55 PNGs) | ~250 KB                                   |
+| Audio              | ~0.55 MB                                  |
+| Icons / splash     | ~180 KB                                   |
 
 Removing `expo-gl` and Three.js dropped the GL native library and shader code from the
 APK; the board needs no WebGL context.

@@ -7,10 +7,21 @@ import { AppText } from '@/components/common/AppText';
 import { RoundButton } from '@/components/common/RoundButton';
 import { ScreenBackground } from '@/components/common/ScreenBackground';
 import { StarRating } from '@/components/common/StarRating';
-import { Gradients, Palette, Radius, Shadows, Spacing } from '@/constants/theme';
+import {
+  Gradients,
+  Palette,
+  Radius,
+  Shadows,
+  Spacing,
+} from '@/constants/theme';
 import { useT } from '@/i18n/useTranslation';
 import { TOTAL_LEVELS } from '@/game/constants';
-import { getCompletedCount, getContinueLevelId, getTotalStars, isLevelUnlocked } from '@/game/engine/progression';
+import {
+  getCompletedCount,
+  getContinueLevelId,
+  getTotalStars,
+  isLevelUnlocked,
+} from '@/game/engine/progression';
 import { buildLevelChapters, type LevelChapter } from '@/game/levels/chapters';
 import { getTheme } from '@/game/levels/themes';
 import { audioManager } from '@/services/audio/audio-manager';
@@ -41,7 +52,10 @@ export default function LevelsScreen() {
   const totalStars = getTotalStars(progress);
   const completed = getCompletedCount(progress);
   const continueId = getContinueLevelId(progress, TOTAL_LEVELS);
-  const rows = useMemo(() => buildRows(buildLevelChapters(progress)), [progress]);
+  const rows = useMemo(
+    () => buildRows(buildLevelChapters(progress)),
+    [progress],
+  );
 
   const openLevel = (level: LevelDef, unlocked: boolean) => {
     if (!unlocked) {
@@ -57,7 +71,11 @@ export default function LevelsScreen() {
     <ScreenBackground colors={Gradients.levels}>
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <View style={styles.header}>
-          <RoundButton glyph="‹" onPress={() => router.back()} accessibilityLabel={t('common.back')} />
+          <RoundButton
+            glyph="‹"
+            onPress={() => router.back()}
+            accessibilityLabel={t('common.back')}
+          />
           <View style={styles.headerText}>
             <AppText variant="title">{t('levels.title')}</AppText>
             <AppText variant="caption" color={Palette.inkSoft}>
@@ -74,14 +92,19 @@ export default function LevelsScreen() {
 
         <FlatList
           data={rows}
-          keyExtractor={(item) => (item.kind === 'chapter' ? `chapter-${item.chapter.themeId}` : item.key)}
+          keyExtractor={(item) =>
+            item.kind === 'chapter'
+              ? `chapter-${item.chapter.themeId}`
+              : item.key
+          }
           contentContainerStyle={styles.list}
           showsVerticalScrollIndicator={false}
           initialNumToRender={16}
           windowSize={7}
           removeClippedSubviews
           renderItem={({ item }) => {
-            if (item.kind === 'chapter') return <ChapterHeader chapter={item.chapter} />;
+            if (item.kind === 'chapter')
+              return <ChapterHeader chapter={item.chapter} />;
             return (
               <View style={styles.column}>
                 {item.levels.map((level) => (
@@ -90,7 +113,10 @@ export default function LevelsScreen() {
                     level={level}
                     saved={progress.levels[String(level.id)]}
                     unlocked={isLevelUnlocked(progress, level.id)}
-                    isNext={level.id === continueId && !progress.levels[String(level.id)]?.completed}
+                    isNext={
+                      level.id === continueId &&
+                      !progress.levels[String(level.id)]?.completed
+                    }
                     onPress={openLevel}
                   />
                 ))}
@@ -110,13 +136,20 @@ function ChapterHeader({ chapter }: { chapter: LevelChapter }) {
   const { themeName, themeTagline } = useT();
   return (
     <View style={styles.chapterHeader}>
-      <View style={[styles.chapterBadge, { backgroundColor: chapter.accentSoft }]}>
+      <View
+        style={[styles.chapterBadge, { backgroundColor: chapter.accentSoft }]}
+      >
         <AppText style={[styles.chapterGlyph, { color: chapter.accent }]}>
           {chapter.complete ? '✓' : '✦'}
         </AppText>
       </View>
       <View style={styles.chapterText}>
-        <AppText variant="label" color={Palette.ink} numberOfLines={1} accessibilityRole="header">
+        <AppText
+          variant="label"
+          color={Palette.ink}
+          numberOfLines={1}
+          accessibilityRole="header"
+        >
           {themeName(chapter.themeId, chapter.name)}
         </AppText>
         <AppText variant="tiny" color={Palette.inkSoft} numberOfLines={2}>
@@ -124,7 +157,10 @@ function ChapterHeader({ chapter }: { chapter: LevelChapter }) {
         </AppText>
       </View>
       <View style={styles.chapterProgress}>
-        <AppText variant="caption" color={chapter.complete ? Palette.success : Palette.ink}>
+        <AppText
+          variant="caption"
+          color={chapter.complete ? Palette.success : Palette.ink}
+        >
           {chapter.completedCount}/{chapter.levels.length}
         </AppText>
         <AppText variant="tiny" color={Palette.inkSoft}>
@@ -157,7 +193,11 @@ function LevelCard({
       accessibilityRole="button"
       accessibilityLabel={
         unlocked
-          ? t('levels.levelStars', { id: level.id, name: localizedName, stars: saved?.stars ?? 0 })
+          ? t('levels.levelStars', {
+              id: level.id,
+              name: localizedName,
+              stars: saved?.stars ?? 0,
+            })
           : t('levels.levelLocked', { id: level.id })
       }
       style={({ pressed }) => [
@@ -168,7 +208,12 @@ function LevelCard({
         pressed && styles.cardPressed,
       ]}
     >
-      <View style={[styles.badge, { backgroundColor: unlocked ? theme.accentSoft : '#EFE9F4' }]}>
+      <View
+        style={[
+          styles.badge,
+          { backgroundColor: unlocked ? theme.accentSoft : '#EFE9F4' },
+        ]}
+      >
         {unlocked ? (
           <AppText variant="heading" color={theme.accent}>
             {level.id}
@@ -177,10 +222,19 @@ function LevelCard({
           <LockIcon />
         )}
       </View>
-      <AppText variant="tiny" color={unlocked ? theme.accent : Palette.inkFaint} numberOfLines={2}>
+      <AppText
+        variant="tiny"
+        color={unlocked ? theme.accent : Palette.inkFaint}
+        numberOfLines={2}
+      >
         {themeName(theme.id, theme.name)}
       </AppText>
-      <AppText variant="caption" color={unlocked ? Palette.ink : Palette.inkFaint} numberOfLines={2} style={styles.name}>
+      <AppText
+        variant="caption"
+        color={unlocked ? Palette.ink : Palette.inkFaint}
+        numberOfLines={2}
+        style={styles.name}
+      >
         {localizedName}
       </AppText>
       {unlocked ? (
@@ -223,7 +277,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 13,
     height: 42,
   },
-  starGlyph: { color: Palette.sun, fontSize: 17, lineHeight: 21, fontWeight: '900' },
+  starGlyph: {
+    color: Palette.sun,
+    fontSize: 17,
+    lineHeight: 21,
+    fontWeight: '900',
+  },
   list: {
     paddingHorizontal: Spacing.lg,
     paddingBottom: Spacing.xl,
@@ -270,7 +329,12 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   name: { fontWeight: '800', textAlign: 'center' },
-  lockWrap: { width: 22, height: 24, alignItems: 'center', justifyContent: 'flex-end' },
+  lockWrap: {
+    width: 22,
+    height: 24,
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+  },
   lockShackle: {
     width: 13,
     height: 12,

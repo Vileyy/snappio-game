@@ -1,6 +1,13 @@
 import { useRouter } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, Share, StyleSheet, TextInput, View } from 'react-native';
+import {
+  Pressable,
+  ScrollView,
+  Share,
+  StyleSheet,
+  TextInput,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/common/AppText';
@@ -10,13 +17,25 @@ import { RoundButton } from '@/components/common/RoundButton';
 import { ScreenBackground } from '@/components/common/ScreenBackground';
 import { ToggleSwitch } from '@/components/common/ToggleSwitch';
 import { VolumeSlider } from '@/components/common/VolumeSlider';
-import { Gradients, Palette, Radius, Shadows, Spacing } from '@/constants/theme';
+import {
+  Gradients,
+  Palette,
+  Radius,
+  Shadows,
+  Spacing,
+} from '@/constants/theme';
 import { TOTAL_LEVELS } from '@/game/constants';
 import { getCompletedCount, getTotalStars } from '@/game/engine/progression';
 import { THEMES } from '@/game/levels/themes';
 import { useT } from '@/i18n/useTranslation';
 import { audioManager } from '@/services/audio/audio-manager';
-import { createBackup, parseBackup, type BackupError, type BackupSnapshot, type BackupSummary } from '@/services/persistence/backup';
+import {
+  createBackup,
+  parseBackup,
+  type BackupError,
+  type BackupSnapshot,
+  type BackupSummary,
+} from '@/services/persistence/backup';
 import { haptics } from '@/services/haptics';
 import { useDailyStore } from '@/stores/daily.store';
 import { useProgressStore } from '@/stores/progress.store';
@@ -40,8 +59,12 @@ export default function SettingsScreen() {
   const [importOpen, setImportOpen] = useState(false);
   const [importText, setImportText] = useState('');
   const [importError, setImportError] = useState<BackupError | null>(null);
-  const [pendingBackup, setPendingBackup] = useState<BackupSnapshot | null>(null);
-  const [importSummary, setImportSummary] = useState<BackupSummary | null>(null);
+  const [pendingBackup, setPendingBackup] = useState<BackupSnapshot | null>(
+    null,
+  );
+  const [importSummary, setImportSummary] = useState<BackupSummary | null>(
+    null,
+  );
   const [importDone, setImportDone] = useState(false);
 
   const completed = getCompletedCount(progress);
@@ -69,7 +92,9 @@ export default function SettingsScreen() {
   const doExport = async () => {
     setBackupError(null);
     try {
-      const message = createBackup(progress, currentSettings(), { appVersion: APP_VERSION });
+      const message = createBackup(progress, currentSettings(), {
+        appVersion: APP_VERSION,
+      });
       await Share.share({ title: t('settings.backupShareTitle'), message });
     } catch {
       setBackupError(t('settings.backupExportFailed'));
@@ -142,15 +167,26 @@ export default function SettingsScreen() {
     <ScreenBackground colors={Gradients.levels}>
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <View style={styles.header}>
-          <RoundButton glyph="‹" onPress={() => router.back()} accessibilityLabel={t('common.back')} />
+          <RoundButton
+            glyph="‹"
+            onPress={() => router.back()}
+            accessibilityLabel={t('common.back')}
+          />
           <AppText variant="title" style={styles.headerTitle}>
             {t('settings.title')}
           </AppText>
           <View style={{ width: 46 }} />
         </View>
 
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-          <AppText variant="tiny" color={Palette.inkSoft} style={styles.sectionLabel}>
+        <ScrollView
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
+        >
+          <AppText
+            variant="tiny"
+            color={Palette.inkSoft}
+            style={styles.sectionLabel}
+          >
             {t('settings.playSection')}
           </AppText>
           <View style={[styles.card, Shadows.soft]}>
@@ -170,7 +206,11 @@ export default function SettingsScreen() {
             </SettingRow>
           </View>
 
-          <AppText variant="tiny" color={Palette.inkSoft} style={styles.sectionLabel}>
+          <AppText
+            variant="tiny"
+            color={Palette.inkSoft}
+            style={styles.sectionLabel}
+          >
             {t('settings.soundSection')}
           </AppText>
           <View style={[styles.card, Shadows.soft]}>
@@ -272,15 +312,26 @@ export default function SettingsScreen() {
             </SettingRow>
           </View>
 
-          <AppText variant="tiny" color={Palette.inkSoft} style={styles.sectionLabel}>
+          <AppText
+            variant="tiny"
+            color={Palette.inkSoft}
+            style={styles.sectionLabel}
+          >
             {t('settings.languageTitle')}
           </AppText>
           <View style={[styles.card, Shadows.soft]}>
             <AppText variant="body">{t('settings.languageTitle')}</AppText>
-            <AppText variant="caption" color={Palette.inkSoft} style={{ marginTop: 1, marginBottom: Spacing.sm }}>
+            <AppText
+              variant="caption"
+              color={Palette.inkSoft}
+              style={{ marginTop: 1, marginBottom: Spacing.sm }}
+            >
               {t('settings.languageSubtitle')}
             </AppText>
-            <View style={styles.languageRow} accessibilityLabel={t('settings.languageA11y')}>
+            <View
+              style={styles.languageRow}
+              accessibilityLabel={t('settings.languageA11y')}
+            >
               {LANGUAGE_OPTIONS.map((option) => {
                 const selected = settings.language === option;
                 return (
@@ -313,14 +364,24 @@ export default function SettingsScreen() {
             </View>
           </View>
 
-          <AppText variant="tiny" color={Palette.inkSoft} style={styles.sectionLabel}>
+          <AppText
+            variant="tiny"
+            color={Palette.inkSoft}
+            style={styles.sectionLabel}
+          >
             {t('settings.progressSection')}
           </AppText>
           <View style={[styles.card, Shadows.soft]}>
             <View style={styles.progressInfo}>
               <View style={{ flex: 1 }}>
-                <AppText variant="body">{t('settings.savedProgressTitle')}</AppText>
-                <AppText variant="caption" color={Palette.inkSoft} style={{ marginTop: 2 }}>
+                <AppText variant="body">
+                  {t('settings.savedProgressTitle')}
+                </AppText>
+                <AppText
+                  variant="caption"
+                  color={Palette.inkSoft}
+                  style={{ marginTop: 2 }}
+                >
                   {t('settings.savedProgressSummary', {
                     completed,
                     total: TOTAL_LEVELS,
@@ -334,7 +395,10 @@ export default function SettingsScreen() {
               onPress={() => setConfirmReset(true)}
               accessibilityRole="button"
               accessibilityLabel={t('settings.resetProgress')}
-              style={({ pressed }) => [styles.dangerButton, pressed && { opacity: 0.8 }]}
+              style={({ pressed }) => [
+                styles.dangerButton,
+                pressed && { opacity: 0.8 },
+              ]}
             >
               <AppText variant="label" color={Palette.danger}>
                 {t('settings.resetProgress')}
@@ -342,16 +406,28 @@ export default function SettingsScreen() {
             </Pressable>
           </View>
 
-          <AppText variant="tiny" color={Palette.inkSoft} style={styles.sectionLabel}>
+          <AppText
+            variant="tiny"
+            color={Palette.inkSoft}
+            style={styles.sectionLabel}
+          >
             {t('settings.backupSection')}
           </AppText>
           <View style={[styles.card, Shadows.soft]}>
             <AppText variant="body">{t('settings.backupTitle')}</AppText>
-            <AppText variant="caption" color={Palette.inkSoft} style={{ marginTop: 2 }}>
+            <AppText
+              variant="caption"
+              color={Palette.inkSoft}
+              style={{ marginTop: 2 }}
+            >
               {t('settings.backupSubtitle')}
             </AppText>
             {backupError && (
-              <AppText variant="caption" color={Palette.danger} style={{ marginTop: Spacing.sm }}>
+              <AppText
+                variant="caption"
+                color={Palette.danger}
+                style={{ marginTop: Spacing.sm }}
+              >
                 {backupError}
               </AppText>
             )}
@@ -371,19 +447,35 @@ export default function SettingsScreen() {
             </View>
           </View>
 
-          <AppText variant="tiny" color={Palette.inkSoft} style={styles.sectionLabel}>
+          <AppText
+            variant="tiny"
+            color={Palette.inkSoft}
+            style={styles.sectionLabel}
+          >
             {t('settings.aboutSection')}
           </AppText>
           <View style={[styles.card, Shadows.soft]}>
-            <AppText variant="body">{t('settings.version', { version: APP_VERSION })}</AppText>
-            <AppText variant="caption" color={Palette.inkSoft} style={{ marginTop: 4, lineHeight: 18 }}>
-              {t('settings.aboutBody', { levels: TOTAL_LEVELS, themes: Object.keys(THEMES).length })}
+            <AppText variant="body">
+              {t('settings.version', { version: APP_VERSION })}
+            </AppText>
+            <AppText
+              variant="caption"
+              color={Palette.inkSoft}
+              style={{ marginTop: 4, lineHeight: 18 }}
+            >
+              {t('settings.aboutBody', {
+                levels: TOTAL_LEVELS,
+                themes: Object.keys(THEMES).length,
+              })}
             </AppText>
             <Pressable
               onPress={() => router.push('/privacy')}
               accessibilityRole="button"
               accessibilityLabel={t('settings.privacyPolicy')}
-              style={({ pressed }) => [styles.privacyLink, pressed && { opacity: 0.7 }]}
+              style={({ pressed }) => [
+                styles.privacyLink,
+                pressed && { opacity: 0.7 },
+              ]}
             >
               <AppText variant="label" color={Palette.coralDark}>
                 {t('settings.privacyPolicy')}
@@ -396,12 +488,19 @@ export default function SettingsScreen() {
         </ScrollView>
       </SafeAreaView>
 
-      <ModalCard visible={confirmReset} onRequestClose={() => setConfirmReset(false)}>
+      <ModalCard
+        visible={confirmReset}
+        onRequestClose={() => setConfirmReset(false)}
+      >
         <View style={{ alignItems: 'center' }}>
           <AppText variant="title" style={{ textAlign: 'center' }}>
             {t('settings.resetModalTitle')}
           </AppText>
-          <AppText variant="body" color={Palette.inkSoft} style={{ textAlign: 'center', marginTop: 8 }}>
+          <AppText
+            variant="body"
+            color={Palette.inkSoft}
+            style={{ textAlign: 'center', marginTop: 8 }}
+          >
             {t('settings.resetModalBody', { totalLevels: TOTAL_LEVELS })}
           </AppText>
           <View style={styles.modalRow}>
@@ -429,7 +528,11 @@ export default function SettingsScreen() {
             <AppText variant="title" style={{ textAlign: 'center' }}>
               {t('settings.backupImportDoneTitle')}
             </AppText>
-            <AppText variant="body" color={Palette.inkSoft} style={{ textAlign: 'center', marginTop: 8 }}>
+            <AppText
+              variant="body"
+              color={Palette.inkSoft}
+              style={{ textAlign: 'center', marginTop: 8 }}
+            >
               {t('settings.backupImportDoneBody')}
             </AppText>
             <PrimaryButton
@@ -445,7 +548,11 @@ export default function SettingsScreen() {
             <AppText variant="title" style={{ textAlign: 'center' }}>
               {t('settings.backupImportConfirmTitle')}
             </AppText>
-            <AppText variant="body" color={Palette.inkSoft} style={{ textAlign: 'center', marginTop: 8 }}>
+            <AppText
+              variant="body"
+              color={Palette.inkSoft}
+              style={{ textAlign: 'center', marginTop: 8 }}
+            >
               {t('settings.backupImportSummary', {
                 completed: importSummary.completed,
                 total: importSummary.totalLevels,
@@ -476,7 +583,11 @@ export default function SettingsScreen() {
             <AppText variant="title" style={{ textAlign: 'center' }}>
               {t('settings.backupImportTitle')}
             </AppText>
-            <AppText variant="body" color={Palette.inkSoft} style={{ textAlign: 'center', marginTop: 8 }}>
+            <AppText
+              variant="body"
+              color={Palette.inkSoft}
+              style={{ textAlign: 'center', marginTop: 8 }}
+            >
               {t('settings.backupImportHint')}
             </AppText>
             <TextInput
@@ -495,7 +606,11 @@ export default function SettingsScreen() {
               autoCorrect={false}
             />
             {importError && (
-              <AppText variant="caption" color={Palette.danger} style={{ marginTop: Spacing.sm }}>
+              <AppText
+                variant="caption"
+                color={Palette.danger}
+                style={{ marginTop: Spacing.sm }}
+              >
                 {backupErrorText(importError)}
               </AppText>
             )}
@@ -540,11 +655,24 @@ function SettingRow({
   return (
     <View style={styles.row}>
       <View style={[styles.rowIcon, { backgroundColor: glyphBg }]}>
-        <AppText style={{ fontSize: 18, lineHeight: 22, fontWeight: '900', color: glyphColor }}>{glyph}</AppText>
+        <AppText
+          style={{
+            fontSize: 18,
+            lineHeight: 22,
+            fontWeight: '900',
+            color: glyphColor,
+          }}
+        >
+          {glyph}
+        </AppText>
       </View>
       <View style={styles.rowText}>
         <AppText variant="body">{title}</AppText>
-        <AppText variant="caption" color={Palette.inkSoft} style={{ marginTop: 1 }}>
+        <AppText
+          variant="caption"
+          color={Palette.inkSoft}
+          style={{ marginTop: 1 }}
+        >
           {subtitle}
         </AppText>
       </View>
@@ -565,18 +693,41 @@ const styles = StyleSheet.create({
   },
   headerTitle: { textAlign: 'center' },
   content: { paddingHorizontal: Spacing.lg, paddingBottom: Spacing.xxl },
-  sectionLabel: { marginTop: Spacing.lg, marginBottom: Spacing.sm, marginLeft: 4 },
+  sectionLabel: {
+    marginTop: Spacing.lg,
+    marginBottom: Spacing.sm,
+    marginLeft: 4,
+  },
   card: {
     backgroundColor: 'rgba(255,255,255,0.94)',
     borderRadius: Radius.lg,
     padding: Spacing.lg,
   },
-  row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, minHeight: 48 },
-  rowIcon: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+    minHeight: 48,
+  },
+  rowIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   rowText: { flex: 1 },
   sliderWrap: { marginTop: Spacing.sm, paddingLeft: 38 + Spacing.md - 2 },
-  sliderLabelRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 2 },
-  divider: { height: 1, backgroundColor: Palette.creamDeep, marginVertical: Spacing.md },
+  sliderLabelRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 2,
+  },
+  divider: {
+    height: 1,
+    backgroundColor: Palette.creamDeep,
+    marginVertical: Spacing.md,
+  },
   languageRow: { flexDirection: 'row', gap: 8 },
   languageOption: {
     flex: 1,
@@ -594,8 +745,16 @@ const styles = StyleSheet.create({
     backgroundColor: Palette.coral,
     borderColor: Palette.coral,
   },
-  languageOptionText: { fontWeight: '700', textAlign: 'center', lineHeight: 17 },
-  progressInfo: { flexDirection: 'row', alignItems: 'center', marginBottom: Spacing.md },
+  languageOptionText: {
+    fontWeight: '700',
+    textAlign: 'center',
+    lineHeight: 17,
+  },
+  progressInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: Spacing.md,
+  },
   dangerButton: {
     height: 46,
     borderRadius: Radius.pill,
@@ -613,7 +772,12 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: Palette.creamDeep,
   },
-  modalRow: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.xl, width: '100%' },
+  modalRow: {
+    flexDirection: 'row',
+    gap: Spacing.md,
+    marginTop: Spacing.xl,
+    width: '100%',
+  },
   backupButtons: { marginTop: Spacing.md, gap: Spacing.sm },
   backupModal: { alignItems: 'center', width: '100%' },
   backupInput: {

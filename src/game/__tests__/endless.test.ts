@@ -52,10 +52,16 @@ describe('zen endless tray generation', () => {
     for (let tray = 0; tray < 20; tray++) {
       const level = generateEndlessTray(777, tray);
       expect(level.items).toHaveLength(trayItemCount(tray));
-      expect(level.items.every((item) => ITEM_IDS.includes(item.model))).toBe(true);
-      expect(new Set(level.items.map((item) => item.model)).size).toBe(level.items.length);
+      expect(level.items.every((item) => ITEM_IDS.includes(item.model))).toBe(
+        true,
+      );
+      expect(new Set(level.items.map((item) => item.model)).size).toBe(
+        level.items.length,
+      );
       for (const item of level.items) {
-        expect(ITEM_LABELS_VI[item.label]?.trim().length ?? 0).toBeGreaterThan(0);
+        expect(ITEM_LABELS_VI[item.label]?.trim().length ?? 0).toBeGreaterThan(
+          0,
+        );
       }
     }
   });

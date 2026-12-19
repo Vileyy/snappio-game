@@ -50,7 +50,11 @@ export function CompletionModal({
 }: CompletionModalProps) {
   const { t, levelName } = useT();
   const motion = useMotionPlan();
-  const starValues = useRef([new Animated.Value(0), new Animated.Value(0), new Animated.Value(0)]).current;
+  const starValues = useRef([
+    new Animated.Value(0),
+    new Animated.Value(0),
+    new Animated.Value(0),
+  ]).current;
   const cardAnim = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -70,20 +74,27 @@ export function CompletionModal({
     }
     coverAnimations(starValues, 0);
     cardAnim.setValue(0);
-    Animated.timing(cardAnim, { toValue: 1, duration: 260, useNativeDriver: true }).start();
+    Animated.timing(cardAnim, {
+      toValue: 1,
+      duration: 260,
+      useNativeDriver: true,
+    }).start();
 
     for (let i = 0; i < 3; i++) {
       const earned = i < result.stars;
       timers.push(
-        setTimeout(() => {
-          if (earned) audioManager.playSfx('star');
-          Animated.spring(starValues[i], {
-            toValue: earned ? 1 : 0.82,
-            useNativeDriver: true,
-            speed: earned ? 13 : 20,
-            bounciness: earned ? 12 : 0,
-          }).start();
-        }, 260 + i * 260),
+        setTimeout(
+          () => {
+            if (earned) audioManager.playSfx('star');
+            Animated.spring(starValues[i], {
+              toValue: earned ? 1 : 0.82,
+              useNativeDriver: true,
+              speed: earned ? 13 : 20,
+              bounciness: earned ? 12 : 0,
+            }).start();
+          },
+          260 + i * 260,
+        ),
       );
     }
     return () => {
@@ -92,17 +103,33 @@ export function CompletionModal({
   }, [visible, result, starValues, cardAnim, motion.starReveal]);
 
   if (!result) {
-    return <ModalCard visible={false} onRequestClose={onHome}>{null}</ModalCard>;
+    return (
+      <ModalCard visible={false} onRequestClose={onHome}>
+        {null}
+      </ModalCard>
+    );
   }
 
   const perfect = result.stars === 3;
 
   return (
-    <ModalCard visible={visible} onRequestClose={onHome} dismissOnBackdrop={false}>
+    <ModalCard
+      visible={visible}
+      onRequestClose={onHome}
+      dismissOnBackdrop={false}
+    >
       {visible && <Confetti />}
       <Animated.View style={{ opacity: cardAnim, alignItems: 'center' }}>
-        <View style={[styles.badge, { backgroundColor: perfect ? Palette.sunSoft : Palette.mintSoft }]}>
-          <AppText variant="heading" color={perfect ? '#B8791A' : Palette.success}>
+        <View
+          style={[
+            styles.badge,
+            { backgroundColor: perfect ? Palette.sunSoft : Palette.mintSoft },
+          ]}
+        >
+          <AppText
+            variant="heading"
+            color={perfect ? '#B8791A' : Palette.success}
+          >
             {perfect ? t('game.perfect') : t('game.niceWork')}
           </AppText>
         </View>
@@ -111,13 +138,19 @@ export function CompletionModal({
         </AppText>
         <AppText variant="body" color={Palette.inkSoft} style={styles.subtitle}>
           {subtitleOverride ??
-            t('game.completionSubtitle', { theme: themeName, level: levelName(level.id, level.name) })}
+            t('game.completionSubtitle', {
+              theme: themeName,
+              level: levelName(level.id, level.name),
+            })}
         </AppText>
 
         <View style={styles.starsRow}>
           {[0, 1, 2].map((i) => {
             const earned = i < result.stars;
-            const scale = starValues[i].interpolate({ inputRange: [0, 1], outputRange: [0.2, 1] });
+            const scale = starValues[i].interpolate({
+              inputRange: [0, 1],
+              outputRange: [0.2, 1],
+            });
             return (
               <Animated.Text
                 key={i}
@@ -150,17 +183,39 @@ export function CompletionModal({
         </View>
 
         {hasNext ? (
-          <PrimaryButton title={nextLabel ?? t('game.nextLevel')} onPress={onNext} variant="coral" size="lg" style={styles.full} />
+          <PrimaryButton
+            title={nextLabel ?? t('game.nextLevel')}
+            onPress={onNext}
+            variant="coral"
+            size="lg"
+            style={styles.full}
+          />
         ) : (
           <View style={styles.finishedBox}>
-            <AppText variant="label" color={Palette.success} style={{ textAlign: 'center' }}>
+            <AppText
+              variant="label"
+              color={Palette.success}
+              style={{ textAlign: 'center' }}
+            >
               {footerNote ?? t('game.finishedAll')}
             </AppText>
           </View>
         )}
         <View style={styles.row}>
-          <PrimaryButton title={t('game.replay')} onPress={onReplay} variant="sun" size="md" style={styles.flex} />
-          <PrimaryButton title={t('common.home')} onPress={onHome} variant="ghost" size="md" style={styles.flex} />
+          <PrimaryButton
+            title={t('game.replay')}
+            onPress={onReplay}
+            variant="sun"
+            size="md"
+            style={styles.flex}
+          />
+          <PrimaryButton
+            title={t('common.home')}
+            onPress={onHome}
+            variant="ghost"
+            size="md"
+            style={styles.flex}
+          />
         </View>
       </Animated.View>
     </ModalCard>
@@ -193,9 +248,20 @@ const styles = StyleSheet.create({
   },
   title: { textAlign: 'center' },
   subtitle: { textAlign: 'center', marginTop: 4 },
-  starsRow: { flexDirection: 'row', gap: 10, marginTop: Spacing.md, alignItems: 'center', height: 64 },
+  starsRow: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: Spacing.md,
+    alignItems: 'center',
+    height: 64,
+  },
   star: { fontSize: 52, lineHeight: 60, fontWeight: '900' },
-  starEarned: { color: Palette.sun, textShadowColor: 'rgba(255,169,77,0.55)', textShadowOffset: { width: 0, height: 4 }, textShadowRadius: 6 },
+  starEarned: {
+    color: Palette.sun,
+    textShadowColor: 'rgba(255,169,77,0.55)',
+    textShadowOffset: { width: 0, height: 4 },
+    textShadowRadius: 6,
+  },
   starEmpty: { color: Palette.inkFaint },
   scorePill: {
     flexDirection: 'row',
@@ -219,6 +285,11 @@ const styles = StyleSheet.create({
   stat: { flex: 1, alignItems: 'center' },
   full: { width: '100%' },
   finishedBox: { paddingVertical: 10, paddingHorizontal: 6 },
-  row: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.md, width: '100%' },
+  row: {
+    flexDirection: 'row',
+    gap: Spacing.md,
+    marginTop: Spacing.md,
+    width: '100%',
+  },
   flex: { flex: 1 },
 });

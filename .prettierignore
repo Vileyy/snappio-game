@@ -1,0 +1,36 @@
+node_modules
+dist
+coverage
+.expo
+android
+ios
+assets
+scripts/__pycache__
+TODO.md
+# roadmap source files are managed by scripts/roadmap.mjs, not Prettier
+tasks
+# agent tooling
+.agents
+.opencode
+.claude
+.windsurf
+.cursor
+.clinerules
+.vscode
+bun.lock
+
+# markdown docs parsed by content tests
+GAME_DESIGN.md
+RELEASE_CHECKLIST.md
+TESTING.md
+docs
+
+# kit-managed agent files and scripts
+AGENTS.md
+.github/copilot-instructions.md
+.cursor
+.clinerules
+scripts/check-secrets.mjs
+scripts/check-secrets.test.mjs
+scripts/roadmap.mjs
+scripts/roadmap.test.mjs

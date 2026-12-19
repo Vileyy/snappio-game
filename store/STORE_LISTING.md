@@ -3,16 +3,19 @@
 Package: `com.snappio.game` · Version: 1.0.4 (5) · Category: Puzzle
 
 ## Title (30 chars max)
+
 ```
 SNAPPIO: Cozy Organizing
 ```
 
 ## Short description (80 chars max)
+
 ```
 Tidy cozy trays: drag, snap and relax. 69 satisfying organizing puzzles.
 ```
 
 ## Full description (4000 chars max)
+
 ```
 SNAPPIO is a calm, colorful tidy-up puzzle. Every level is a themed organizer tray —
 a study desk, a kitchen counter, a travel bag — filled with cute objects scattered around.
@@ -35,6 +38,7 @@ Tidy up. Snap. Relax.
 ```
 
 ## Release notes — v1.0.4
+
 ```
 <en-US>
 What's new in 1.0.4:
@@ -56,20 +60,22 @@ Có gì mới trong 1.0.4:
 
 ## Graphics
 
-| Asset | File | Size |
-| --- | --- | --- |
-| App icon | `store/icon-512.png` | 512×512 |
-| Feature graphic | `store/feature-graphic.png` | 1024×500 |
+| Asset             | File                                                                      | Size                      |
+| ----------------- | ------------------------------------------------------------------------- | ------------------------- |
+| App icon          | `store/icon-512.png`                                                      | 512×512                   |
+| Feature graphic   | `store/feature-graphic.png`                                               | 1024×500                  |
 | Phone screenshots | `store/screenshots/01-gameplay.png` … `store/screenshots/05-settings.png` | 1080×1920 (9:16 portrait) |
 
 ## Vietnamese listing copy
 
 ### Short description (80 chars max)
+
 ```
 Dọn gọn góc nhỏ: kéo, xếp khớp và thư giãn. 69 câu đố sắp xếp vui tay.
 ```
 
 ### Full description (4000 chars max)
+
 ```
 SNAPPIO là trò chơi xếp gọn thư giãn, màu sắc ấm áp. Mỗi màn là một khay đồ
 theo chủ đề — bàn học, mặt bếp, túi du lịch — với những món đồ xinh xắn nằm rải rác.

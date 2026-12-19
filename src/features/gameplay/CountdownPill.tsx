@@ -12,7 +12,12 @@ export interface CountdownPillProps {
 }
 
 /** Isolated 1 Hz countdown so gameplay/board never re-renders on each tick. */
-export function CountdownPill({ limitMs, resetKey, running, onExpire }: CountdownPillProps) {
+export function CountdownPill({
+  limitMs,
+  resetKey,
+  running,
+  onExpire,
+}: CountdownPillProps) {
   const remainingRef = useRef(limitMs);
   const firedRef = useRef(false);
   const [remaining, setRemaining] = useState(limitMs);
@@ -40,7 +45,9 @@ export function CountdownPill({ limitMs, resetKey, running, onExpire }: Countdow
         return;
       }
       const nextSecs = Math.ceil(left / 1000);
-      setRemaining((prev) => (Math.ceil(prev / 1000) === nextSecs ? prev : left));
+      setRemaining((prev) =>
+        Math.ceil(prev / 1000) === nextSecs ? prev : left,
+      );
     }, 200);
     return () => clearInterval(id);
   }, [running, resetKey, limitMs, onExpire]);
@@ -51,7 +58,10 @@ export function CountdownPill({ limitMs, resetKey, running, onExpire }: Countdow
 
   return (
     <View style={[styles.pill, urgent && styles.urgent]}>
-      <AppText variant="label" color={urgent ? Palette.danger : Palette.inkSoft}>
+      <AppText
+        variant="label"
+        color={urgent ? Palette.danger : Palette.inkSoft}
+      >
         {clock}
       </AppText>
     </View>

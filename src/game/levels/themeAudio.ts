@@ -42,7 +42,9 @@ export const THEME_SOUND: Record<ThemeId, ThemeSoundProfile> = {
   pantry: 'ceramic',
 };
 
-export function getThemeAudio(themeId: ThemeId): ThemeSoundDef & { profile: ThemeSoundProfile } {
+export function getThemeAudio(
+  themeId: ThemeId,
+): ThemeSoundDef & { profile: ThemeSoundProfile } {
   const profile = THEME_SOUND[themeId] ?? 'wood';
   return { profile, ...THEME_SOUND_PROFILES[profile] };
 }

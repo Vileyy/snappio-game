@@ -49,15 +49,25 @@ describe('release signing gradle injector', () => {
     expect(contents).toContain(`// ${MARKER}`);
     expect(contents).toContain('SNAPPIO_UPLOAD_STORE_FILE');
     expect(contents).toContain('SNAPPIO_QA_RELEASE');
-    expect(contents).toContain('if (hasSnappioUploadSigning && !snappioQaRelease)');
+    expect(contents).toContain(
+      'if (hasSnappioUploadSigning && !snappioQaRelease)',
+    );
     expect(contents).toContain('signingConfig signingConfigs.release');
     expect(contents).toContain('gradle.taskGraph.whenReady');
-    expect(contents).toContain('Refusing to build a release without SNAPPIO_UPLOAD_*');
+    expect(contents).toContain(
+      'Refusing to build a release without SNAPPIO_UPLOAD_*',
+    );
     // Debug buildType stays on the debug key.
-    expect(contents).toContain('debug {\n            signingConfig signingConfigs.debug\n        }');
+    expect(contents).toContain(
+      'debug {\n            signingConfig signingConfigs.debug\n        }',
+    );
     // Guard sits at top level before dependencies.
-    expect(contents.indexOf(MARKER)).toBeLessThan(contents.indexOf('android {'));
-    expect(contents.indexOf('gradle.taskGraph.whenReady')).toBeLessThan(contents.indexOf('dependencies {'));
+    expect(contents.indexOf(MARKER)).toBeLessThan(
+      contents.indexOf('android {'),
+    );
+    expect(contents.indexOf('gradle.taskGraph.whenReady')).toBeLessThan(
+      contents.indexOf('dependencies {'),
+    );
   });
 
   test('is idempotent when run twice (prebuild reruns)', () => {
@@ -69,7 +79,13 @@ describe('release signing gradle injector', () => {
 
   test('fails loudly if the expected Gradle blocks are missing', () => {
     expect(() => injectReleaseSigning('android {}\n')).toThrow();
-    expect(() => injectReleaseSigning('android {\n    signingConfigs {\n    }\n}\n')).toThrow();
-    expect(() => injectReleaseSigning('android {\n    signingConfigs {\n    }\n    buildTypes {\n        release {\n        }\n    }\n}\ndependencies {\n}\n')).toThrow();
+    expect(() =>
+      injectReleaseSigning('android {\n    signingConfigs {\n    }\n}\n'),
+    ).toThrow();
+    expect(() =>
+      injectReleaseSigning(
+        'android {\n    signingConfigs {\n    }\n    buildTypes {\n        release {\n        }\n    }\n}\ndependencies {\n}\n',
+      ),
+    ).toThrow();
   });
 });

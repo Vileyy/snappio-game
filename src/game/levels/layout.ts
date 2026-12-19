@@ -57,7 +57,9 @@ export function getScatterZone(count: number) {
  * A 3-column jittered grid keeps item footprints apart on every screen size;
  * the old random scatter let items overlap on most levels. Pure, unit tested.
  */
-export function generateLevelLayout(level: Pick<LevelDef, 'id' | 'items'>): LevelLayout {
+export function generateLevelLayout(
+  level: Pick<LevelDef, 'id' | 'items'>,
+): LevelLayout {
   const count = level.items.length;
   const targets = getTargetSlots(count);
   const zone = getScatterZone(count);
@@ -65,7 +67,8 @@ export function generateLevelLayout(level: Pick<LevelDef, 'id' | 'items'>): Leve
   const cols = 3;
   const rows = Math.ceil(count / cols);
   const xStep = (zone.maxX - zone.minX) / (cols - 1);
-  const rowStep = rows > 1 ? Math.min(0.95, (zone.maxZ - zone.minZ) / (rows - 1)) : 0;
+  const rowStep =
+    rows > 1 ? Math.min(0.95, (zone.maxZ - zone.minZ) / (rows - 1)) : 0;
   const zMid = (zone.minZ + zone.maxZ) / 2;
   const scatter: ObjectPose[] = [];
 
@@ -86,7 +89,11 @@ export function generateLevelLayout(level: Pick<LevelDef, 'id' | 'items'>): Leve
 }
 
 /** Keeps dragged objects on the tabletop. */
-export function clampToTable(x: number, z: number, margin = 0.12): { x: number; z: number } {
+export function clampToTable(
+  x: number,
+  z: number,
+  margin = 0.12,
+): { x: number; z: number } {
   return {
     x: Math.max(TABLE.minX + margin, Math.min(TABLE.maxX - margin, x)),
     z: Math.max(TABLE.minZ + margin, Math.min(TABLE.maxZ - margin, z)),

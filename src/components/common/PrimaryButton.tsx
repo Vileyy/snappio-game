@@ -1,6 +1,13 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRef, type ReactNode } from 'react';
-import { Animated, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  Animated,
+  Pressable,
+  StyleSheet,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 
 import { AppText } from '@/components/common/AppText';
 import { Gradients, Palette, Radius, Shadows } from '@/constants/theme';
@@ -50,19 +57,36 @@ export function PrimaryButton({
 
   const pressIn = () => {
     if (!motion.springs) return;
-    Animated.spring(scale, { toValue: 0.955, useNativeDriver: true, speed: 40, bounciness: 0 }).start();
+    Animated.spring(scale, {
+      toValue: 0.955,
+      useNativeDriver: true,
+      speed: 40,
+      bounciness: 0,
+    }).start();
   };
   const pressOut = () => {
     if (!motion.springs) return;
-    Animated.spring(scale, { toValue: 1, useNativeDriver: true, speed: 22, bounciness: 10 }).start();
+    Animated.spring(scale, {
+      toValue: 1,
+      useNativeDriver: true,
+      speed: 22,
+      bounciness: 10,
+    }).start();
   };
 
   const height = size === 'lg' ? 62 : size === 'md' ? 52 : 42;
   const paddingH = size === 'lg' ? 24 : size === 'md' ? 14 : 14;
-  const fontSizeStyle = size === 'lg' ? styles.textLg : size === 'md' ? styles.textMd : styles.textSm;
+  const fontSizeStyle =
+    size === 'lg'
+      ? styles.textLg
+      : size === 'md'
+        ? styles.textMd
+        : styles.textSm;
 
   return (
-    <Animated.View style={[{ transform: [{ scale }] }, disabled && styles.disabled, style]}>
+    <Animated.View
+      style={[{ transform: [{ scale }] }, disabled && styles.disabled, style]}
+    >
       <Pressable
         onPress={onPress}
         onPressIn={pressIn}
@@ -77,11 +101,22 @@ export function PrimaryButton({
           colors={GRADIENTS[variant]}
           start={{ x: 0, y: 0 }}
           end={{ x: 0, y: 1 }}
-          style={[styles.gradient, { height, paddingHorizontal: paddingH }, variant !== 'ghost' && Shadows.button]}
+          style={[
+            styles.gradient,
+            { height, paddingHorizontal: paddingH },
+            variant !== 'ghost' && Shadows.button,
+          ]}
         >
-          {variant === 'ghost' && <View style={styles.ghostBorder} pointerEvents="none" />}
+          {variant === 'ghost' && (
+            <View style={styles.ghostBorder} pointerEvents="none" />
+          )}
           {icon}
-          <AppText variant="button" color={TEXT_COLOR[variant]} style={fontSizeStyle} numberOfLines={1}>
+          <AppText
+            variant="button"
+            color={TEXT_COLOR[variant]}
+            style={fontSizeStyle}
+            numberOfLines={1}
+          >
             {title}
           </AppText>
         </LinearGradient>

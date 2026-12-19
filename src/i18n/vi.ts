@@ -20,7 +20,8 @@ export const vi: TranslationDictionary = {
   'home.playAgain': 'Chơi lại',
   'home.playLevel': 'Chơi · Màn {id}',
   'home.albumButton': 'Bộ sưu tập · {stamps}/{total} con dấu',
-  'home.footer': '{levels} câu đố ấm áp · {themes} căn phòng theo chủ đề · chơi offline',
+  'home.footer':
+    '{levels} câu đố ấm áp · {themes} căn phòng theo chủ đề · chơi offline',
 
   'levels.title': 'Các màn',
   'levels.completedCount': 'Đã xong {completed}/{total} màn',
@@ -32,18 +33,23 @@ export const vi: TranslationDictionary = {
   'album.title': 'Bộ sưu tập dọn dẹp',
   'album.stampsSummary': 'Đã có {stamps}/{total} con dấu căn phòng',
   'album.hintEmptyTitle': 'Bộ sưu tập con dấu đang chờ bạn',
-  'album.hintEmptyBody': 'Hoàn thành cả 3 màn trong một căn phòng để nhận con dấu. Bắt đầu với Bàn Học nhé!',
+  'album.hintEmptyBody':
+    'Hoàn thành cả 3 màn trong một căn phòng để nhận con dấu. Bắt đầu với Bàn Học nhé!',
   'album.hintNextTitle': 'Con dấu tiếp theo · {name}',
-  'album.hintNextBodyOne': 'Dọn thêm {count} màn trong căn phòng này để lấp đầy trang.',
-  'album.hintNextBodyMany': 'Dọn thêm {count} màn trong căn phòng này để lấp đầy trang.',
+  'album.hintNextBodyOne':
+    'Dọn thêm {count} màn trong căn phòng này để lấp đầy trang.',
+  'album.hintNextBodyMany':
+    'Dọn thêm {count} màn trong căn phòng này để lấp đầy trang.',
   'album.hintDoneTitle': 'Căn phòng nào cũng có dấu!',
-  'album.hintDoneBody': 'Cả ngôi nhà đã gọn gàng. Chơi lại căn phòng bất kỳ để lấy 3 sao và ngắm bộ sưu tập nhé.',
+  'album.hintDoneBody':
+    'Cả ngôi nhà đã gọn gàng. Chơi lại căn phòng bất kỳ để lấy 3 sao và ngắm bộ sưu tập nhé.',
   'album.next': 'TIẾP',
   'album.statusStamped': 'Đã đóng dấu',
   'album.statusLocked': 'Đã khoá',
   'album.statusInProgress': 'Đang dở',
   'album.statusReady': 'Sẵn sàng dọn',
-  'album.cardA11y': '{name}, {status}, {completed}/{total} màn, {stars}/{maxStars} sao',
+  'album.cardA11y':
+    '{name}, {status}, {completed}/{total} màn, {stars}/{maxStars} sao',
   'album.stampEarned': ', đã nhận con dấu',
   'album.meta': '{status} · {completed}/{total} màn · ★ {stars}/{maxStars}',
 
@@ -73,7 +79,8 @@ export const vi: TranslationDictionary = {
   'settings.languageA11y': 'Ngôn ngữ',
   'settings.progressSection': 'Tiến độ',
   'settings.savedProgressTitle': 'Tiến độ đã lưu',
-  'settings.savedProgressSummary': 'Đã xong {completed}/{total} màn · {stars}/{maxStars} sao',
+  'settings.savedProgressSummary':
+    'Đã xong {completed}/{total} màn · {stars}/{maxStars} sao',
   'settings.resetProgress': 'Xoá tiến độ',
   'settings.aboutSection': 'Giới thiệu',
   'settings.version': 'SNAPPIO · Phiên bản {version}',
@@ -86,13 +93,15 @@ export const vi: TranslationDictionary = {
 
   'settings.backupSection': 'Sao lưu',
   'settings.backupTitle': 'Sao lưu tiến độ',
-  'settings.backupSubtitle': 'Xuất bản chụp để lưu/chia sẻ, hoặc dán vào để khôi phục tiến độ và cài đặt.',
+  'settings.backupSubtitle':
+    'Xuất bản chụp để lưu/chia sẻ, hoặc dán vào để khôi phục tiến độ và cài đặt.',
   'settings.backupExport': 'Xuất tiến độ',
   'settings.backupImport': 'Nhập tiến độ',
   'settings.backupShareTitle': 'Sao lưu tiến độ SNAPPIO',
   'settings.backupExportFailed': 'Không mở được bảng chia sẻ. Thử lại nhé.',
   'settings.backupImportTitle': 'Nhập tiến độ',
-  'settings.backupImportHint': 'Dán JSON sao lưu SNAPPIO từ máy khác hoặc ghi chú.',
+  'settings.backupImportHint':
+    'Dán JSON sao lưu SNAPPIO từ máy khác hoặc ghi chú.',
   'settings.backupPlaceholder': 'Dán JSON sao lưu vào đây',
   'settings.backupCheck': 'Kiểm tra bản sao lưu',
   'settings.backupImportConfirmTitle': 'Thay tiến độ hiện tại?',
@@ -104,9 +113,12 @@ export const vi: TranslationDictionary = {
   'settings.backupDone': 'Xong',
   'settings.backupErrorInvalidJson': 'Nội dung không phải JSON hợp lệ.',
   'settings.backupErrorInvalidFormat': 'Đây không phải bản sao lưu SNAPPIO.',
-  'settings.backupErrorUnsupportedVersion': 'Phiên bản sao lưu này chưa được hỗ trợ.',
-  'settings.backupErrorInvalidProgress': 'Dữ liệu tiến độ trong bản sao lưu bị lỗi hoặc thiếu.',
-  'settings.backupErrorInvalidSettings': 'Dữ liệu cài đặt trong bản sao lưu bị lỗi hoặc thiếu.',
+  'settings.backupErrorUnsupportedVersion':
+    'Phiên bản sao lưu này chưa được hỗ trợ.',
+  'settings.backupErrorInvalidProgress':
+    'Dữ liệu tiến độ trong bản sao lưu bị lỗi hoặc thiếu.',
+  'settings.backupErrorInvalidSettings':
+    'Dữ liệu cài đặt trong bản sao lưu bị lỗi hoặc thiếu.',
 
   'daily.title': 'Dọn mỗi ngày',
   'daily.subtitle': 'Khay mới mỗi ngày · {theme}',
@@ -124,7 +136,8 @@ export const vi: TranslationDictionary = {
   'endless.play': 'Bắt đầu lượt thư giãn',
   'endless.trayTitle': 'Zen Endless · Mâm {tray}',
   'endless.completeTitle': 'Hoàn thành mâm {tray}',
-  'endless.completeSubtitle': '{theme} · Lượt chơi: {cleared} mâm · {score} điểm',
+  'endless.completeSubtitle':
+    '{theme} · Lượt chơi: {cleared} mâm · {score} điểm',
   'endless.nextTray': 'Mâm tiếp theo',
 
   'game.levelLockedTitle': 'Màn đang khoá',
@@ -150,7 +163,8 @@ export const vi: TranslationDictionary = {
   'game.time': 'Thời gian',
   'game.hints': 'Gợi ý',
   'game.nextLevel': 'Màn tiếp theo',
-  'game.finishedAll': 'Bạn đã chinh phục mọi màn của SNAPPIO! Chơi lại bất kỳ màn nào để lấy thêm sao.',
+  'game.finishedAll':
+    'Bạn đã chinh phục mọi màn của SNAPPIO! Chơi lại bất kỳ màn nào để lấy thêm sao.',
   'game.replay': 'Chơi lại',
   'game.pauseTitle': 'Đã tạm dừng',
   'game.organized': 'Đã xếp xong',
@@ -158,10 +172,12 @@ export const vi: TranslationDictionary = {
   'game.restart': 'Chơi lại',
   'game.timeUpTitle': 'Hết giờ!',
   'game.levelSubtitle': 'Màn {id} · {title}',
-  'game.timeUpBody': 'Bạn đã xếp được {placed}/{total} món. Thử lại lần nữa nhé!',
+  'game.timeUpBody':
+    'Bạn đã xếp được {placed}/{total} món. Thử lại lần nữa nhé!',
   'game.tryAgain': 'Thử lại',
   'game.relaxedNudgeTitle': 'Thích chơi không đồng hồ?',
-  'game.relaxedNudgeBody': 'Chế độ thư giãn sẽ tắt đếm ngược. Sao, gợi ý và lỗi vẫn tính như cũ.',
+  'game.relaxedNudgeBody':
+    'Chế độ thư giãn sẽ tắt đếm ngược. Sao, gợi ý và lỗi vẫn tính như cũ.',
   'game.relaxedNudgeAction': 'Thử chế độ thư giãn',
 
   'tutorial.drag': 'Kéo từng món vào ô bóng tương ứng',
@@ -191,5 +207,6 @@ export const vi: TranslationDictionary = {
   'privacy.s5p1':
     'Nếu chính sách thay đổi, nội dung cập nhật sẽ đi kèm phiên bản ứng dụng mới và ghi rõ ngày hiệu lực mới.',
   'privacy.s6t': 'Liên hệ',
-  'privacy.s6p1': 'Nếu có câu hỏi về quyền riêng tư, vui lòng liên hệ nhà phát triển tại doanquochieu2104@gmail.com.',
+  'privacy.s6p1':
+    'Nếu có câu hỏi về quyền riêng tư, vui lòng liên hệ nhà phát triển tại doanquochieu2104@gmail.com.',
 };

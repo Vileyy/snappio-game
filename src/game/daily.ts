@@ -76,7 +76,8 @@ function dailySeed(key: string): number {
 
 /** Deterministic date-seeded daily level using existing themes and item art. */
 export function generateDailyLevel(dateKey: string): LevelDef {
-  if (!isValidDateKey(dateKey)) throw new Error(`Invalid daily date key: ${dateKey}`);
+  if (!isValidDateKey(dateKey))
+    throw new Error(`Invalid daily date key: ${dateKey}`);
   const dayNumber = dayNumberForDateKey(dateKey);
   const themeIds = Object.keys(THEMES) as ThemeId[];
   const themeId = themeIds[Math.abs(dayNumber) % themeIds.length];
@@ -128,7 +129,9 @@ export function createDefaultDailyProgress(): DailyProgress {
 }
 
 /** Defensive decoder for the separately persisted daily streak state. */
-export function parseDailyProgress(raw: string | null | undefined): DailyProgress {
+export function parseDailyProgress(
+  raw: string | null | undefined,
+): DailyProgress {
   const fallback = createDefaultDailyProgress();
   if (!raw) return fallback;
   let parsed: unknown;
@@ -137,15 +140,19 @@ export function parseDailyProgress(raw: string | null | undefined): DailyProgres
   } catch {
     return fallback;
   }
-  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return fallback;
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed))
+    return fallback;
   const record = parsed as Record<string, unknown>;
   if (record.version !== DAILY_PROGRESS_VERSION) return fallback;
 
   const toCount = (value: unknown): number =>
-    typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.round(value)) : 0;
+    typeof value === 'number' && Number.isFinite(value)
+      ? Math.max(0, Math.round(value))
+      : 0;
 
   let lastCompletedDate: string | null =
-    typeof record.lastCompletedDate === 'string' && isValidDateKey(record.lastCompletedDate)
+    typeof record.lastCompletedDate === 'string' &&
+    isValidDateKey(record.lastCompletedDate)
       ? record.lastCompletedDate
       : null;
   let streak = toCount(record.streak);
@@ -157,34 +164,52 @@ export function parseDailyProgress(raw: string | null | undefined): DailyProgres
   } else if (streak < 1) {
     streak = 1;
   }
-  if (!lastCompletedDate && bestStreak === 0) totalCompleted = Math.max(0, totalCompleted);
+  if (!lastCompletedDate && bestStreak === 0)
+    totalCompleted = Math.max(0, totalCompleted);
   bestStreak = Math.max(bestStreak, streak);
   totalCompleted = Math.max(totalCompleted, streak);
-  return { version: DAILY_PROGRESS_VERSION, lastCompletedDate, streak, bestStreak, totalCompleted };
+  return {
+    version: DAILY_PROGRESS_VERSION,
+    lastCompletedDate,
+    streak,
+    bestStreak,
+    totalCompleted,
+  };
 }
 
 export function serializeDailyProgress(progress: DailyProgress): string {
   return JSON.stringify(progress);
 }
 
-export function isDailyCompleted(progress: DailyProgress, dateKey: string): boolean {
+export function isDailyCompleted(
+  progress: DailyProgress,
+  dateKey: string,
+): boolean {
   return progress.lastCompletedDate === dateKey;
 }
 
 /** Yesterday or today keeps the streak alive; an older gap means no active streak. */
-export function displayStreak(progress: DailyProgress, todayKey: string): number {
+export function displayStreak(
+  progress: DailyProgress,
+  todayKey: string,
+): number {
   if (!progress.lastCompletedDate) return 0;
   if (progress.lastCompletedDate === todayKey) return progress.streak;
-  if (shiftDateKey(progress.lastCompletedDate, 1) === todayKey) return progress.streak;
+  if (shiftDateKey(progress.lastCompletedDate, 1) === todayKey)
+    return progress.streak;
   return 0;
 }
 
 /** Records a daily completion idempotently per local day and updates the streak. */
-export function recordDailyCompletion(progress: DailyProgress, dateKey: string): DailyProgress {
+export function recordDailyCompletion(
+  progress: DailyProgress,
+  dateKey: string,
+): DailyProgress {
   if (!isValidDateKey(dateKey)) return progress;
   if (progress.lastCompletedDate === dateKey) return progress;
   const consecutive =
-    progress.lastCompletedDate !== null && shiftDateKey(progress.lastCompletedDate, 1) === dateKey;
+    progress.lastCompletedDate !== null &&
+    shiftDateKey(progress.lastCompletedDate, 1) === dateKey;
   const streak = consecutive ? Math.max(1, progress.streak + 1) : 1;
   return {
     version: DAILY_PROGRESS_VERSION,

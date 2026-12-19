@@ -18,7 +18,8 @@ export const en = {
   'home.playAgain': 'Play Again',
   'home.playLevel': 'Play · Level {id}',
   'home.albumButton': 'Tidy Album · {stamps}/{total} stamps',
-  'home.footer': '{levels} cozy puzzles · {themes} themed rooms · works offline',
+  'home.footer':
+    '{levels} cozy puzzles · {themes} themed rooms · works offline',
 
   'levels.title': 'Levels',
   'levels.completedCount': '{completed} of {total} completed',
@@ -30,18 +31,23 @@ export const en = {
   'album.title': 'Tidy Album',
   'album.stampsSummary': '{stamps} of {total} room stamps earned',
   'album.hintEmptyTitle': 'Your stamp album is waiting',
-  'album.hintEmptyBody': 'Complete all 3 levels in a room to earn its stamp. Start with Study Desk!',
+  'album.hintEmptyBody':
+    'Complete all 3 levels in a room to earn its stamp. Start with Study Desk!',
   'album.hintNextTitle': 'Next stamp · {name}',
-  'album.hintNextBodyOne': 'Tidy {count} more level in this room to fill the page.',
-  'album.hintNextBodyMany': 'Tidy {count} more levels in this room to fill the page.',
+  'album.hintNextBodyOne':
+    'Tidy {count} more level in this room to fill the page.',
+  'album.hintNextBodyMany':
+    'Tidy {count} more levels in this room to fill the page.',
   'album.hintDoneTitle': 'Every room stamped!',
-  'album.hintDoneBody': 'Your whole home is tidy. Replay any room for 3 stars and admire your collection.',
+  'album.hintDoneBody':
+    'Your whole home is tidy. Replay any room for 3 stars and admire your collection.',
   'album.next': 'NEXT',
   'album.statusStamped': 'Stamped',
   'album.statusLocked': 'Locked',
   'album.statusInProgress': 'In progress',
   'album.statusReady': 'Ready to tidy',
-  'album.cardA11y': '{name}, {status}, {completed} of {total} levels, {stars} of {maxStars} stars',
+  'album.cardA11y':
+    '{name}, {status}, {completed} of {total} levels, {stars} of {maxStars} stars',
   'album.stampEarned': ', stamp earned',
   'album.meta': '{status} · {completed}/{total} levels · ★ {stars}/{maxStars}',
 
@@ -71,7 +77,8 @@ export const en = {
   'settings.languageA11y': 'Language',
   'settings.progressSection': 'Progress',
   'settings.savedProgressTitle': 'Your saved progress',
-  'settings.savedProgressSummary': '{completed} of {total} levels · {stars} of {maxStars} stars',
+  'settings.savedProgressSummary':
+    '{completed} of {total} levels · {stars} of {maxStars} stars',
   'settings.resetProgress': 'Reset Progress',
   'settings.aboutSection': 'About',
   'settings.version': 'SNAPPIO · Version {version}',
@@ -84,13 +91,15 @@ export const en = {
 
   'settings.backupSection': 'Backup',
   'settings.backupTitle': 'Progress backup',
-  'settings.backupSubtitle': 'Export a snapshot to save or share, or paste one to restore progress and settings.',
+  'settings.backupSubtitle':
+    'Export a snapshot to save or share, or paste one to restore progress and settings.',
   'settings.backupExport': 'Export progress',
   'settings.backupImport': 'Import progress',
   'settings.backupShareTitle': 'SNAPPIO progress backup',
   'settings.backupExportFailed': 'Could not open the share sheet. Try again.',
   'settings.backupImportTitle': 'Import progress',
-  'settings.backupImportHint': 'Paste a SNAPPIO backup JSON from another device or note.',
+  'settings.backupImportHint':
+    'Paste a SNAPPIO backup JSON from another device or note.',
   'settings.backupPlaceholder': 'Paste backup JSON here',
   'settings.backupCheck': 'Check backup',
   'settings.backupImportConfirmTitle': 'Replace current progress?',
@@ -102,9 +111,12 @@ export const en = {
   'settings.backupDone': 'Done',
   'settings.backupErrorInvalidJson': 'That is not valid JSON.',
   'settings.backupErrorInvalidFormat': 'This is not a SNAPPIO backup.',
-  'settings.backupErrorUnsupportedVersion': 'This backup version is not supported.',
-  'settings.backupErrorInvalidProgress': 'The backup progress data is damaged or incomplete.',
-  'settings.backupErrorInvalidSettings': 'The backup settings data is damaged or incomplete.',
+  'settings.backupErrorUnsupportedVersion':
+    'This backup version is not supported.',
+  'settings.backupErrorInvalidProgress':
+    'The backup progress data is damaged or incomplete.',
+  'settings.backupErrorInvalidSettings':
+    'The backup settings data is damaged or incomplete.',
 
   'daily.title': 'Daily Tidy',
   'daily.subtitle': 'A fresh seeded tray every day · {theme}',
@@ -148,7 +160,8 @@ export const en = {
   'game.time': 'Time',
   'game.hints': 'Hints',
   'game.nextLevel': 'Next Level',
-  'game.finishedAll': 'You finished every SNAPPIO level! Replay any level to earn more stars.',
+  'game.finishedAll':
+    'You finished every SNAPPIO level! Replay any level to earn more stars.',
   'game.replay': 'Replay',
   'game.pauseTitle': 'Paused',
   'game.organized': 'Organized',
@@ -156,7 +169,8 @@ export const en = {
   'game.restart': 'Restart',
   'game.timeUpTitle': "Time's up!",
   'game.levelSubtitle': 'Level {id} · {title}',
-  'game.timeUpBody': 'You organized {placed} of {total} items. Give it another go!',
+  'game.timeUpBody':
+    'You organized {placed} of {total} items. Give it another go!',
   'game.tryAgain': 'Try Again',
   'game.relaxedNudgeTitle': 'Prefer no timer?',
   'game.relaxedNudgeBody':
@@ -190,7 +204,8 @@ export const en = {
   'privacy.s5p1':
     'If this policy changes, the updated text will ship with a new app version and list a new effective date.',
   'privacy.s6t': 'Contact',
-  'privacy.s6p1': 'For privacy questions, contact the developer at doanquochieu2104@gmail.com.',
+  'privacy.s6p1':
+    'For privacy questions, contact the developer at doanquochieu2104@gmail.com.',
 } as const;
 
 export type TranslationKey = keyof typeof en;

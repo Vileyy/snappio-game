@@ -52,7 +52,9 @@ gradle.taskGraph.whenReady { graph ->
  */
 function injectReleaseSigning(gradleContents) {
   if (typeof gradleContents !== 'string') {
-    throw new TypeError('injectReleaseSigning expects the gradle file contents');
+    throw new TypeError(
+      'injectReleaseSigning expects the gradle file contents',
+    );
   }
   if (gradleContents.includes(MARKER)) {
     return { contents: gradleContents, applied: false };
@@ -61,13 +63,17 @@ function injectReleaseSigning(gradleContents) {
     throw new Error('android { block not found in android/app/build.gradle');
   }
   if (!/signingConfigs \{/.test(gradleContents)) {
-    throw new Error('signingConfigs { block not found in android/app/build.gradle');
+    throw new Error(
+      'signingConfigs { block not found in android/app/build.gradle',
+    );
   }
   if (!/\n\s*buildTypes \{/.test(gradleContents)) {
     throw new Error('buildTypes { block not found in android/app/build.gradle');
   }
   if (!/\ndependencies \{/.test(gradleContents)) {
-    throw new Error('dependencies { block not found in android/app/build.gradle');
+    throw new Error(
+      'dependencies { block not found in android/app/build.gradle',
+    );
   }
 
   let contents = gradleContents;
@@ -75,25 +81,38 @@ function injectReleaseSigning(gradleContents) {
   // 1. Env helpers after the apply plugin lines (or at the top).
   const applyPlugins = /^(?:apply plugin:[^\n]*\n)+\n?/m.exec(contents);
   if (applyPlugins) {
-    contents = contents.replace(applyPlugins[0], `${applyPlugins[0]}${ENV_SNIPPET}\n`);
+    contents = contents.replace(
+      applyPlugins[0],
+      `${applyPlugins[0]}${ENV_SNIPPET}\n`,
+    );
   } else {
     contents = `${ENV_SNIPPET}\n${contents}`;
   }
 
   // 2. Optional release signingConfig inside signingConfigs { ... }.
-  contents = contents.replace(/signingConfigs \{\n/, (match) => `${match}${RELEASE_SIGNING_BLOCK}`);
+  contents = contents.replace(
+    /signingConfigs \{\n/,
+    (match) => `${match}${RELEASE_SIGNING_BLOCK}`,
+  );
 
   // 3. Choose release vs debug signing inside the release buildType only.
   const buildTypesMatch = /\n\s*buildTypes \{/.exec(contents);
   const buildTypesIndex = buildTypesMatch ? buildTypesMatch.index : -1;
   const releaseMatch = /\n\s*release \{/.exec(contents.slice(buildTypesIndex));
-  const releaseIndex = releaseMatch && buildTypesIndex >= 0 ? buildTypesIndex + releaseMatch.index : -1;
+  const releaseIndex =
+    releaseMatch && buildTypesIndex >= 0
+      ? buildTypesIndex + releaseMatch.index
+      : -1;
   if (releaseIndex === -1) {
-    throw new Error('release buildType block not found in android/app/build.gradle');
+    throw new Error(
+      'release buildType block not found in android/app/build.gradle',
+    );
   }
   const releaseBlock = contents.slice(releaseIndex);
   if (!/signingConfig signingConfigs\.debug/.test(releaseBlock)) {
-    throw new Error('default release signingConfig signingConfigs.debug not found in android/app/build.gradle');
+    throw new Error(
+      'default release signingConfig signingConfigs.debug not found in android/app/build.gradle',
+    );
   }
   const replacedRelease = releaseBlock.replace(
     'signingConfig signingConfigs.debug',
@@ -106,7 +125,10 @@ function injectReleaseSigning(gradleContents) {
   contents = contents.slice(0, releaseIndex) + replacedRelease;
 
   // 4. Production guard before the dependencies block.
-  contents = contents.replace(/\ndependencies \{/, `\n${RELEASE_GUARD}\ndependencies {`);
+  contents = contents.replace(
+    /\ndependencies \{/,
+    `\n${RELEASE_GUARD}\ndependencies {`,
+  );
 
   return { contents, applied: true };
 }

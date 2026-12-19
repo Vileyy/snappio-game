@@ -99,6 +99,9 @@ export const TRAY_ASSETS: Record<ThemeId, { frame: number; insert: number }> = {
   },
 };
 
-export function getTrayAssets(theme: ThemeId): { frame: number; insert: number } {
+export function getTrayAssets(theme: ThemeId): {
+  frame: number;
+  insert: number;
+} {
   return TRAY_ASSETS[theme];
 }

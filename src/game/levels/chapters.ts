@@ -24,7 +24,10 @@ function safeStars(stars: unknown): number {
 }
 
 /** Groups all levels into ordered themed rooms with per-room progress. Pure. */
-export function buildLevelChapters(progress: ProgressData, levels: LevelDef[] = LEVELS): LevelChapter[] {
+export function buildLevelChapters(
+  progress: ProgressData,
+  levels: LevelDef[] = LEVELS,
+): LevelChapter[] {
   const chapters: LevelChapter[] = [];
   for (const themeId of Object.keys(THEMES) as ThemeId[]) {
     const theme = THEMES[themeId];
@@ -48,7 +51,9 @@ export function buildLevelChapters(progress: ProgressData, levels: LevelDef[] = 
       completedCount,
       stars,
       maxStars: chapterLevels.length * 3,
-      unlocked: chapterLevels.some((level) => isLevelUnlocked(progress, level.id)),
+      unlocked: chapterLevels.some((level) =>
+        isLevelUnlocked(progress, level.id),
+      ),
       complete: completedCount === chapterLevels.length,
     });
   }

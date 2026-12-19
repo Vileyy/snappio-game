@@ -7,7 +7,10 @@ function item(model: ModelId, label: string): LevelItemDef {
 
 /** Late-game levels demand tighter snap precision (0.56 → 0.32 floor, −0.05 per 5 levels). */
 function lateTolerance(levelId: number): number {
-  return Math.max(0.32, Number((0.56 - Math.floor((levelId - 31) / 5) * 0.05).toFixed(2)));
+  return Math.max(
+    0.32,
+    Number((0.56 - Math.floor((levelId - 31) / 5) * 0.05).toFixed(2)),
+  );
 }
 
 /** Pure drop-tolerance curve shared by data and tests (levels 1–30 keep 0.62). */

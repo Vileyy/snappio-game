@@ -19,15 +19,15 @@ tidy every tray to earn up to three stars.
 
 ## Tech stack
 
-| Layer | Technology |
-| --- | --- |
-| Runtime | Expo SDK 58 · React Native 0.88 · React 19.3 · TypeScript 6 |
-| Routing | Expo Router |
-| Items | Kenney "Generic Items" CC0 PNGs in `assets/items/`, drag & snap on a 2D organizer board |
-| State | Zustand (progress, settings) |
-| Persistence | `@react-native-async-storage/async-storage` |
-| Audio / Haptics | `expo-audio` · `expo-haptics` |
-| UI | React Native views + `expo-linear-gradient`, `Animated` |
+| Layer           | Technology                                                                              |
+| --------------- | --------------------------------------------------------------------------------------- |
+| Runtime         | Expo SDK 58 · React Native 0.88 · React 19.3 · TypeScript 6                             |
+| Routing         | Expo Router                                                                             |
+| Items           | Kenney "Generic Items" CC0 PNGs in `assets/items/`, drag & snap on a 2D organizer board |
+| State           | Zustand (progress, settings)                                                            |
+| Persistence     | `@react-native-async-storage/async-storage`                                             |
+| Audio / Haptics | `expo-audio` · `expo-haptics`                                                           |
+| UI              | React Native views + `expo-linear-gradient`, `Animated`                                 |
 
 ## Getting started
 

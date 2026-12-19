@@ -1,4 +1,8 @@
-import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
+import {
+  createAudioPlayer,
+  setAudioModeAsync,
+  type AudioPlayer,
+} from 'expo-audio';
 
 import { getThemeAudio } from '@/game/levels/themeAudio';
 import type { SettingsData, SfxName, ThemeId } from '@/types/game';
@@ -16,8 +20,10 @@ const SFX_SOURCES: Record<SfxName, number> = {
   snapAiry: require('../../../assets/audio/sfx/snapAiry.mp3') as number,
   correct: require('../../../assets/audio/sfx/correct.mp3') as number,
   correctWood: require('../../../assets/audio/sfx/correctWood.mp3') as number,
-  correctCeramic: require('../../../assets/audio/sfx/correctCeramic.mp3') as number,
-  correctFabric: require('../../../assets/audio/sfx/correctFabric.mp3') as number,
+  correctCeramic:
+    require('../../../assets/audio/sfx/correctCeramic.mp3') as number,
+  correctFabric:
+    require('../../../assets/audio/sfx/correctFabric.mp3') as number,
   correctAiry: require('../../../assets/audio/sfx/correctAiry.mp3') as number,
   wrong: require('../../../assets/audio/sfx/wrong.mp3') as number,
   complete: require('../../../assets/audio/sfx/complete.mp3') as number,
@@ -28,7 +34,8 @@ const SFX_SOURCES: Record<SfxName, number> = {
   resume: require('../../../assets/audio/sfx/resume.mp3') as number,
 };
 
-type AppStateStatusLike = 'active' | 'background' | 'inactive' | 'unknown' | 'extension';
+type AppStateStatusLike =
+  'active' | 'background' | 'inactive' | 'unknown' | 'extension';
 
 /** Minimum gap between repeated plays of the same SFX to avoid machine-gun audio. */
 const MIN_REPLAY_MS = 40;

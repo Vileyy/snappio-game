@@ -5,7 +5,13 @@ import { getLevelById } from '../src/game/levels/levels';
 export const WORLD = { minX: -1.9, maxX: 1.9, minZ: -3.75, maxZ: 3.3 };
 
 /** FlatBoard reserves HUD space: safe-area insets + 96 dp top / 88 dp bottom. */
-export const BOARD_INSETS_DP = { top: 96, bottom: 88, horizontal: 16, hudTopGap: 10, hudBottomGap: 14 };
+export const BOARD_INSETS_DP = {
+  top: 96,
+  bottom: 88,
+  horizontal: 16,
+  hudTopGap: 10,
+  hudBottomGap: 14,
+};
 const FALLBACK_INSET_DP = 24;
 
 export interface DeviceGeometry {
@@ -28,7 +34,10 @@ let cachedSerial: string | null = null;
 export function resolveSerial(): string {
   const fromEnv = process.env.ANDROID_SERIAL?.trim();
   if (fromEnv) return fromEnv;
-  const result = Bun.spawnSync(['adb', 'devices'], { stdout: 'pipe', stderr: 'pipe' });
+  const result = Bun.spawnSync(['adb', 'devices'], {
+    stdout: 'pipe',
+    stderr: 'pipe',
+  });
   const devices = result.stdout
     .toString()
     .split('\n')
@@ -37,7 +46,9 @@ export function resolveSerial(): string {
     .map((line) => line.split('\t')[0]);
   if (devices.length === 1) return devices[0];
   if (devices.length === 0) {
-    throw new Error('No Android device/emulator connected. Start one or pass ANDROID_SERIAL=<serial>.');
+    throw new Error(
+      'No Android device/emulator connected. Start one or pass ANDROID_SERIAL=<serial>.',
+    );
   }
   throw new Error(
     `Multiple Android devices connected (${devices.join(', ')}). Set ANDROID_SERIAL to choose one.`,
@@ -50,7 +61,10 @@ export function currentSerial(): string {
 }
 
 export function adb(...args: string[]) {
-  const result = Bun.spawnSync(['adb', '-s', currentSerial(), ...args], { stdout: 'pipe', stderr: 'pipe' });
+  const result = Bun.spawnSync(['adb', '-s', currentSerial(), ...args], {
+    stdout: 'pipe',
+    stderr: 'pipe',
+  });
   return {
     code: result.exitCode ?? -1,
     out: result.stdout?.toString() ?? '',
@@ -58,7 +72,9 @@ export function adb(...args: string[]) {
   };
 }
 
-export function parseWmSize(output: string): { width: number; height: number } | null {
+export function parseWmSize(
+  output: string,
+): { width: number; height: number } | null {
   const override = /Override size:\s*(\d+)x(\d+)/.exec(output);
   const physical = /Physical size:\s*(\d+)x(\d+)/.exec(output);
   const match = override ?? physical;
@@ -81,15 +97,22 @@ export function parseInsets(
   let top = 0;
   let bottom = 0;
   let found = false;
-  const re = /InsetsSource id=\S+ type=(statusBars|navigationBars) frame=\[(\d+),(\d+)\]\[(\d+),(\d+)\] visible=true/g;
+  const re =
+    /InsetsSource id=\S+ type=(statusBars|navigationBars) frame=\[(\d+),(\d+)\]\[(\d+),(\d+)\] visible=true/g;
   let match: RegExpExecArray | null;
   while ((match = re.exec(output)) !== null) {
     const type = match[1];
-    const [x1, y1, x2, y2] = [Number(match[2]), Number(match[3]), Number(match[4]), Number(match[5])];
+    const [x1, y1, x2, y2] = [
+      Number(match[2]),
+      Number(match[3]),
+      Number(match[4]),
+      Number(match[5]),
+    ];
     if (x1 !== 0 || x2 < width || y2 > height + 2) continue;
     found = true;
     if (type === 'statusBars') top = Math.max(top, Math.min(height, y2 - y1));
-    if (type === 'navigationBars') bottom = Math.max(bottom, Math.max(0, height - y1));
+    if (type === 'navigationBars')
+      bottom = Math.max(bottom, Math.max(0, height - y1));
   }
   return { top, bottom, found };
 }
@@ -103,10 +126,16 @@ export function getGeometry(refresh = false): DeviceGeometry {
   const size = parseWmSize(adb('shell', 'wm', 'size').out);
   const densityDpi = parseWmDensity(adb('shell', 'wm', 'density').out);
   if (!size || !densityDpi) {
-    throw new Error('Could not read device size/density via `adb shell wm size` / `wm density`.');
+    throw new Error(
+      'Could not read device size/density via `adb shell wm size` / `wm density`.',
+    );
   }
   const density = densityDpi / 160;
-  const parsedInsets = parseInsets(adb('shell', 'dumpsys', 'window').out, size.width, size.height);
+  const parsedInsets = parseInsets(
+    adb('shell', 'dumpsys', 'window').out,
+    size.width,
+    size.height,
+  );
   const fallback = Math.round(FALLBACK_INSET_DP * density);
   cachedGeometry = {
     serial,
@@ -142,7 +171,9 @@ export function hudPoints(geometry: DeviceGeometry = getGeometry()) {
     },
     hint: {
       x: Math.round(width - (BOARD_INSETS_DP.horizontal + 48) * density),
-      y: Math.round(height - insetBottom - (BOARD_INSETS_DP.hudBottomGap + 26) * density),
+      y: Math.round(
+        height - insetBottom - (BOARD_INSETS_DP.hudBottomGap + 26) * density,
+      ),
     },
   };
 }
@@ -151,7 +182,11 @@ export function tap(x: number, y: number) {
   adb('shell', 'input', 'tap', String(Math.round(x)), String(Math.round(y)));
 }
 
-export function drag(from: { x: number; y: number }, to: { x: number; y: number }, durationMs = 550) {
+export function drag(
+  from: { x: number; y: number },
+  to: { x: number; y: number },
+  durationMs = 550,
+) {
   adb(
     'shell',
     'input',
@@ -165,7 +200,10 @@ export function drag(from: { x: number; y: number }, to: { x: number; y: number 
 }
 
 export async function screenshot(name: string) {
-  const result = Bun.spawnSync(['adb', '-s', currentSerial(), 'exec-out', 'screencap', '-p'], { stdout: 'pipe' });
+  const result = Bun.spawnSync(
+    ['adb', '-s', currentSerial(), 'exec-out', 'screencap', '-p'],
+    { stdout: 'pipe' },
+  );
   await Bun.write(`/tmp/${name}.png`, result.stdout);
   return `/tmp/${name}.png`;
 }
@@ -175,7 +213,10 @@ export function uiDump(): string {
   return adb('shell', 'cat', '/sdcard/ui.xml').out;
 }
 
-export function findElementBounds(dump: string, contains: string): { x: number; y: number; raw: string } | null {
+export function findElementBounds(
+  dump: string,
+  contains: string,
+): { x: number; y: number; raw: string } | null {
   const nodes = dump.split('<node ');
   for (const node of nodes) {
     const desc = /content-desc="([^"]*)"/.exec(node)?.[1] ?? '';
@@ -183,7 +224,12 @@ export function findElementBounds(dump: string, contains: string): { x: number; 
     if (!desc.includes(contains) && !text.includes(contains)) continue;
     const b = /bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(node);
     if (!b) continue;
-    const [x1, y1, x2, y2] = [Number(b[1]), Number(b[2]), Number(b[3]), Number(b[4])];
+    const [x1, y1, x2, y2] = [
+      Number(b[1]),
+      Number(b[2]),
+      Number(b[3]),
+      Number(b[4]),
+    ];
     return { x: (x1 + x2) / 2, y: (y1 + y2) / 2, raw: b[0] };
   }
   return null;
@@ -196,7 +242,10 @@ export function tapElement(dump: string, contains: string): boolean {
   return true;
 }
 
-export function levelPoints(levelId: number, geometry: DeviceGeometry = getGeometry()) {
+export function levelPoints(
+  levelId: number,
+  geometry: DeviceGeometry = getGeometry(),
+) {
   const level = getLevelById(levelId);
   if (!level) throw new Error(`Unknown level ${levelId}`);
   const layout = generateLevelLayout(level);

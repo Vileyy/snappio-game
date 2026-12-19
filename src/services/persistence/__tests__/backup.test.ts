@@ -156,17 +156,23 @@ describe('progress backup', () => {
       error: 'invalid-progress',
     });
     expect(
-      parseBackup(JSON.stringify({ ...base, progress: { ...progress, version: 99 } })),
+      parseBackup(
+        JSON.stringify({ ...base, progress: { ...progress, version: 99 } }),
+      ),
     ).toEqual({ ok: false, error: 'invalid-progress' });
     expect(
-      parseBackup(JSON.stringify({ ...base, progress: { ...progress, levels: [] } })),
+      parseBackup(
+        JSON.stringify({ ...base, progress: { ...progress, levels: [] } }),
+      ),
     ).toEqual({ ok: false, error: 'invalid-progress' });
     expect(parseBackup(JSON.stringify({ ...base, settings: 'nope' }))).toEqual({
       ok: false,
       error: 'invalid-settings',
     });
     expect(
-      parseBackup(JSON.stringify({ ...base, settings: { ...settings, version: 99 } })),
+      parseBackup(
+        JSON.stringify({ ...base, settings: { ...settings, version: 99 } }),
+      ),
     ).toEqual({ ok: false, error: 'invalid-settings' });
   });
 
@@ -176,8 +182,12 @@ describe('progress backup', () => {
     createBackup(progress, settings, { appVersion: '1.0.2' });
     expect(JSON.stringify(progress)).toBe(beforeProgress);
     expect(JSON.stringify(settings)).toBe(beforeSettings);
-    expect(parseBackup(createBackup(createDefaultProgress(), DEFAULT_SETTINGS, { appVersion: 'x' })).ok).toBe(
-      true,
-    );
+    expect(
+      parseBackup(
+        createBackup(createDefaultProgress(), DEFAULT_SETTINGS, {
+          appVersion: 'x',
+        }),
+      ).ok,
+    ).toBe(true);
   });
 });

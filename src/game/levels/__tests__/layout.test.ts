@@ -2,7 +2,13 @@ import { describe, expect, test } from 'bun:test';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { DEFAULT_TOLERANCE, TABLE, generateLevelLayout, getTargetSlots, mulberry32 } from '@/game/levels/layout';
+import {
+  DEFAULT_TOLERANCE,
+  TABLE,
+  generateLevelLayout,
+  getTargetSlots,
+  mulberry32,
+} from '@/game/levels/layout';
 import { LEVELS, toleranceForLevel } from '@/game/levels/levels';
 import { THEMES } from '@/game/levels/themes';
 import { ITEM_IDS } from '@/game/objects/item-ids';
@@ -33,8 +39,12 @@ describe('level content', () => {
       const ofTheme = LEVELS.filter((l) => l.theme === theme);
       expect(ofTheme.length).toBe(3);
       expect(ofTheme[0].items.length).toBeGreaterThanOrEqual(5);
-      expect(ofTheme[0].items.length).toBeLessThanOrEqual(ofTheme[1].items.length);
-      expect(ofTheme[1].items.length).toBeLessThanOrEqual(ofTheme[2].items.length);
+      expect(ofTheme[0].items.length).toBeLessThanOrEqual(
+        ofTheme[1].items.length,
+      );
+      expect(ofTheme[1].items.length).toBeLessThanOrEqual(
+        ofTheme[2].items.length,
+      );
       expect(ofTheme[2].items.length).toBe(8);
     }
   });
@@ -77,27 +87,38 @@ describe('level content', () => {
     for (const id of DUPLICATE_LEVEL_IDS) {
       const level = LEVELS.find((l) => l.id === id)!;
       const counts = new Map<string, number>();
-      for (const item of level.items) counts.set(item.model, (counts.get(item.model) ?? 0) + 1);
+      for (const item of level.items)
+        counts.set(item.model, (counts.get(item.model) ?? 0) + 1);
       const pairs = [...counts.values()].filter((n) => n > 1);
       expect(pairs).toEqual([2]);
-      expect(new Set(level.items.map((item) => item.label)).size).toBe(level.items.length);
-      const dupItems = level.items.filter((item) => counts.get(item.model) === 2);
+      expect(new Set(level.items.map((item) => item.label)).size).toBe(
+        level.items.length,
+      );
+      const dupItems = level.items.filter(
+        (item) => counts.get(item.model) === 2,
+      );
       expect(dupItems).toHaveLength(2);
       expect(dupItems.every((item) => /\d$/.test(item.label))).toBe(true);
       expect(level.items).toHaveLength(8);
     }
     const modelsOf = (id: number) =>
-      (LEVELS.find((l) => l.id === id)!.items.map((i) => i.model) as string[]);
-    expect(modelsOf(33)).toEqual(expect.arrayContaining(['paintbrush', 'brush2']));
+      LEVELS.find((l) => l.id === id)!.items.map((i) => i.model) as string[];
+    expect(modelsOf(33)).toEqual(
+      expect.arrayContaining(['paintbrush', 'brush2']),
+    );
     expect(modelsOf(57)).toEqual(expect.arrayContaining(['book', 'openBook']));
-    expect(modelsOf(63)).toEqual(expect.arrayContaining(['book', 'openBook', 'pen', 'pencil']));
+    expect(modelsOf(63)).toEqual(
+      expect.arrayContaining(['book', 'openBook', 'pen', 'pencil']),
+    );
   });
 
   test('every level item maps to an existing art asset', () => {
     for (const level of LEVELS) {
       for (const item of level.items) {
         expect(ITEM_IDS as readonly string[]).toContain(item.model);
-        expect(existsSync(join(ROOT, 'assets', 'items', `${item.model}.png`))).toBe(true);
+        expect(
+          existsSync(join(ROOT, 'assets', 'items', `${item.model}.png`)),
+        ).toBe(true);
       }
     }
   });

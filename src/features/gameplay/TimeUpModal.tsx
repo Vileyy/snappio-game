@@ -34,7 +34,11 @@ export function TimeUpModal({
 }: TimeUpModalProps) {
   const { t } = useT();
   return (
-    <ModalCard visible={visible} onRequestClose={onHome} dismissOnBackdrop={false}>
+    <ModalCard
+      visible={visible}
+      onRequestClose={onHome}
+      dismissOnBackdrop={false}
+    >
       <View style={styles.content}>
         <View style={styles.badge}>
           <AppText variant="title" color={Palette.danger}>
@@ -45,7 +49,8 @@ export function TimeUpModal({
           {t('game.timeUpTitle')}
         </AppText>
         <AppText variant="body" color={Palette.inkSoft} style={styles.subtitle}>
-          {subtitleOverride ?? t('game.levelSubtitle', { id: levelId, title: levelTitle })}
+          {subtitleOverride ??
+            t('game.levelSubtitle', { id: levelId, title: levelTitle })}
         </AppText>
         <AppText variant="body" color={Palette.inkSoft} style={styles.subtitle}>
           {t('game.timeUpBody', { placed, total })}
@@ -55,7 +60,11 @@ export function TimeUpModal({
             <AppText variant="label" color={Palette.ink}>
               {t('game.relaxedNudgeTitle')}
             </AppText>
-            <AppText variant="caption" color={Palette.inkSoft} style={styles.nudgeBody}>
+            <AppText
+              variant="caption"
+              color={Palette.inkSoft}
+              style={styles.nudgeBody}
+            >
               {t('game.relaxedNudgeBody')}
             </AppText>
             <PrimaryButton
@@ -67,8 +76,20 @@ export function TimeUpModal({
             />
           </View>
         )}
-        <PrimaryButton title={t('game.tryAgain')} onPress={onRetry} variant="coral" size="lg" style={styles.full} />
-        <PrimaryButton title={t('common.home')} onPress={onHome} variant="ghost" size="md" style={styles.home} />
+        <PrimaryButton
+          title={t('game.tryAgain')}
+          onPress={onRetry}
+          variant="coral"
+          size="lg"
+          style={styles.full}
+        />
+        <PrimaryButton
+          title={t('common.home')}
+          onPress={onHome}
+          variant="ghost"
+          size="md"
+          style={styles.home}
+        />
       </View>
     </ModalCard>
   );

@@ -1,6 +1,15 @@
-import { PROGRESS_VERSION, SETTINGS_VERSION, TOTAL_LEVELS } from '@/game/constants';
+import {
+  PROGRESS_VERSION,
+  SETTINGS_VERSION,
+  TOTAL_LEVELS,
+} from '@/game/constants';
 import { createDefaultProgress } from '@/game/engine/progression';
-import type { LanguagePreference, LevelProgress, ProgressData, SettingsData } from '@/types/game';
+import type {
+  LanguagePreference,
+  LevelProgress,
+  ProgressData,
+  SettingsData,
+} from '@/types/game';
 
 const LANGUAGES: readonly LanguagePreference[] = ['system', 'en', 'vi'];
 
@@ -47,7 +56,10 @@ function parseLevelProgress(raw: unknown): LevelProgress | null {
  * Defensive progress decoder: corrupted JSON, wrong versions, NaN values and
  * out-of-range level ids all fall back safely instead of crashing.
  */
-export function parseProgress(raw: string | null | undefined, totalLevels: number = TOTAL_LEVELS): ProgressData {
+export function parseProgress(
+  raw: string | null | undefined,
+  totalLevels: number = TOTAL_LEVELS,
+): ProgressData {
   const fallback = createDefaultProgress();
   if (!raw) return fallback;
   let parsed: unknown;
@@ -79,7 +91,9 @@ export function parseProgress(raw: string | null | undefined, totalLevels: numbe
   }
   // Legacy saves with play history predate the cue; never show onboarding to them.
   const tutorialSeen =
-    typeof parsed.tutorialSeen === 'boolean' ? parsed.tutorialSeen : Object.keys(sanitized).length > 0;
+    typeof parsed.tutorialSeen === 'boolean'
+      ? parsed.tutorialSeen
+      : Object.keys(sanitized).length > 0;
   return { version: PROGRESS_VERSION, levels: sanitized, tutorialSeen };
 }
 
@@ -98,7 +112,9 @@ export function parseSettings(raw: string | null | undefined): SettingsData {
   // v1 predates relaxedMode/language, v2 predates the Relaxed nudge flag; fill with defaults.
   if (
     !isRecord(parsed) ||
-    (parsed.version !== SETTINGS_VERSION && parsed.version !== 1 && parsed.version !== 2)
+    (parsed.version !== SETTINGS_VERSION &&
+      parsed.version !== 1 &&
+      parsed.version !== 2)
   ) {
     return { ...DEFAULT_SETTINGS };
   }
@@ -107,13 +123,32 @@ export function parseSettings(raw: string | null | undefined): SettingsData {
     : DEFAULT_SETTINGS.language;
   return {
     version: SETTINGS_VERSION,
-    musicEnabled: typeof parsed.musicEnabled === 'boolean' ? parsed.musicEnabled : DEFAULT_SETTINGS.musicEnabled,
-    sfxEnabled: typeof parsed.sfxEnabled === 'boolean' ? parsed.sfxEnabled : DEFAULT_SETTINGS.sfxEnabled,
-    musicVolume: clamp(finiteNumber(parsed.musicVolume, DEFAULT_SETTINGS.musicVolume), 0, 1),
-    sfxVolume: clamp(finiteNumber(parsed.sfxVolume, DEFAULT_SETTINGS.sfxVolume), 0, 1),
+    musicEnabled:
+      typeof parsed.musicEnabled === 'boolean'
+        ? parsed.musicEnabled
+        : DEFAULT_SETTINGS.musicEnabled,
+    sfxEnabled:
+      typeof parsed.sfxEnabled === 'boolean'
+        ? parsed.sfxEnabled
+        : DEFAULT_SETTINGS.sfxEnabled,
+    musicVolume: clamp(
+      finiteNumber(parsed.musicVolume, DEFAULT_SETTINGS.musicVolume),
+      0,
+      1,
+    ),
+    sfxVolume: clamp(
+      finiteNumber(parsed.sfxVolume, DEFAULT_SETTINGS.sfxVolume),
+      0,
+      1,
+    ),
     hapticsEnabled:
-      typeof parsed.hapticsEnabled === 'boolean' ? parsed.hapticsEnabled : DEFAULT_SETTINGS.hapticsEnabled,
-    relaxedMode: typeof parsed.relaxedMode === 'boolean' ? parsed.relaxedMode : DEFAULT_SETTINGS.relaxedMode,
+      typeof parsed.hapticsEnabled === 'boolean'
+        ? parsed.hapticsEnabled
+        : DEFAULT_SETTINGS.hapticsEnabled,
+    relaxedMode:
+      typeof parsed.relaxedMode === 'boolean'
+        ? parsed.relaxedMode
+        : DEFAULT_SETTINGS.relaxedMode,
     relaxedNudgeSeen:
       typeof parsed.relaxedNudgeSeen === 'boolean'
         ? parsed.relaxedNudgeSeen

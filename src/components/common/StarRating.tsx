@@ -12,7 +12,12 @@ export interface StarRatingProps {
   dimUnfilled?: boolean;
 }
 
-export function StarRating({ stars, size = 18, max = 3, dimUnfilled = true }: StarRatingProps) {
+export function StarRating({
+  stars,
+  size = 18,
+  max = 3,
+  dimUnfilled = true,
+}: StarRatingProps) {
   const { t } = useT();
   const items = [];
   for (let i = 0; i < max; i++) {
@@ -24,7 +29,11 @@ export function StarRating({ stars, size = 18, max = 3, dimUnfilled = true }: St
         style={[
           styles.star,
           { fontSize: size, lineHeight: size * 1.15 },
-          filled ? styles.filled : dimUnfilled ? styles.unfilled : styles.hidden,
+          filled
+            ? styles.filled
+            : dimUnfilled
+              ? styles.unfilled
+              : styles.hidden,
         ]}
       >
         ★
@@ -32,7 +41,10 @@ export function StarRating({ stars, size = 18, max = 3, dimUnfilled = true }: St
     );
   }
   return (
-    <View style={styles.row} accessibilityLabel={t('levels.starsA11y', { stars, max })}>
+    <View
+      style={styles.row}
+      accessibilityLabel={t('levels.starsA11y', { stars, max })}
+    >
       {items}
     </View>
   );

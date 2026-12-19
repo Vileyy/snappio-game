@@ -37,14 +37,29 @@ export function SplashOverlay({ hide, onFinished }: SplashOverlayProps) {
       enter.setValue(1);
       pulse.setValue(0.5);
     } else {
-      Animated.spring(enter, { toValue: 1, useNativeDriver: true, speed: 7, bounciness: 9 }).start();
+      Animated.spring(enter, {
+        toValue: 1,
+        useNativeDriver: true,
+        speed: 7,
+        bounciness: 9,
+      }).start();
     }
     let pulseLoop: Animated.CompositeAnimation | null = null;
     if (motion.pulseLoops) {
       pulseLoop = Animated.loop(
         Animated.sequence([
-          Animated.timing(pulse, { toValue: 1, duration: 1100, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-          Animated.timing(pulse, { toValue: 0, duration: 1100, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+          Animated.timing(pulse, {
+            toValue: 1,
+            duration: 1100,
+            easing: Easing.inOut(Easing.quad),
+            useNativeDriver: true,
+          }),
+          Animated.timing(pulse, {
+            toValue: 0,
+            duration: 1100,
+            easing: Easing.inOut(Easing.quad),
+            useNativeDriver: true,
+          }),
         ]),
       );
       pulseLoop.start();
@@ -79,24 +94,58 @@ export function SplashOverlay({ hide, onFinished }: SplashOverlayProps) {
   const logoStyle = {
     opacity: enter,
     transform: [
-      { scale: enter.interpolate({ inputRange: [0, 1], outputRange: [0.55, 1] }) },
-      { rotate: enter.interpolate({ inputRange: [0, 1], outputRange: ['-10deg', '0deg'] }) },
+      {
+        scale: enter.interpolate({
+          inputRange: [0, 1],
+          outputRange: [0.55, 1],
+        }),
+      },
+      {
+        rotate: enter.interpolate({
+          inputRange: [0, 1],
+          outputRange: ['-10deg', '0deg'],
+        }),
+      },
     ],
   };
   const wordStyle = {
     opacity: enter.interpolate({ inputRange: [0.4, 1], outputRange: [0, 1] }),
-    transform: [{ translateY: enter.interpolate({ inputRange: [0.4, 1], outputRange: [14, 0] }) }],
+    transform: [
+      {
+        translateY: enter.interpolate({
+          inputRange: [0.4, 1],
+          outputRange: [14, 0],
+        }),
+      },
+    ],
   };
   const haloStyle = {
-    opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.35, 0.7] }),
-    transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.12] }) }],
+    opacity: pulse.interpolate({
+      inputRange: [0, 1],
+      outputRange: [0.35, 0.7],
+    }),
+    transform: [
+      {
+        scale: pulse.interpolate({
+          inputRange: [0, 1],
+          outputRange: [1, 1.12],
+        }),
+      },
+    ],
   };
   const sparkleStyle = {
     opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }),
   };
 
   return (
-    <Modal visible transparent statusBarTranslucent navigationBarTranslucent animationType="none" onRequestClose={() => undefined}>
+    <Modal
+      visible
+      transparent
+      statusBarTranslucent
+      navigationBarTranslucent
+      animationType="none"
+      onRequestClose={() => undefined}
+    >
       <StatusBar style="dark" />
       <Animated.View
         pointerEvents="auto"
@@ -104,23 +153,40 @@ export function SplashOverlay({ hide, onFinished }: SplashOverlayProps) {
         accessibilityLabel={t('splash.loading')}
         style={[styles.root, { opacity: exit }]}
       >
-        <LinearGradient colors={Gradients.home} start={{ x: 0.1, y: 0 }} end={{ x: 0.9, y: 1 }} style={StyleSheet.absoluteFill} />
+        <LinearGradient
+          colors={Gradients.home}
+          start={{ x: 0.1, y: 0 }}
+          end={{ x: 0.9, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
         <Animated.View style={[styles.halo, haloStyle]} />
         <Animated.View style={[styles.logoHalo, logoStyle]}>
           <Image source={LOGO} style={styles.logo} resizeMode="contain" />
         </Animated.View>
         <Animated.View style={[{ alignItems: 'center' }, wordStyle]}>
-          <AppText variant="hero" color={Palette.coralDark} style={styles.wordmark}>
+          <AppText
+            variant="hero"
+            color={Palette.coralDark}
+            style={styles.wordmark}
+          >
             SNAPPIO
           </AppText>
-          <AppText variant="tiny" color={Palette.inkSoft} style={styles.tagline}>
+          <AppText
+            variant="tiny"
+            color={Palette.inkSoft}
+            style={styles.tagline}
+          >
             {t('splash.tagline')}
           </AppText>
         </Animated.View>
-        <Animated.View style={[styles.sparkle, styles.sparkleOne, sparkleStyle]}>
+        <Animated.View
+          style={[styles.sparkle, styles.sparkleOne, sparkleStyle]}
+        >
           <View style={styles.sparkleDot} />
         </Animated.View>
-        <Animated.View style={[styles.sparkle, styles.sparkleTwo, sparkleStyle]}>
+        <Animated.View
+          style={[styles.sparkle, styles.sparkleTwo, sparkleStyle]}
+        >
           <View style={[styles.sparkleDot, styles.sparkleDotSun]} />
         </Animated.View>
       </Animated.View>
@@ -177,5 +243,10 @@ const styles = StyleSheet.create({
     borderRadius: 7,
     backgroundColor: Palette.lavender,
   },
-  sparkleDotSun: { width: 10, height: 10, borderRadius: 5, backgroundColor: Palette.sun },
+  sparkleDotSun: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    backgroundColor: Palette.sun,
+  },
 });

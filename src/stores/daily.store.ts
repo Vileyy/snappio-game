@@ -5,7 +5,10 @@ import {
   recordDailyCompletion,
   type DailyProgress,
 } from '@/game/daily';
-import { clearDailyProgress, saveDailyProgress } from '@/services/persistence/storage';
+import {
+  clearDailyProgress,
+  saveDailyProgress,
+} from '@/services/persistence/storage';
 
 interface DailyState {
   daily: DailyProgress;

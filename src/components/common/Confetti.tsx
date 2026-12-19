@@ -3,7 +3,14 @@ import { Animated, Dimensions, Easing, StyleSheet, View } from 'react-native';
 
 import { useMotionPlan } from '@/services/motion';
 
-const COLORS = ['#FF7A5C', '#FFC94D', '#4FD1B0', '#6FB7FF', '#A98BFF', '#FF8FB3'];
+const COLORS = [
+  '#FF7A5C',
+  '#FFC94D',
+  '#4FD1B0',
+  '#6FB7FF',
+  '#A98BFF',
+  '#FF8FB3',
+];
 const PIECES = 26;
 
 interface Piece {
@@ -68,10 +75,22 @@ export function Confetti() {
       accessibilityElementsHidden
     >
       {pieces.map((p, i) => {
-        const translateY = p.value.interpolate({ inputRange: [0, 1], outputRange: [-40, height + 40] });
-        const translateX = p.value.interpolate({ inputRange: [0, 1], outputRange: [0, p.drift] });
-        const rotate = p.value.interpolate({ inputRange: [0, 1], outputRange: ['0deg', p.spin === '1' ? '540deg' : '-540deg'] });
-        const opacity = p.value.interpolate({ inputRange: [0, 0.08, 0.85, 1], outputRange: [0, 1, 1, 0] });
+        const translateY = p.value.interpolate({
+          inputRange: [0, 1],
+          outputRange: [-40, height + 40],
+        });
+        const translateX = p.value.interpolate({
+          inputRange: [0, 1],
+          outputRange: [0, p.drift],
+        });
+        const rotate = p.value.interpolate({
+          inputRange: [0, 1],
+          outputRange: ['0deg', p.spin === '1' ? '540deg' : '-540deg'],
+        });
+        const opacity = p.value.interpolate({
+          inputRange: [0, 0.08, 0.85, 1],
+          outputRange: [0, 1, 1, 0],
+        });
         return (
           <Animated.View
             key={i}

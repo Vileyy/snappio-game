@@ -78,31 +78,38 @@ export const ITEM_LABELS_VI: Record<string, string> = {
   'Wrench 2': 'Cờ lê 2',
 };
 
-export const THEME_TEXT_VI: Record<string, { name: string; tagline: string }> = {
-  study: { name: 'Bàn Học', tagline: 'Dọn gọn trước giờ lên lớp' },
-  bedroom: { name: 'Phòng Ngủ', tagline: 'Góc yên bình cho giấc mơ ngọt' },
-  kitchen: { name: 'Nhà Bếp', tagline: 'Tươi mới sẵn sàng cho bữa trưa' },
-  bathroom: { name: 'Phòng Tắm', tagline: 'Thơm tho và lấp lánh' },
-  beauty: { name: 'Bàn Trang Điểm', tagline: 'Mỹ phẩm gọn gàng' },
-  travel: { name: 'Hành Lý Du Lịch', tagline: 'Xếp khéo, đi nhẹ' },
-  workspace: { name: 'Bàn Làm Việc', tagline: 'Bàn sạch, đầu nhẹ' },
-  living: { name: 'Phòng Khách', tagline: 'Tối ấm áp, kệ ngăn nắp' },
-  toys: { name: 'Phòng Đồ Chơi', tagline: 'Chơi vui rồi dọn gọn' },
-  picnic: { name: 'Bàn Dã Ngoại', tagline: 'Nắng vàng, đồ ăn và nụ cười' },
-  garage: { name: 'Bàn Gara', tagline: 'Dụng cụ về đúng chỗ' },
-  studio: { name: 'Phòng Vẽ', tagline: 'Màu vẽ gọn gàng' },
-  cafe: { name: 'Quầy Cà Phê', tagline: 'Cà phê, bánh ngọt và bình yên' },
-  music: { name: 'Phòng Nhạc', tagline: 'Bật nhạc, dọn gọn' },
-  market: { name: 'Chợ Cuối Tuần', tagline: 'Đồ tươi mới, xếp gọn gàng' },
-  science: { name: 'Phòng Thí Nghiệm', tagline: 'Phòng thí nghiệm gọn là vui' },
-  camping: { name: 'Chuyến Cắm Trại', tagline: 'Xếp xe, dong chơi rừng thông' },
-  beach: { name: 'Kỳ Nghỉ Biển', tagline: 'Nắng, cát và túi gọn gàng' },
-  cabin: { name: 'Cabin Mùa Đông', tagline: 'Ánh lửa và kệ ngăn nắp' },
-  arcade: { name: 'Đêm Game', tagline: 'Nạp năng lượng, dọn gọn' },
-  library: { name: 'Thư Viện Ấm', tagline: 'Góc sách gọn gàng' },
-  garden: { name: 'Nhà Kho Làm Vườn', tagline: 'Vườn xanh, dụng cụ gọn' },
-  pantry: { name: 'Kệ Tủ Bếp', tagline: 'Hũ lọ ấm áp, kệ ngăn nắp' },
-};
+export const THEME_TEXT_VI: Record<string, { name: string; tagline: string }> =
+  {
+    study: { name: 'Bàn Học', tagline: 'Dọn gọn trước giờ lên lớp' },
+    bedroom: { name: 'Phòng Ngủ', tagline: 'Góc yên bình cho giấc mơ ngọt' },
+    kitchen: { name: 'Nhà Bếp', tagline: 'Tươi mới sẵn sàng cho bữa trưa' },
+    bathroom: { name: 'Phòng Tắm', tagline: 'Thơm tho và lấp lánh' },
+    beauty: { name: 'Bàn Trang Điểm', tagline: 'Mỹ phẩm gọn gàng' },
+    travel: { name: 'Hành Lý Du Lịch', tagline: 'Xếp khéo, đi nhẹ' },
+    workspace: { name: 'Bàn Làm Việc', tagline: 'Bàn sạch, đầu nhẹ' },
+    living: { name: 'Phòng Khách', tagline: 'Tối ấm áp, kệ ngăn nắp' },
+    toys: { name: 'Phòng Đồ Chơi', tagline: 'Chơi vui rồi dọn gọn' },
+    picnic: { name: 'Bàn Dã Ngoại', tagline: 'Nắng vàng, đồ ăn và nụ cười' },
+    garage: { name: 'Bàn Gara', tagline: 'Dụng cụ về đúng chỗ' },
+    studio: { name: 'Phòng Vẽ', tagline: 'Màu vẽ gọn gàng' },
+    cafe: { name: 'Quầy Cà Phê', tagline: 'Cà phê, bánh ngọt và bình yên' },
+    music: { name: 'Phòng Nhạc', tagline: 'Bật nhạc, dọn gọn' },
+    market: { name: 'Chợ Cuối Tuần', tagline: 'Đồ tươi mới, xếp gọn gàng' },
+    science: {
+      name: 'Phòng Thí Nghiệm',
+      tagline: 'Phòng thí nghiệm gọn là vui',
+    },
+    camping: {
+      name: 'Chuyến Cắm Trại',
+      tagline: 'Xếp xe, dong chơi rừng thông',
+    },
+    beach: { name: 'Kỳ Nghỉ Biển', tagline: 'Nắng, cát và túi gọn gàng' },
+    cabin: { name: 'Cabin Mùa Đông', tagline: 'Ánh lửa và kệ ngăn nắp' },
+    arcade: { name: 'Đêm Game', tagline: 'Nạp năng lượng, dọn gọn' },
+    library: { name: 'Thư Viện Ấm', tagline: 'Góc sách gọn gàng' },
+    garden: { name: 'Nhà Kho Làm Vườn', tagline: 'Vườn xanh, dụng cụ gọn' },
+    pantry: { name: 'Kệ Tủ Bếp', tagline: 'Hũ lọ ấm áp, kệ ngăn nắp' },
+  };
 
 export const LEVEL_NAMES_VI: Record<number, string> = {
   1: 'Giải cứu bàn học',
@@ -176,17 +183,26 @@ export const LEVEL_NAMES_VI: Record<number, string> = {
   69: 'Tủ bếp hoàn hảo',
 };
 
-export function localizedItemLabel(locale: Locale, englishLabel: string): string {
+export function localizedItemLabel(
+  locale: Locale,
+  englishLabel: string,
+): string {
   if (locale !== 'vi') return englishLabel;
   return ITEM_LABELS_VI[englishLabel] ?? englishLabel;
 }
 
-export function localizedThemeText(locale: Locale, themeId: string): { name: string; tagline: string } | null {
+export function localizedThemeText(
+  locale: Locale,
+  themeId: string,
+): { name: string; tagline: string } | null {
   if (locale !== 'vi') return null;
   return THEME_TEXT_VI[themeId] ?? null;
 }
 
-export function localizedLevelName(locale: Locale, levelId: number): string | null {
+export function localizedLevelName(
+  locale: Locale,
+  levelId: number,
+): string | null {
   if (locale !== 'vi') return null;
   return LEVEL_NAMES_VI[levelId] ?? null;
 }

@@ -31,7 +31,10 @@ function safeStars(stars: unknown): number {
 }
 
 /** Derives the room stamp album from existing progress only. Pure. */
-export function buildAlbum(progress: ProgressData, levels: LevelDef[] = LEVELS): AlbumEntry[] {
+export function buildAlbum(
+  progress: ProgressData,
+  levels: LevelDef[] = LEVELS,
+): AlbumEntry[] {
   const entries: AlbumEntry[] = [];
   for (const themeId of Object.keys(THEMES) as ThemeId[]) {
     const theme = THEMES[themeId];

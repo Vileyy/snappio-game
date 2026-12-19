@@ -6,7 +6,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '@/components/common/AppText';
 import { RoundButton } from '@/components/common/RoundButton';
 import { ScreenBackground } from '@/components/common/ScreenBackground';
-import { Gradients, Palette, Radius, Shadows, Spacing } from '@/constants/theme';
+import {
+  Gradients,
+  Palette,
+  Radius,
+  Shadows,
+  Spacing,
+} from '@/constants/theme';
 import { useT } from '@/i18n/useTranslation';
 import { buildAlbum, summarizeAlbum, type AlbumEntry } from '@/game/album';
 import { useProgressStore } from '@/stores/progress.store';
@@ -17,17 +23,25 @@ export default function AlbumScreen() {
   const progress = useProgressStore((s) => s.progress);
   const entries = useMemo(() => buildAlbum(progress), [progress]);
   const summary = useMemo(() => summarizeAlbum(entries), [entries]);
-  const nextEntry = entries.find((entry) => entry.themeId === summary.nextThemeId) ?? null;
+  const nextEntry =
+    entries.find((entry) => entry.themeId === summary.nextThemeId) ?? null;
 
   return (
     <ScreenBackground colors={Gradients.levels}>
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <View style={styles.header}>
-          <RoundButton glyph="‹" onPress={() => router.back()} accessibilityLabel={t('common.back')} />
+          <RoundButton
+            glyph="‹"
+            onPress={() => router.back()}
+            accessibilityLabel={t('common.back')}
+          />
           <View style={styles.headerText}>
             <AppText variant="title">{t('album.title')}</AppText>
             <AppText variant="caption" color={Palette.inkSoft}>
-              {t('album.stampsSummary', { stamps: summary.stamps, total: summary.total })}
+              {t('album.stampsSummary', {
+                stamps: summary.stamps,
+                total: summary.total,
+              })}
             </AppText>
           </View>
           <View style={[styles.stampPill, Shadows.soft]}>
@@ -49,7 +63,10 @@ export default function AlbumScreen() {
             <AlbumHint summary={summary} nextEntry={nextEntry} />
           }
           renderItem={({ item }) => (
-            <AlbumCard entry={item} isNext={item.themeId === summary.nextThemeId} />
+            <AlbumCard
+              entry={item}
+              isNext={item.themeId === summary.nextThemeId}
+            />
           )}
         />
       </SafeAreaView>
@@ -72,8 +89,13 @@ function AlbumHint({
     body = t('album.hintEmptyBody');
   } else if (nextEntry) {
     const remaining = nextEntry.levels.length - nextEntry.completedCount;
-    title = t('album.hintNextTitle', { name: themeName(nextEntry.themeId, nextEntry.name) });
-    body = t(remaining === 1 ? 'album.hintNextBodyOne' : 'album.hintNextBodyMany', { count: remaining });
+    title = t('album.hintNextTitle', {
+      name: themeName(nextEntry.themeId, nextEntry.name),
+    });
+    body = t(
+      remaining === 1 ? 'album.hintNextBodyOne' : 'album.hintNextBodyMany',
+      { count: remaining },
+    );
   } else {
     title = t('album.hintDoneTitle');
     body = t('album.hintDoneBody');
@@ -83,7 +105,11 @@ function AlbumHint({
       <AppText variant="label" color={Palette.ink}>
         {title}
       </AppText>
-      <AppText variant="caption" color={Palette.inkSoft} style={styles.hintBody}>
+      <AppText
+        variant="caption"
+        color={Palette.inkSoft}
+        style={styles.hintBody}
+      >
         {body}
       </AppText>
     </View>
@@ -127,7 +153,9 @@ function AlbumCard({ entry, isNext }: { entry: AlbumEntry; isNext: boolean }) {
         style={[
           styles.stampWrap,
           {
-            backgroundColor: entry.stampEarned ? entry.accentSoft : 'rgba(255,255,255,0.72)',
+            backgroundColor: entry.stampEarned
+              ? entry.accentSoft
+              : 'rgba(255,255,255,0.72)',
             borderColor: entry.stampEarned ? entry.accent : Palette.creamDeep,
           },
         ]}
@@ -137,8 +165,16 @@ function AlbumCard({ entry, isNext }: { entry: AlbumEntry; isNext: boolean }) {
             <AppText style={styles.stampCheck}>✓</AppText>
           </View>
         ) : (
-          <View style={[styles.stampEmpty, { borderColor: entry.unlocked ? entry.accent : Palette.inkFaint }]}>
-            <AppText variant="caption" color={entry.unlocked ? entry.accent : Palette.inkFaint}>
+          <View
+            style={[
+              styles.stampEmpty,
+              { borderColor: entry.unlocked ? entry.accent : Palette.inkFaint },
+            ]}
+          >
+            <AppText
+              variant="caption"
+              color={entry.unlocked ? entry.accent : Palette.inkFaint}
+            >
               {entry.completedCount}/{entry.levels.length}
             </AppText>
           </View>
@@ -151,7 +187,9 @@ function AlbumCard({ entry, isNext }: { entry: AlbumEntry; isNext: boolean }) {
             {name}
           </AppText>
           {isNext && (
-            <View style={[styles.nextPill, { backgroundColor: entry.accentSoft }]}>
+            <View
+              style={[styles.nextPill, { backgroundColor: entry.accentSoft }]}
+            >
               <AppText variant="tiny" color={entry.accent}>
                 {t('album.next')}
               </AppText>
@@ -199,7 +237,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 13,
     height: 42,
   },
-  stampPillGlyph: { color: Palette.lavender, fontSize: 16, lineHeight: 20, fontWeight: '900' },
+  stampPillGlyph: {
+    color: Palette.lavender,
+    fontSize: 16,
+    lineHeight: 20,
+    fontWeight: '900',
+  },
   list: {
     paddingHorizontal: Spacing.lg,
     paddingBottom: Spacing.xl,
@@ -243,7 +286,12 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: 'rgba(255,255,255,0.85)',
   },
-  stampCheck: { color: '#FFFFFF', fontSize: 22, lineHeight: 26, fontWeight: '900' },
+  stampCheck: {
+    color: '#FFFFFF',
+    fontSize: 22,
+    lineHeight: 26,
+    fontWeight: '900',
+  },
   stampEmpty: {
     width: 44,
     height: 44,
@@ -254,7 +302,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   cardText: { flex: 1, gap: 2 },
-  cardTitleRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
+  cardTitleRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 8,
+  },
   cardTitle: { flexShrink: 1 },
   nextPill: {
     paddingHorizontal: 8,

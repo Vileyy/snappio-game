@@ -55,13 +55,36 @@ export function PauseModal({
               {placed} / {total}
             </AppText>
           </View>
-          <ProgressBar value={total > 0 ? placed / total : 0} color={accent} trackColor={Palette.creamDeep} height={10} />
+          <ProgressBar
+            value={total > 0 ? placed / total : 0}
+            color={accent}
+            trackColor={Palette.creamDeep}
+            height={10}
+          />
         </View>
 
-        <PrimaryButton title={t('game.resume')} onPress={onResume} variant="coral" size="lg" style={styles.full} />
+        <PrimaryButton
+          title={t('game.resume')}
+          onPress={onResume}
+          variant="coral"
+          size="lg"
+          style={styles.full}
+        />
         <View style={styles.row}>
-          <PrimaryButton title={t('game.restart')} onPress={onRestart} variant="sun" size="md" style={styles.flex} />
-          <PrimaryButton title={t('common.home')} onPress={onHome} variant="ghost" size="md" style={styles.flex} />
+          <PrimaryButton
+            title={t('game.restart')}
+            onPress={onRestart}
+            variant="sun"
+            size="md"
+            style={styles.flex}
+          />
+          <PrimaryButton
+            title={t('common.home')}
+            onPress={onHome}
+            variant="ghost"
+            size="md"
+            style={styles.flex}
+          />
         </View>
       </View>
     </ModalCard>
@@ -80,9 +103,19 @@ const styles = StyleSheet.create({
   },
   title: { marginTop: 2 },
   subtitle: { marginTop: 4, textAlign: 'center' },
-  progressBox: { width: '100%', marginTop: Spacing.lg, marginBottom: Spacing.xl, gap: 6 },
+  progressBox: {
+    width: '100%',
+    marginTop: Spacing.lg,
+    marginBottom: Spacing.xl,
+    gap: 6,
+  },
   progressLabelRow: { flexDirection: 'row', justifyContent: 'space-between' },
   full: { width: '100%' },
-  row: { flexDirection: 'row', gap: Spacing.md, marginTop: Spacing.md, width: '100%' },
+  row: {
+    flexDirection: 'row',
+    gap: Spacing.md,
+    marginTop: Spacing.md,
+    width: '100%',
+  },
   flex: { flex: 1 },
 });

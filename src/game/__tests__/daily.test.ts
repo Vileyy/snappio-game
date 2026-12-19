@@ -19,7 +19,13 @@ import {
 import { generateLevelLayout } from '@/game/levels/layout';
 import { THEMES } from '@/game/levels/themes';
 
-const DATES = ['2026-12-17', '2026-12-18', '2026-12-31', '2027-01-01', '2028-02-29'];
+const DATES = [
+  '2026-12-17',
+  '2026-12-18',
+  '2026-12-31',
+  '2027-01-01',
+  '2028-02-29',
+];
 
 describe('daily date keys', () => {
   test('localDateKey uses the local calendar date', () => {
@@ -64,8 +70,12 @@ describe('daily level generation', () => {
       expect(level.tolerance).toBe(DAILY_TOLERANCE);
       expect(level.twist).toBeUndefined();
       expect(THEMES[level.theme]).toBeDefined();
-      expect(new Set(level.items.map((i) => i.model)).size).toBe(DAILY_ITEM_COUNT);
-      expect(new Set(level.items.map((i) => i.label)).size).toBe(DAILY_ITEM_COUNT);
+      expect(new Set(level.items.map((i) => i.model)).size).toBe(
+        DAILY_ITEM_COUNT,
+      );
+      expect(new Set(level.items.map((i) => i.label)).size).toBe(
+        DAILY_ITEM_COUNT,
+      );
     }
   });
 
@@ -79,7 +89,10 @@ describe('daily level generation', () => {
         for (let j = i + 1; j < layout.scatter.length; j++) {
           const a = layout.scatter[i];
           const b = layout.scatter[j];
-          const gap = Math.max(Math.abs(a.x - b.x) - 0.78, Math.abs(a.z - b.z) - 0.75);
+          const gap = Math.max(
+            Math.abs(a.x - b.x) - 0.78,
+            Math.abs(a.z - b.z) - 0.75,
+          );
           expect(gap).toBeGreaterThan(0.08);
         }
       }
@@ -92,7 +105,10 @@ describe('daily level generation', () => {
 
 describe('daily streak and persistence', () => {
   test('same-day completion is idempotent and revisiting marks completed', () => {
-    const once = recordDailyCompletion(createDefaultDailyProgress(), '2026-12-17');
+    const once = recordDailyCompletion(
+      createDefaultDailyProgress(),
+      '2026-12-17',
+    );
     expect(once.streak).toBe(1);
     expect(once.totalCompleted).toBe(1);
     expect(isDailyCompleted(once, '2026-12-17')).toBe(true);
@@ -123,7 +139,14 @@ describe('daily streak and persistence', () => {
     state = recordDailyCompletion(state, '2026-12-17');
     expect(parseDailyProgress(serializeDailyProgress(state))).toEqual(state);
 
-    for (const raw of [null, undefined, '', '{bad', '[]', JSON.stringify({ version: 99 })]) {
+    for (const raw of [
+      null,
+      undefined,
+      '',
+      '{bad',
+      '[]',
+      JSON.stringify({ version: 99 }),
+    ]) {
       expect(parseDailyProgress(raw)).toEqual(createDefaultDailyProgress());
     }
 
@@ -142,7 +165,13 @@ describe('daily streak and persistence', () => {
     expect(sanitized.totalCompleted).toBe(0);
 
     const clamped = parseDailyProgress(
-      JSON.stringify({ version: 1, lastCompletedDate: '2026-12-17', streak: 0, bestStreak: 0, totalCompleted: 0 }),
+      JSON.stringify({
+        version: 1,
+        lastCompletedDate: '2026-12-17',
+        streak: 0,
+        bestStreak: 0,
+        totalCompleted: 0,
+      }),
     );
     expect(clamped.streak).toBe(1);
     expect(clamped.bestStreak).toBe(1);

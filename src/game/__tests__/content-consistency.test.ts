@@ -37,19 +37,29 @@ function listingBlocks(): Record<string, string[]> {
 }
 
 /** Parses GAME_DESIGN level table rows scoped to the theme table only. */
-function gameDesignRows(): { range: string; theme: string; levels: string[] }[] {
+function gameDesignRows(): {
+  range: string;
+  theme: string;
+  levels: string[];
+}[] {
   const lines = read('GAME_DESIGN.md').split('\n');
   const header = lines.findIndex((l) => l.startsWith('| # | Theme | Levels |'));
   if (header < 0) return [];
   const rows: { range: string; theme: string; levels: string[] }[] = [];
   for (const line of lines.slice(header + 2)) {
     if (!line.startsWith('|')) break;
-    const cells = line.split('|').slice(1, -1).map((c) => c.trim());
+    const cells = line
+      .split('|')
+      .slice(1, -1)
+      .map((c) => c.trim());
     if (cells.length < 3) continue;
     rows.push({
       range: cells[0],
       theme: cells[1],
-      levels: cells[2].split(',').map((n) => n.trim()).filter(Boolean),
+      levels: cells[2]
+        .split(',')
+        .map((n) => n.trim())
+        .filter(Boolean),
     });
   }
   return rows;
@@ -74,19 +84,24 @@ describe('content consistency', () => {
       expect(block).toContain(String(TOTAL_LEVELS));
       expect(block).toContain(String(themeCount));
     }
-    for (const block of shortBlocks) expect(block).toContain(String(TOTAL_LEVELS));
+    for (const block of shortBlocks)
+      expect(block).toContain(String(TOTAL_LEVELS));
     // Headings with unrelated numbers (e.g. "Title (30 chars max)") are not copy blocks.
     const titleBlocks = blocks['Title (30 chars max)'] ?? [];
     expect(titleBlocks.every((b) => !b.includes('levels'))).toBe(true);
     const allCopy = [...shortBlocks, ...fullBlocks, ...releaseNotes].join('\n');
-    expect(allCopy).not.toMatch(/\b30 (?:cozy|hand-crafted|satisfying|levels)\b/i);
+    expect(allCopy).not.toMatch(
+      /\b30 (?:cozy|hand-crafted|satisfying|levels)\b/i,
+    );
     expect(allCopy).not.toMatch(/\b10 (?:themed )?rooms\b/i);
   });
 
   test('release checklist points at the single store listing source and current counts', () => {
     const checklist = read('RELEASE_CHECKLIST.md');
     expect(checklist).toContain('store/STORE_LISTING.md');
-    expect(checklist).toContain(`${TOTAL_LEVELS} levels / ${themeCount} themed rooms`);
+    expect(checklist).toContain(
+      `${TOTAL_LEVELS} levels / ${themeCount} themed rooms`,
+    );
     expect(checklist).not.toMatch(/\b30 (?:levels|puzzles)\b/i);
     expect(checklist).not.toMatch(/\b10 (?:themed )?rooms\b/i);
   });
@@ -106,7 +121,9 @@ describe('content consistency', () => {
       const expectedLevels = byTheme.get(theme.id) ?? [];
       expect(expectedLevels.length).toBeGreaterThan(0);
       expect(row.levels).toEqual(expectedLevels.map((l) => l.name));
-      expect(row.range).toBe(`${expectedLevels[0].id}–${expectedLevels[expectedLevels.length - 1].id}`);
+      expect(row.range).toBe(
+        `${expectedLevels[0].id}–${expectedLevels[expectedLevels.length - 1].id}`,
+      );
     });
   });
 

@@ -5,7 +5,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '@/components/common/AppText';
 import { RoundButton } from '@/components/common/RoundButton';
 import { ScreenBackground } from '@/components/common/ScreenBackground';
-import { Gradients, Palette, Radius, Shadows, Spacing } from '@/constants/theme';
+import {
+  Gradients,
+  Palette,
+  Radius,
+  Shadows,
+  Spacing,
+} from '@/constants/theme';
 import type { TranslationKey } from '@/i18n';
 import { useT } from '@/i18n/useTranslation';
 
@@ -44,15 +50,26 @@ export default function PrivacyScreen() {
     <ScreenBackground colors={Gradients.levels}>
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <View style={styles.header}>
-          <RoundButton glyph="‹" onPress={() => router.back()} accessibilityLabel={t('common.back')} />
+          <RoundButton
+            glyph="‹"
+            onPress={() => router.back()}
+            accessibilityLabel={t('common.back')}
+          />
           <AppText variant="title" style={styles.headerTitle}>
             {t('privacy.title')}
           </AppText>
           <View style={{ width: 46 }} />
         </View>
 
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-          <AppText variant="caption" color={Palette.inkSoft} style={styles.effective}>
+        <ScrollView
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
+        >
+          <AppText
+            variant="caption"
+            color={Palette.inkSoft}
+            style={styles.effective}
+          >
             {t('privacy.effective')}
           </AppText>
           {SECTIONS.map((section) => (

@@ -40,24 +40,24 @@ the requires in `src/game/levels/tray-assets.ts` (`Record<ThemeId, ...>` is type
 
 Layout math is shared between the game and the adb test helpers:
 
-| Constant | Value |
-| --- | --- |
-| World bounds (`FlatBoard.tsx`, `e2e-lib.ts`, `e2e-coords.ts`) | render x ∈ [−1.9, 1.9], z ∈ [−3.75, 3.3]; playable table x ∈ [−1.8, 1.8], z ∈ [−3.6, 3.2] |
-| Target grid | x = ±0.74, Δz = 0.92, z start −2.95 |
-| Scatter zone | 3-column jittered grid, x ∈ [−1.1, 1.1]; z ∈ [0.5, 2.86] (≤6 items) or [1.1, 2.86] (7–8 items) |
-| Drop tolerance | 0.62 world units default; late levels 0.56 → 0.41 |
-| HUD reserved | safe-area insets + 96 dp top / 88 dp bottom |
-| Item render size | 64 dp |
+| Constant                                                      | Value                                                                                          |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| World bounds (`FlatBoard.tsx`, `e2e-lib.ts`, `e2e-coords.ts`) | render x ∈ [−1.9, 1.9], z ∈ [−3.75, 3.3]; playable table x ∈ [−1.8, 1.8], z ∈ [−3.6, 3.2]      |
+| Target grid                                                   | x = ±0.74, Δz = 0.92, z start −2.95                                                            |
+| Scatter zone                                                  | 3-column jittered grid, x ∈ [−1.1, 1.1]; z ∈ [0.5, 2.86] (≤6 items) or [1.1, 2.86] (7–8 items) |
+| Drop tolerance                                                | 0.62 world units default; late levels 0.56 → 0.41                                              |
+| HUD reserved                                                  | safe-area insets + 96 dp top / 88 dp bottom                                                    |
+| Item render size                                              | 64 dp                                                                                          |
 
 ## 3. 2D brand assets (`scripts/generate-icons.py`)
 
-| File | Size (px) | Use |
-| --- | --- | --- |
-| `assets/images/icon.png` | 1024×1024 | App icon / Home logo / store icon source |
-| `assets/images/android-icon-foreground.png` | 1024×1024 | Adaptive icon foreground |
-| `assets/images/android-icon-background.png` | 1024×1024 | Adaptive icon background |
-| `assets/images/android-icon-monochrome.png` | 1024×1024 | Android 13+ themed icon |
-| `assets/images/splash-icon.png` | 512×512 | Native splash mark |
+| File                                        | Size (px) | Use                                      |
+| ------------------------------------------- | --------- | ---------------------------------------- |
+| `assets/images/icon.png`                    | 1024×1024 | App icon / Home logo / store icon source |
+| `assets/images/android-icon-foreground.png` | 1024×1024 | Adaptive icon foreground                 |
+| `assets/images/android-icon-background.png` | 1024×1024 | Adaptive icon background                 |
+| `assets/images/android-icon-monochrome.png` | 1024×1024 | Android 13+ themed icon                  |
+| `assets/images/splash-icon.png`             | 512×512   | Native splash mark                       |
 
 ## 4. Audio (`assets/audio/`)
 
@@ -67,11 +67,11 @@ wood/ceramic/fabric/airy snap & correct variants).
 
 ## 5. Size impact
 
-| Asset group | Size |
-| --- | --- |
-| Item art (55 PNGs) | ~250 KB |
-| Audio | ~632 KB in repo (~0.55 MB packaged) |
+| Asset group                | Size                                          |
+| -------------------------- | --------------------------------------------- |
+| Item art (55 PNGs)         | ~250 KB                                       |
+| Audio                      | ~632 KB in repo (~0.55 MB packaged)           |
 | Icons / splash / store art | not bundled except app/splash icons (~180 KB) |
-| Fonts | 0 KB (Android `sans-serif-rounded`) |
+| Fonts                      | 0 KB (Android `sans-serif-rounded`)           |
 
 Full attribution/license list: `CREDITS.md`.

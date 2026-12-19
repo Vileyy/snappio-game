@@ -38,7 +38,10 @@ export const Gradients = {
 
 export const Fonts = {
   /** Android ships a rounded sans family; iOS/other fall back to the system font. */
-  rounded: Platform.select({ android: 'sans-serif-rounded', default: undefined }),
+  rounded: Platform.select({
+    android: 'sans-serif-rounded',
+    default: undefined,
+  }),
   regular: Platform.select({ android: 'sans-serif', default: undefined }),
 } as const;
 

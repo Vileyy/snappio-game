@@ -1,14 +1,24 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, BackHandler, Pressable, StyleSheet, View } from 'react-native';
+import {
+  AppState,
+  BackHandler,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/common/AppText';
 import { PrimaryButton } from '@/components/common/PrimaryButton';
 import { ProgressBar } from '@/components/common/ProgressBar';
 import { TOTAL_LEVELS } from '@/game/constants';
-import { DAILY_TIME_LIMIT_MS, generateDailyLevel, localDateKey } from '@/game/daily';
+import {
+  DAILY_TIME_LIMIT_MS,
+  generateDailyLevel,
+  localDateKey,
+} from '@/game/daily';
 import {
   advanceEndlessRun,
   createEndlessRun,
@@ -52,7 +62,10 @@ export default function GameScreen() {
   const rawId = Array.isArray(params.id) ? params.id[0] : params.id;
   const isDaily = rawId === 'daily';
   const isEndless = rawId === 'endless';
-  const dailyKey = useMemo(() => (isDaily ? localDateKey(new Date()) : null), [isDaily]);
+  const dailyKey = useMemo(
+    () => (isDaily ? localDateKey(new Date()) : null),
+    [isDaily],
+  );
   const levelId = Number(rawId);
   const level = isDaily
     ? generateDailyLevel(dailyKey as string)
@@ -69,7 +82,11 @@ export default function GameScreen() {
     return (
       <View style={styles.invalidRoot}>
         <AppText variant="title">{t('game.levelLockedTitle')}</AppText>
-        <AppText variant="body" color={Palette.inkSoft} style={{ marginTop: 8, marginBottom: 20, textAlign: 'center' }}>
+        <AppText
+          variant="body"
+          color={Palette.inkSoft}
+          style={{ marginTop: 8, marginBottom: 20, textAlign: 'center' }}
+        >
           {t('game.levelLockedBody', { id: level.id })}
         </AppText>
         <PrimaryButton
@@ -86,7 +103,11 @@ export default function GameScreen() {
     return (
       <View style={styles.invalidRoot}>
         <AppText variant="title">{t('game.levelNotFoundTitle')}</AppText>
-        <AppText variant="body" color={Palette.inkSoft} style={{ marginTop: 8, marginBottom: 20 }}>
+        <AppText
+          variant="body"
+          color={Palette.inkSoft}
+          style={{ marginTop: 8, marginBottom: 20 }}
+        >
           {t('game.levelNotFoundBody')}
         </AppText>
         <PrimaryButton
@@ -112,8 +133,13 @@ function randomRunSeed(): number {
 }
 
 function EndlessGame() {
-  const [run, setRun] = useState<EndlessRun>(() => createEndlessRun(randomRunSeed()));
-  const tray = useMemo(() => generateEndlessTray(run.seed, run.tray), [run.seed, run.tray]);
+  const [run, setRun] = useState<EndlessRun>(() =>
+    createEndlessRun(randomRunSeed()),
+  );
+  const tray = useMemo(
+    () => generateEndlessTray(run.seed, run.tray),
+    [run.seed, run.tray],
+  );
   const handleNextTray = useCallback((result: LevelResult) => {
     setRun((current) => advanceEndlessRun(current, result));
   }, []);
@@ -164,11 +190,18 @@ function GameLevel({
   const relaxedNudgeSeen = useSettingsStore((s) => s.relaxedNudgeSeen);
   const setRelaxedMode = useSettingsStore((s) => s.setRelaxedMode);
   const setRelaxedNudgeSeen = useSettingsStore((s) => s.setRelaxedNudgeSeen);
-  const nextLevelId = isDaily || isEndless ? null : getNextLevelId(progress, level.id, TOTAL_LEVELS);
+  const nextLevelId =
+    isDaily || isEndless
+      ? null
+      : getNextLevelId(progress, level.id, TOTAL_LEVELS);
 
   const ordered = isOrderTwist(level);
   const themeAudio = getThemeAudio(level.theme);
-  const limitMs = isDaily ? DAILY_TIME_LIMIT_MS : isEndless ? 0 : timeLimitMs(level.id);
+  const limitMs = isDaily
+    ? DAILY_TIME_LIMIT_MS
+    : isEndless
+      ? 0
+      : timeLimitMs(level.id);
   const sessionRef = useRef<GameSessionState>(createSession(level, Date.now()));
   const pausedRef = useRef(false);
   const completionShownRef = useRef(false);
@@ -210,7 +243,8 @@ function GameLevel({
   }, [level, dailyKey, isEndless]);
 
   const openPause = useCallback(() => {
-    if (pausedRef.current || completionShownRef.current || failedRef.current) return;
+    if (pausedRef.current || completionShownRef.current || failedRef.current)
+      return;
     pausedRef.current = true;
     setPaused(true);
     audioManager.playSfx('pause');
@@ -262,7 +296,10 @@ function GameLevel({
     }
     if (nextLevelId == null) return;
     audioManager.playSfx('transition');
-    router.replace({ pathname: '/game/[id]', params: { id: String(nextLevelId) } });
+    router.replace({
+      pathname: '/game/[id]',
+      params: { id: String(nextLevelId) },
+    });
   }, [isEndless, result, endless, nextLevelId, router]);
 
   const onSelect = useCallback((objectId: string) => {
@@ -274,7 +311,11 @@ function GameLevel({
   const onDrop = useCallback(
     (objectId: string, x: number, z: number) => {
       if (pausedRef.current || completionShownRef.current) return;
-      const { state, outcome } = applyDrop(level, layout, sessionRef.current, { objectId, x, z });
+      const { state, outcome } = applyDrop(level, layout, sessionRef.current, {
+        objectId,
+        x,
+        z,
+      });
       if (outcome.result === 'ignored') return;
       sessionRef.current = state;
       setHud({ placed: state.snappedCount, total: state.totalObjects });
@@ -289,7 +330,8 @@ function GameLevel({
         setHintLabel(null);
         setHintObjectId(null);
         if (state.status === 'completed') {
-          if (completionTimerRef.current) clearTimeout(completionTimerRef.current);
+          if (completionTimerRef.current)
+            clearTimeout(completionTimerRef.current);
           completionTimerRef.current = setTimeout(showCompletion, 320);
         }
       } else {
@@ -297,12 +339,23 @@ function GameLevel({
         if (outcome.mistake) haptics.warning();
       }
     },
-    [level, layout, clearHintTimer, showCompletion, themeAudio.haptic, markTutorialSeen],
+    [
+      level,
+      layout,
+      clearHintTimer,
+      showCompletion,
+      themeAudio.haptic,
+      markTutorialSeen,
+    ],
   );
 
   const onHint = useCallback(() => {
     if (pausedRef.current || completionShownRef.current) return;
-    const { state, hint } = requestHint(sessionRef.current, lastSelectedRef.current, ordered);
+    const { state, hint } = requestHint(
+      sessionRef.current,
+      lastSelectedRef.current,
+      ordered,
+    );
     if (!hint) return;
     sessionRef.current = state;
     setHintObjectId(hint.objectId);
@@ -325,7 +378,12 @@ function GameLevel({
 
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => {
-      if (state !== 'active' && !pausedRef.current && !completionShownRef.current) openPause();
+      if (
+        state !== 'active' &&
+        !pausedRef.current &&
+        !completionShownRef.current
+      )
+        openPause();
     });
     return () => sub.remove();
   }, [openPause]);
@@ -353,7 +411,13 @@ function GameLevel({
     }
     audioManager.playSfx('wrong');
     haptics.warning();
-  }, [clearHintTimer, isEndless, relaxedMode, relaxedNudgeSeen, setRelaxedNudgeSeen]);
+  }, [
+    clearHintTimer,
+    isEndless,
+    relaxedMode,
+    relaxedNudgeSeen,
+    setRelaxedNudgeSeen,
+  ]);
 
   const acceptRelaxedNudge = useCallback(() => {
     setRelaxedMode(true);
@@ -389,7 +453,8 @@ function GameLevel({
   }, []);
 
   const progressValue = hud.total > 0 ? hud.placed / hud.total : 0;
-  const showTutorial = level.id === 1 && !tutorialSeen && !paused && !completionVisible && !failed;
+  const showTutorial =
+    level.id === 1 && !tutorialSeen && !paused && !completionVisible && !failed;
 
   return (
     <View style={styles.root}>
@@ -414,12 +479,19 @@ function GameLevel({
       {/* HUD */}
       <View
         pointerEvents="box-none"
-        style={[styles.hud, { paddingTop: insets.top + 10, paddingBottom: insets.bottom + 14 }]}
+        style={[
+          styles.hud,
+          { paddingTop: insets.top + 10, paddingBottom: insets.bottom + 14 },
+        ]}
       >
         <View style={styles.topRow}>
           <Pressable
             onPress={openPause}
-            style={({ pressed }) => [styles.roundButton, Shadows.soft, pressed && styles.pressed]}
+            style={({ pressed }) => [
+              styles.roundButton,
+              Shadows.soft,
+              pressed && styles.pressed,
+            ]}
             accessibilityRole="button"
             accessibilityLabel={t('game.pauseA11y')}
             hitSlop={8}
@@ -433,7 +505,12 @@ function GameLevel({
               {trayLabel}
             </AppText>
             <View style={[styles.dot, { backgroundColor: theme.accent }]} />
-            <AppText variant="caption" color={Palette.inkSoft} numberOfLines={1} style={styles.themeName}>
+            <AppText
+              variant="caption"
+              color={Palette.inkSoft}
+              numberOfLines={1}
+              style={styles.themeName}
+            >
               {localizedThemeName}
             </AppText>
           </View>
@@ -447,7 +524,12 @@ function GameLevel({
 
         <View style={styles.progressWrap} pointerEvents="none">
           <View style={styles.progressBar}>
-            <ProgressBar value={progressValue} color={theme.accent} trackColor="rgba(255,255,255,0.72)" height={10} />
+            <ProgressBar
+              value={progressValue}
+              color={theme.accent}
+              trackColor="rgba(255,255,255,0.72)"
+              height={10}
+            />
           </View>
           {relaxedMode || isEndless ? (
             <View style={styles.relaxedPill}>
@@ -470,10 +552,18 @@ function GameLevel({
         {!paused && !completionVisible && (
           <View style={styles.bottomRow} pointerEvents="box-none">
             <View
-              style={[styles.tipCard, Shadows.soft, hintLabel ? { borderColor: theme.accent } : null]}
+              style={[
+                styles.tipCard,
+                Shadows.soft,
+                hintLabel ? { borderColor: theme.accent } : null,
+              ]}
               pointerEvents="none"
             >
-              <AppText variant="label" color={hintLabel ? theme.accent : Palette.ink} style={styles.tipText}>
+              <AppText
+                variant="label"
+                color={hintLabel ? theme.accent : Palette.ink}
+                style={styles.tipText}
+              >
                 {hintLabel ??
                   (ordered
                     ? t('game.orderTip', { count: level.items.length })
@@ -485,14 +575,20 @@ function GameLevel({
               onPress={onHint}
               variant="sun"
               size="md"
-              icon={<AppText variant="button" color="#5A3A12">✦</AppText>}
+              icon={
+                <AppText variant="button" color="#5A3A12">
+                  ✦
+                </AppText>
+              }
               accessibilityLabel={t('game.hintButtonA11y')}
             />
           </View>
         )}
       </View>
 
-      {showTutorial && <TutorialCoach accent={theme.accent} onSkip={markTutorialSeen} />}
+      {showTutorial && (
+        <TutorialCoach accent={theme.accent} onSkip={markTutorialSeen} />
+      )}
 
       <PauseModal
         visible={paused && !completionVisible}
@@ -542,7 +638,9 @@ function GameLevel({
         levelId={level.id}
         levelTitle={pauseTitle}
         subtitleOverride={
-          isDaily ? t('daily.completeSubtitle', { theme: localizedThemeName }) : undefined
+          isDaily
+            ? t('daily.completeSubtitle', { theme: localizedThemeName })
+            : undefined
         }
         placed={hud.placed}
         total={hud.total}

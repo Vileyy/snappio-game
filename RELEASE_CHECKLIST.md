@@ -7,21 +7,21 @@
 
 ## 1. Application identity
 
-| Item | Value | Status |
-| --- | --- | --- |
-| App name | SNAPPIO | ✅ `app.json` |
-| Android package | `com.snappio.game` | ✅ confirmed by the user — changing after release is impossible |
-| Version name | `1.0.4` | ✅ `app.json` |
-| Version code | `5` | ✅ `app.json` |
-| Orientation | portrait, locked | ✅ |
-| Min SDK | 24 (Android 7.0) | ✅ generated |
-| Target / compile SDK | target 36 (Android 16) / compile 37 | ✅ verified Play requires target ≥36 for new apps since 31 Aug 2026 |
-| 16 KB page size | All 64-bit `.so` LOAD segments 0x4000-aligned; `zipalign -P 16 4` passes | ✅ verified; app runs on 16 KB emulator (`getconf PAGE_SIZE` = 16384) |
-| Adaptive icon | foreground/background/monochrome + `#FFE4CC` | ✅ generated |
-| Splash | `#FFE9DC`, brand mark 200 dp | ✅ |
+| Item                          | Value                                                                                                                        | Status                                                                                                      |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| App name                      | SNAPPIO                                                                                                                      | ✅ `app.json`                                                                                               |
+| Android package               | `com.snappio.game`                                                                                                           | ✅ confirmed by the user — changing after release is impossible                                             |
+| Version name                  | `1.0.4`                                                                                                                      | ✅ `app.json`                                                                                               |
+| Version code                  | `5`                                                                                                                          | ✅ `app.json`                                                                                               |
+| Orientation                   | portrait, locked                                                                                                             | ✅                                                                                                          |
+| Min SDK                       | 24 (Android 7.0)                                                                                                             | ✅ generated                                                                                                |
+| Target / compile SDK          | target 36 (Android 16) / compile 37                                                                                          | ✅ verified Play requires target ≥36 for new apps since 31 Aug 2026                                         |
+| 16 KB page size               | All 64-bit `.so` LOAD segments 0x4000-aligned; `zipalign -P 16 4` passes                                                     | ✅ verified; app runs on 16 KB emulator (`getconf PAGE_SIZE` = 16384)                                       |
+| Adaptive icon                 | foreground/background/monochrome + `#FFE4CC`                                                                                 | ✅ generated                                                                                                |
+| Splash                        | `#FFE9DC`, brand mark 200 dp                                                                                                 | ✅                                                                                                          |
 | Permissions (merged manifest) | INTERNET, ACCESS_NETWORK_STATE, MODIFY_AUDIO_SETTINGS, VIBRATE, WAKE_LOCK, custom `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | ✅ no runtime/dangerous permissions; storage & SYSTEM_ALERT_WINDOW blocked via `android.blockedPermissions` |
-| Audio plugin | background playback off, microphone off, `RECORD_AUDIO` off | ✅ |
-| App scheme | `snappio://` | ✅ |
+| Audio plugin                  | background playback off, microphone off, `RECORD_AUDIO` off                                                                  | ✅                                                                                                          |
+| App scheme                    | `snappio://`                                                                                                                 | ✅                                                                                                          |
 
 ## 2. Build configuration
 
@@ -47,14 +47,12 @@ cd android && SNAPPIO_QA_RELEASE=1 ./gradlew assembleRelease   # or -PreactNativ
 adb install -r app/build/outputs/apk/release/app-release.apk
 ```
 
-
 Measured final QA APK (`-PreactNativeArchitectures=arm64-v8a`, R8, debug cert):
 **27,794,251 bytes (27.79 MB / 26.51 MiB)**.
 A universal APK across all ABIs would be larger; Play serves per-device splits from the AAB.
 Release APK signing verified as **Android Debug certificate** (`CN=Android Debug`) → QA only.
 All native libraries are 16 KB page-size aligned (verified with ELF program headers and
 `zipalign -c -P 16 4`).
-
 
 ## 3. Signing — **USER ACTION**
 
@@ -117,27 +115,27 @@ Requires an `eas.json` with a production profile (add when the account is availa
 
 ## 4. Artifacts
 
-| Artifact | Status |
-| --- | --- |
-| Release APK (arm64, local QA) | ✅ debug-signed QA only (`SNAPPIO_QA_RELEASE=1 ./gradlew assembleRelease`) — not for upload |
-| Universal APK | ⬜ optional for sideload QA |
-| Signed AAB for Play | ✅ `android/app/build/outputs/bundle/release/app-release.aab` + copy `~/SNAPPIO-upload/snappio-1.0.4-upload-vi.aab` (56604465 bytes, v1.0.4 / code 5, 69 levels / 23 rooms, SHA-256 `a6ced1f9…b4893`) signed with upload cert `CN=SNAPPIO Upload` (SHA1 `6E:83:FE:D7:…:5D:99`), jarsigner verified, 16 KB `zipalign -P 16 4` OK — ready to upload to closed testing |
-| Debug APK | ✅ used for Metro iteration only |
+| Artifact                      | Status                                                                                                                                                                                                                                                                                                                                                              |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Release APK (arm64, local QA) | ✅ debug-signed QA only (`SNAPPIO_QA_RELEASE=1 ./gradlew assembleRelease`) — not for upload                                                                                                                                                                                                                                                                         |
+| Universal APK                 | ⬜ optional for sideload QA                                                                                                                                                                                                                                                                                                                                         |
+| Signed AAB for Play           | ✅ `android/app/build/outputs/bundle/release/app-release.aab` + copy `~/SNAPPIO-upload/snappio-1.0.4-upload-vi.aab` (56604465 bytes, v1.0.4 / code 5, 69 levels / 23 rooms, SHA-256 `a6ced1f9…b4893`) signed with upload cert `CN=SNAPPIO Upload` (SHA1 `6E:83:FE:D7:…:5D:99`), jarsigner verified, 16 KB `zipalign -P 16 4` OK — ready to upload to closed testing |
+| Debug APK                     | ✅ used for Metro iteration only                                                                                                                                                                                                                                                                                                                                    |
 
 ## 5. Store listing assets
 
-| Asset | Status |
-| --- | --- |
-| App icon 512×512 | ✅ derive from `assets/images/icon.png` (`store/icon-512.png` generated) |
-| Feature graphic 1024×500 | ✅ `store/feature-graphic.png` regenerated from the current 69-level script |
+| Asset                                     | Status                                                                                                                                                                                                                                                                 |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| App icon 512×512                          | ✅ derive from `assets/images/icon.png` (`store/icon-512.png` generated)                                                                                                                                                                                               |
+| Feature graphic 1024×500                  | ✅ `store/feature-graphic.png` regenerated from the current 69-level script                                                                                                                                                                                            |
 | Phone screenshots (min 2, 1080×1920 9:16) | ✅ 5 fresh 1080×1920 captures from the current 69-level/23-room QA release build (Pixel 9 emulator, `scripts/store-capture.ts` + `generate-store-assets.py`): Gameplay (Level 2, 6 items), Complete, Home (Daily Tidy + 69 levels/23 rooms), Levels chapters, Settings |
-| Short description (≤80 chars) | ✅ in `store/STORE_LISTING.md` (EN + VI) |
-| Full description (≤4000 chars) | ✅ in `store/STORE_LISTING.md` (EN + VI) |
-| Release notes (v1.0.4) | ✅ in `store/STORE_LISTING.md` |
-| Category | Puzzle / Casual |
-| Tags | puzzle, organizing, relaxing, tidy-up, casual |
-| Contact email / website | ✅ `doanquochieu2104@gmail.com` |
-| Privacy policy URL | ✅ https://vileyy.github.io/snappio-game/privacy/ (also linked in-app at Settings → Privacy Policy) |
+| Short description (≤80 chars)             | ✅ in `store/STORE_LISTING.md` (EN + VI)                                                                                                                                                                                                                               |
+| Full description (≤4000 chars)            | ✅ in `store/STORE_LISTING.md` (EN + VI)                                                                                                                                                                                                                               |
+| Release notes (v1.0.4)                    | ✅ in `store/STORE_LISTING.md`                                                                                                                                                                                                                                         |
+| Category                                  | Puzzle / Casual                                                                                                                                                                                                                                                        |
+| Tags                                      | puzzle, organizing, relaxing, tidy-up, casual                                                                                                                                                                                                                          |
+| Contact email / website                   | ✅ `doanquochieu2104@gmail.com`                                                                                                                                                                                                                                        |
+| Privacy policy URL                        | ✅ https://vileyy.github.io/snappio-game/privacy/ (also linked in-app at Settings → Privacy Policy)                                                                                                                                                                    |
 
 ### Listing copy (source of truth: `store/STORE_LISTING.md`)
 
@@ -148,20 +146,20 @@ do not maintain a second copy in this checklist.
 
 ## 6. Declarations (verify against actual behavior)
 
-| Declaration | Answer |
-| --- | --- |
-| Ads | No ads / no ad SDKs |
-| In-app purchases | None |
-| Data collected | **None** (no analytics, no accounts, no network calls by the game) |
-| Data shared | **None** |
-| Data stored on device | Progress + audio/haptics settings in AsyncStorage (not transmitted) |
-| Permissions | No dangerous/runtime permissions. Normal manifest permissions: INTERNET, ACCESS_NETWORK_STATE, WAKE_LOCK (Expo/Media3 defaults, unused by gameplay), MODIFY_AUDIO_SETTINGS (audio), VIBRATE (haptics). |
-| Target audience | General casual audience, 13+ recommended (no child-directed tracking) |
-| Content rating | Everyone / PEGI 3 expected (no violence, no user content) |
-| Government app / financial / health | No |
-| App access | Fully playable without login; no credentials required |
-| News app | No |
-| Offline | Fully playable offline after install |
+| Declaration                         | Answer                                                                                                                                                                                                 |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Ads                                 | No ads / no ad SDKs                                                                                                                                                                                    |
+| In-app purchases                    | None                                                                                                                                                                                                   |
+| Data collected                      | **None** (no analytics, no accounts, no network calls by the game)                                                                                                                                     |
+| Data shared                         | **None**                                                                                                                                                                                               |
+| Data stored on device               | Progress + audio/haptics settings in AsyncStorage (not transmitted)                                                                                                                                    |
+| Permissions                         | No dangerous/runtime permissions. Normal manifest permissions: INTERNET, ACCESS_NETWORK_STATE, WAKE_LOCK (Expo/Media3 defaults, unused by gameplay), MODIFY_AUDIO_SETTINGS (audio), VIBRATE (haptics). |
+| Target audience                     | General casual audience, 13+ recommended (no child-directed tracking)                                                                                                                                  |
+| Content rating                      | Everyone / PEGI 3 expected (no violence, no user content)                                                                                                                                              |
+| Government app / financial / health | No                                                                                                                                                                                                     |
+| App access                          | Fully playable without login; no credentials required                                                                                                                                                  |
+| News app                            | No                                                                                                                                                                                                     |
+| Offline                             | Fully playable offline after install                                                                                                                                                                   |
 
 Privacy policy text: `PRIVACY.md` (also in-app at Settings → Privacy Policy). It is hosted
 at <https://vileyy.github.io/snappio-game/privacy/> as a public, non-editable HTML page with

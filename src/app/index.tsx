@@ -8,12 +8,27 @@ import { PrimaryButton } from '@/components/common/PrimaryButton';
 import { ProgressBar } from '@/components/common/ProgressBar';
 import { ScreenBackground } from '@/components/common/ScreenBackground';
 import { TOTAL_LEVELS } from '@/game/constants';
-import { displayStreak, generateDailyLevel, isDailyCompleted, localDateKey } from '@/game/daily';
+import {
+  displayStreak,
+  generateDailyLevel,
+  isDailyCompleted,
+  localDateKey,
+} from '@/game/daily';
 import { buildAlbum, summarizeAlbum } from '@/game/album';
-import { getCompletedCount, getContinueLevelId, getTotalStars } from '@/game/engine/progression';
+import {
+  getCompletedCount,
+  getContinueLevelId,
+  getTotalStars,
+} from '@/game/engine/progression';
 import { getLevelById } from '@/game/levels/levels';
 import { THEMES, getTheme } from '@/game/levels/themes';
-import { Gradients, Palette, Radius, Shadows, Spacing } from '@/constants/theme';
+import {
+  Gradients,
+  Palette,
+  Radius,
+  Shadows,
+  Spacing,
+} from '@/constants/theme';
 import { useT } from '@/i18n/useTranslation';
 import { useMotionPlan } from '@/services/motion';
 import { audioManager } from '@/services/audio/audio-manager';
@@ -48,10 +63,18 @@ export default function HomeScreen() {
       intro.setValue(1);
       return;
     }
-    Animated.spring(intro, { toValue: 1, useNativeDriver: true, speed: 9, bounciness: 6 }).start();
+    Animated.spring(intro, {
+      toValue: 1,
+      useNativeDriver: true,
+      speed: 9,
+      bounciness: 6,
+    }).start();
   }, [intro, motion.springs]);
 
-  const translateY = intro.interpolate({ inputRange: [0, 1], outputRange: [20, 0] });
+  const translateY = intro.interpolate({
+    inputRange: [0, 1],
+    outputRange: [20, 0],
+  });
 
   const goPlay = () => {
     audioManager.playSfx('tap');
@@ -84,7 +107,11 @@ export default function HomeScreen() {
   return (
     <ScreenBackground colors={Gradients.home}>
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-        <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false} bounces={false}>
+        <ScrollView
+          contentContainerStyle={styles.scroll}
+          showsVerticalScrollIndicator={false}
+          bounces={false}
+        >
           <View style={styles.topRow}>
             <View style={[styles.starPill, Shadows.soft]}>
               <AppText style={styles.starGlyph}>★</AppText>
@@ -95,17 +122,35 @@ export default function HomeScreen() {
                 </AppText>
               </AppText>
             </View>
-            <PrimaryButton title={t('home.settings')} onPress={goSettings} variant="ghost" size="sm" />
+            <PrimaryButton
+              title={t('home.settings')}
+              onPress={goSettings}
+              variant="ghost"
+              size="sm"
+            />
           </View>
 
-          <Animated.View style={[styles.hero, { opacity: intro, transform: [{ translateY }] }]}>
+          <Animated.View
+            style={[
+              styles.hero,
+              { opacity: intro, transform: [{ translateY }] },
+            ]}
+          >
             <View style={styles.logoHalo}>
               <Image source={LOGO} style={styles.logo} resizeMode="contain" />
             </View>
-            <AppText variant="hero" color={Palette.coralDark} style={styles.logoText}>
+            <AppText
+              variant="hero"
+              color={Palette.coralDark}
+              style={styles.logoText}
+            >
               SNAPPIO
             </AppText>
-            <AppText variant="tiny" color={Palette.inkSoft} style={styles.tagline}>
+            <AppText
+              variant="tiny"
+              color={Palette.inkSoft}
+              style={styles.tagline}
+            >
               {t('splash.tagline')}
             </AppText>
           </Animated.View>
@@ -119,14 +164,29 @@ export default function HomeScreen() {
                 {completed}/{TOTAL_LEVELS}
               </AppText>
             </View>
-            <ProgressBar value={completed / TOTAL_LEVELS} color={theme.accent} trackColor={Palette.creamDeep} height={12} />
+            <ProgressBar
+              value={completed / TOTAL_LEVELS}
+              color={theme.accent}
+              trackColor={Palette.creamDeep}
+              height={12}
+            />
             <View style={styles.nextRow}>
-              <View style={[styles.themeDot, { backgroundColor: theme.accent }]} />
-              <AppText variant="caption" color={Palette.inkSoft} style={{ flex: 1 }} numberOfLines={2}>
+              <View
+                style={[styles.themeDot, { backgroundColor: theme.accent }]}
+              />
+              <AppText
+                variant="caption"
+                color={Palette.inkSoft}
+                style={{ flex: 1 }}
+                numberOfLines={2}
+              >
                 {completed >= TOTAL_LEVELS
                   ? t('home.allComplete')
                   : t('home.upNext', {
-                      theme: themeName(continueLevel?.theme ?? 'study', theme.name),
+                      theme: themeName(
+                        continueLevel?.theme ?? 'study',
+                        theme.name,
+                      ),
                       level: levelName(continueId, continueLevel?.name ?? ''),
                     })}
               </AppText>
@@ -139,14 +199,23 @@ export default function HomeScreen() {
                 {t('daily.title')}
               </AppText>
               {dailyStreak > 0 && (
-                <View style={[styles.streakPill, { backgroundColor: `${dailyTheme.accent}1F` }]}>
+                <View
+                  style={[
+                    styles.streakPill,
+                    { backgroundColor: `${dailyTheme.accent}1F` },
+                  ]}
+                >
                   <AppText variant="caption" color={dailyTheme.accent}>
                     {t('daily.streak', { count: dailyStreak })}
                   </AppText>
                 </View>
               )}
             </View>
-            <AppText variant="caption" color={Palette.inkSoft} style={{ marginTop: 2 }}>
+            <AppText
+              variant="caption"
+              color={Palette.inkSoft}
+              style={{ marginTop: 2 }}
+            >
               {dailyDone
                 ? t('daily.doneSubtitle', { theme: dailyThemeName })
                 : t('daily.subtitle', { theme: dailyThemeName })}
@@ -164,7 +233,11 @@ export default function HomeScreen() {
             <AppText variant="body" color={Palette.ink}>
               {t('endless.title')}
             </AppText>
-            <AppText variant="caption" color={Palette.inkSoft} style={{ marginTop: 2 }}>
+            <AppText
+              variant="caption"
+              color={Palette.inkSoft}
+              style={{ marginTop: 2 }}
+            >
               {t('endless.subtitle')}
             </AppText>
             <PrimaryButton
@@ -178,24 +251,43 @@ export default function HomeScreen() {
 
           <View style={styles.actions}>
             <PrimaryButton
-              title={completed >= TOTAL_LEVELS ? t('home.playAgain') : t('home.playLevel', { id: continueId })}
+              title={
+                completed >= TOTAL_LEVELS
+                  ? t('home.playAgain')
+                  : t('home.playLevel', { id: continueId })
+              }
               onPress={goPlay}
               variant="coral"
               size="lg"
               icon={<PlayTriangle />}
               style={styles.playButton}
             />
-            <PrimaryButton title={t('common.allLevels')} onPress={goLevels} variant="ghost" size="md" />
             <PrimaryButton
-              title={t('home.albumButton', { stamps: album.stamps, total: album.total })}
+              title={t('common.allLevels')}
+              onPress={goLevels}
+              variant="ghost"
+              size="md"
+            />
+            <PrimaryButton
+              title={t('home.albumButton', {
+                stamps: album.stamps,
+                total: album.total,
+              })}
               onPress={goAlbum}
               variant="ghost"
               size="md"
             />
           </View>
 
-          <AppText variant="caption" color={Palette.inkFaint} style={styles.footer}>
-            {t('home.footer', { levels: TOTAL_LEVELS, themes: Object.keys(THEMES).length })}
+          <AppText
+            variant="caption"
+            color={Palette.inkFaint}
+            style={styles.footer}
+          >
+            {t('home.footer', {
+              levels: TOTAL_LEVELS,
+              themes: Object.keys(THEMES).length,
+            })}
           </AppText>
         </ScrollView>
       </SafeAreaView>
@@ -229,7 +321,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     height: 42,
   },
-  starGlyph: { color: Palette.sun, fontSize: 17, lineHeight: 21, fontWeight: '900' },
+  starGlyph: {
+    color: Palette.sun,
+    fontSize: 17,
+    lineHeight: 21,
+    fontWeight: '900',
+  },
   hero: {
     alignItems: 'center',
     marginTop: Spacing.lg,
@@ -260,7 +357,11 @@ const styles = StyleSheet.create({
     padding: Spacing.lg,
     gap: 10,
   },
-  progressHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  progressHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
   nextRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   themeDot: { width: 9, height: 9, borderRadius: 5 },
   dailyCard: {
@@ -269,8 +370,17 @@ const styles = StyleSheet.create({
     borderRadius: Radius.lg,
     padding: Spacing.lg,
   },
-  dailyTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-  streakPill: { borderRadius: Radius.pill, paddingHorizontal: 10, paddingVertical: 3 },
+  dailyTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    flexWrap: 'wrap',
+  },
+  streakPill: {
+    borderRadius: Radius.pill,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+  },
   actions: { marginTop: Spacing.xl, gap: Spacing.md },
   playButton: { marginBottom: 2 },
   playTriangle: {

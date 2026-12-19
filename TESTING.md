@@ -20,24 +20,24 @@ by a YAML parser; run `actionlint` locally if available.
 
 ## 2. Unit tests (bun:test, 132 tests across 17 files)
 
-| File | Coverage |
-| --- | --- |
-| `src/game/engine/__tests__/session.test.ts` (28) | Own-target snapping, tolerance boundary, wrong-target + empty-table mistake flag, out-of-range release, already-placed/unknown ids ignored, exactly-once state transitions, completion once, moves/mistakes accounting, hint preference/counting, tightened 1–3 star boundaries + score floor, countdown budget (35 s floor from level 56), late tolerance curve + level 60 snap/scoring sanity, duplicate/lookalike distinct targets + hint mapping, Relaxed Mode expiry no-op + unchanged scoring, order twist rejection/sequence/hints + valid twist content |
-| `src/game/engine/__tests__/progression.test.ts` (5) | Sequential unlocking, continue/next logic, totals, best-record merging, 69-level completion |
-| `src/game/levels/__tests__/layout.test.ts` (13) | 69 unique levels, 23 theme counts (3/theme, ramping to 8 objects), tighter tolerance for late levels (0.32 floor), lookalike/duplicate levels (numbered labels, 5 modified rooms), every level item has an art asset on disk, deterministic layout, in-bounds poses, target separation, scatter non-overlap, modified-level clearance, odd-count centering, seeded PRNG |
-| `src/game/__tests__/endless.test.ts` (6) | Deterministic Zen Endless trays per run seed + tray, varying seeds/indexes, 5 → 8 item ramp with unique valid translated items, 150 consecutive trays with target/scatter clearance, immutable run counter/score/star progression, bad-input normalization |
-| `src/game/levels/__tests__/chapters.test.ts` (6) | 23 chapters in theme order, all 69 level ids, per-room completion/stars/9 max, chapter unlock boundaries, star clamping, custom level sets |
-| `src/game/levels/__tests__/themeAudio.test.ts` (4) | 23 themes ↔ profile map sync with `THEMES`, distinct snap/correct variants per profile, haptic style validity, asset files present on disk, unknown-theme fallback |
-| `src/game/__tests__/album.test.ts` (6) | 23 album entries from progress, empty/partial/complete states, stamp requires 3/3 completed with ≥1 star, next-goal summary, corrupt progress fallback, star clamping |
-| `src/services/persistence/__tests__/codec.test.ts` (15) | Progress round-trip, corrupt JSON/versions/arrays fallback, star/score clamping, impossible unlock gaps dropped, level cap, `tutorialSeen` legacy/default/corrupt handling; settings round-trip/clamping, `relaxedMode` + `relaxedNudgeSeen` v3 round-trip, v1/v2 → v3 migration, one-time nudge eligibility, language validation, corrupt field defaults |
-| `src/i18n/__tests__/i18n.test.ts` (6) | en/vi key parity, interpolation, English fallback, device-locale detection and preference resolution, full item-label/theme/level Vietnamese coverage |
-| `src/services/__tests__/motion-plan.test.ts` (2) | Reduce Motion plan keeps all animations when off; disables confetti/snap burst/loops/springs/star reveal/splash/toggle motion when on |
-| `src/game/__tests__/daily.test.ts` (9) | Local date keys, month/year/leap-day shifts, deterministic per-date daily levels with unique reserved ids, 7 unique theme items/tolerance, 60-day scatter clearance, idempotent same-day completion, consecutive/gap streaks + best streak, corrupt/version-mismatch daily codec fallback |
-| `src/game/__tests__/content-consistency.test.ts` (4) | Store listing copy blocks quote real level/theme counts (EN + VI), release checklist points to the single source, `GAME_DESIGN` theme table matches `LEVELS`/`THEMES` names, store feature-graphic script uses `TOTAL_LEVELS` |
-| `src/services/persistence/__tests__/backup.test.ts` (6) | Backup snapshot export format/version/date, round-trip and summary counts, sanitizing stars/unlock gaps/volumes, v1/v2 settings migration, rejecting corrupt/wrong-format/future/incomplete backups, source immutability |
-| `scripts/e2e-lib.test.ts` (5) | `wm size`/`wm density` override + physical parsing, system-bar inset parsing from `dumpsys window` frames, FlatBoard WORLD/inset projection, HUD button positions scale with device geometry |
-| `scripts/roadmap.test.mjs` (14) | Roadmap parser/renderer/claim/check tests (`bun run test:roadmap`) |
-| `plugins/__tests__/releaseSigningGradle.test.mjs` (3) | Release signing Gradle injector: env-driven signing config + release guard injected, idempotent prebuild reruns, loud failure on missing template blocks |
+| File                                                    | Coverage                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/game/engine/__tests__/session.test.ts` (28)        | Own-target snapping, tolerance boundary, wrong-target + empty-table mistake flag, out-of-range release, already-placed/unknown ids ignored, exactly-once state transitions, completion once, moves/mistakes accounting, hint preference/counting, tightened 1–3 star boundaries + score floor, countdown budget (35 s floor from level 56), late tolerance curve + level 60 snap/scoring sanity, duplicate/lookalike distinct targets + hint mapping, Relaxed Mode expiry no-op + unchanged scoring, order twist rejection/sequence/hints + valid twist content |
+| `src/game/engine/__tests__/progression.test.ts` (5)     | Sequential unlocking, continue/next logic, totals, best-record merging, 69-level completion                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `src/game/levels/__tests__/layout.test.ts` (13)         | 69 unique levels, 23 theme counts (3/theme, ramping to 8 objects), tighter tolerance for late levels (0.32 floor), lookalike/duplicate levels (numbered labels, 5 modified rooms), every level item has an art asset on disk, deterministic layout, in-bounds poses, target separation, scatter non-overlap, modified-level clearance, odd-count centering, seeded PRNG                                                                                                                                                                                         |
+| `src/game/__tests__/endless.test.ts` (6)                | Deterministic Zen Endless trays per run seed + tray, varying seeds/indexes, 5 → 8 item ramp with unique valid translated items, 150 consecutive trays with target/scatter clearance, immutable run counter/score/star progression, bad-input normalization                                                                                                                                                                                                                                                                                                      |
+| `src/game/levels/__tests__/chapters.test.ts` (6)        | 23 chapters in theme order, all 69 level ids, per-room completion/stars/9 max, chapter unlock boundaries, star clamping, custom level sets                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `src/game/levels/__tests__/themeAudio.test.ts` (4)      | 23 themes ↔ profile map sync with `THEMES`, distinct snap/correct variants per profile, haptic style validity, asset files present on disk, unknown-theme fallback                                                                                                                                                                                                                                                                                                                                                                                              |
+| `src/game/__tests__/album.test.ts` (6)                  | 23 album entries from progress, empty/partial/complete states, stamp requires 3/3 completed with ≥1 star, next-goal summary, corrupt progress fallback, star clamping                                                                                                                                                                                                                                                                                                                                                                                           |
+| `src/services/persistence/__tests__/codec.test.ts` (15) | Progress round-trip, corrupt JSON/versions/arrays fallback, star/score clamping, impossible unlock gaps dropped, level cap, `tutorialSeen` legacy/default/corrupt handling; settings round-trip/clamping, `relaxedMode` + `relaxedNudgeSeen` v3 round-trip, v1/v2 → v3 migration, one-time nudge eligibility, language validation, corrupt field defaults                                                                                                                                                                                                       |
+| `src/i18n/__tests__/i18n.test.ts` (6)                   | en/vi key parity, interpolation, English fallback, device-locale detection and preference resolution, full item-label/theme/level Vietnamese coverage                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `src/services/__tests__/motion-plan.test.ts` (2)        | Reduce Motion plan keeps all animations when off; disables confetti/snap burst/loops/springs/star reveal/splash/toggle motion when on                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `src/game/__tests__/daily.test.ts` (9)                  | Local date keys, month/year/leap-day shifts, deterministic per-date daily levels with unique reserved ids, 7 unique theme items/tolerance, 60-day scatter clearance, idempotent same-day completion, consecutive/gap streaks + best streak, corrupt/version-mismatch daily codec fallback                                                                                                                                                                                                                                                                       |
+| `src/game/__tests__/content-consistency.test.ts` (4)    | Store listing copy blocks quote real level/theme counts (EN + VI), release checklist points to the single source, `GAME_DESIGN` theme table matches `LEVELS`/`THEMES` names, store feature-graphic script uses `TOTAL_LEVELS`                                                                                                                                                                                                                                                                                                                                   |
+| `src/services/persistence/__tests__/backup.test.ts` (6) | Backup snapshot export format/version/date, round-trip and summary counts, sanitizing stars/unlock gaps/volumes, v1/v2 settings migration, rejecting corrupt/wrong-format/future/incomplete backups, source immutability                                                                                                                                                                                                                                                                                                                                        |
+| `scripts/e2e-lib.test.ts` (5)                           | `wm size`/`wm density` override + physical parsing, system-bar inset parsing from `dumpsys window` frames, FlatBoard WORLD/inset projection, HUD button positions scale with device geometry                                                                                                                                                                                                                                                                                                                                                                    |
+| `scripts/roadmap.test.mjs` (14)                         | Roadmap parser/renderer/claim/check tests (`bun run test:roadmap`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `plugins/__tests__/releaseSigningGradle.test.mjs` (3)   | Release signing Gradle injector: env-driven signing config + release guard injected, idempotent prebuild reruns, loud failure on missing template blocks                                                                                                                                                                                                                                                                                                                                                                                                        |
 
 Current result:
 
@@ -77,6 +77,7 @@ to its target → completion modal → Next Level → pause → restart → back
 Screenshots are saved to `/tmp/e2e-*.png`.
 
 ### Flat-2D QA release smoke (Pixel 9 emulator, 2026-12-17)
+
 After removing the leftover expo-gl config/plugin (`TODO-015`), a clean
 `bunx expo prebuild -p android --no-install` + `SNAPPIO_QA_RELEASE=1 ./gradlew
 assembleRelease -PreactNativeArchitectures=arm64-v8a` (R8, debug cert, QA only)
@@ -96,6 +97,7 @@ debug APK (`run-as`), then reinstalling the release APK with `-r` to preserve da
 the app was never run from debug/Metro.
 
 **TODO-016 Relaxed Mode**
+
 - Settings → Play: Relaxed mode toggle (`checked=false` by default) turned on,
   survived force-stop/relaunch (`checked=true`), turned off and again survived
   relaunch (`checked=false`). `snappio:settings:v1` stores version 2.
@@ -109,6 +111,7 @@ the app was never run from debug/Metro.
   `qa-relaxed-hint`, `qa-relaxed-complete`, `qa-times-up`.
 
 **TODO-017 Room chapters**
+
 - Levels shows 20 chapter headers in one virtualized list; scrolled from top to Game
   Night and confirmed all 20 room names appear with aligned headers/progress.
 - Top state: Study Desk `1/3` `★ 3/9`, Level 1 3★, Level 2 highlighted, Level 3
@@ -120,20 +123,22 @@ the app was never run from debug/Metro.
   `qa-levels-late2`, `qa-levels-bottom2`, `qa-levels-progress`.
 
 **TODO-018 Tidy Album**
+
 - Home button showed `Tidy Album · 1/20 stamps` after finishing all 3 Study Desk
   levels; Album showed `1 of 20 room stamps earned`, Study Desk `STAMPED · 3/3
-  LEVELS · ★ 9/9`, Bedroom `NEXT`, Kitchen+ dimmed `LOCKED`. Before stamping,
+LEVELS · ★ 9/9`, Bedroom `NEXT`, Kitchen+ dimmed `LOCKED`. Before stamping,
   the button read `0/20`.
 - Empty state (0 levels): "Your stamp album is waiting — Complete all 3 levels in a
   room to earn its stamp. Start with Study Desk!"
 - Partial fixture (levels 1–4): Study Desk stamped; Bedroom `1/3` `IN PROGRESS ·
-  1/3 LEVELS · ★ 3/9`; next-stamp hint "Tidy 2 more levels in this room".
+1/3 LEVELS · ★ 3/9`; next-stamp hint "Tidy 2 more levels in this room".
 - Font scale 1.5: title/rows/stamps wrap cleanly with no clipping; screen has no
   stamp animation (safe for Reduce Motion). Screenshots: `qa-album-top`,
   `qa-album-mid`, `qa-album-bottom`, `qa-album-font15-top`, `qa-album-inprogress`,
   `qa-album-empty`, `qa-restored-album`.
 
 **TODO-019 Per-theme audio & haptics**
+
 - Media3 logs on Redmi 12 show each correct snap plays two room-specific SFX
   (snap + correct) with distinct durations matching the generated assets:
   Study Desk / wood — 292 ms + 555 ms (buffered 287 / 548; files 0.24 s / 0.52 s);
@@ -153,6 +158,7 @@ the app was never run from debug/Metro.
   with an accelerometer.
 
 **TODO-020 Order-twist levels**
+
 - Deep-linked Level 16 (Travel Packing, 5 items): numbered slot badges 1–5 and tip
   "Snap items in order 1 → 5", no overlap/clipping.
 - Hint 1: "Next up: the passport goes in slot 1". Dragging Camera to its own
@@ -189,7 +195,7 @@ the app was never run from debug/Metro.
 ### Bugs found and fixed during testing
 
 1. **Release crash at first GLView** — `java.lang.IllegalStateException: Didn't find a
-   correct constructor for class by2` after R8 minification. Fixed with consumer keep
+correct constructor for class by2` after R8 minification. Fixed with consumer keep
    rules via `expo-build-properties` (`expo.modules.gl.**`, Expo view constructors).
 2. **Splash hang** — startup awaited audio/native init without a timeout on a slow
    emulator. Bootstrap now races storage loads with 1.5 s timeouts, shows the UI, and
@@ -227,19 +233,19 @@ buttons because uiautomator dumps are unreliable while the countdown runs):
 [stress] JS error lines: 0
 ```
 
-| Test | Result |
-| --- | --- |
-| Board session create/dispose ×10 (pause → Home → Play) | Passed; memory rose to ~135 MB Pss then plateaued |
-| In-level Restart ×10 | Passed; memory plateaued at 145.2 MB (restart 5 = restart 10 = 145.3/145.2) |
-| Background/foreground ×10 (auto-pause, render loop stop) | Passed; Pss dropped to 125 MB |
-| Cold start ×10 (force-stop + launch) | Passed; fresh process 105–108 MB Pss / 21 MB native |
-| Fatal exceptions / JS error lines | 0 / 0 |
-| Rapid drags / multi-touch | Multi-touch cancel implemented in code; adb single-touch only |
-| Settings during gameplay | Music toggle hides/shows its slider; Reset Progress confirmation clears stars and re-locks levels (verified with UI dumps) |
-| Responsive layouts | 720×1280 (density 320) and 1440×3200 (density 480) via `adb shell wm size/density`: Home, HUD and the 8-object Level 3 scene render without clipping/overlap; reset afterwards |
-| Level 3 8-object board layout | Visually verified in small & large screen tests (4 target rows, 8 scattered objects, no overlaps) |
-| Locked deep link | `snappio://game/30` with an incomplete profile shows "Level locked" (route guard) |
-| Low-memory kill/recovery | Not testable on this emulator |
+| Test                                                     | Result                                                                                                                                                                         |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Board session create/dispose ×10 (pause → Home → Play)   | Passed; memory rose to ~135 MB Pss then plateaued                                                                                                                              |
+| In-level Restart ×10                                     | Passed; memory plateaued at 145.2 MB (restart 5 = restart 10 = 145.3/145.2)                                                                                                    |
+| Background/foreground ×10 (auto-pause, render loop stop) | Passed; Pss dropped to 125 MB                                                                                                                                                  |
+| Cold start ×10 (force-stop + launch)                     | Passed; fresh process 105–108 MB Pss / 21 MB native                                                                                                                            |
+| Fatal exceptions / JS error lines                        | 0 / 0                                                                                                                                                                          |
+| Rapid drags / multi-touch                                | Multi-touch cancel implemented in code; adb single-touch only                                                                                                                  |
+| Settings during gameplay                                 | Music toggle hides/shows its slider; Reset Progress confirmation clears stars and re-locks levels (verified with UI dumps)                                                     |
+| Responsive layouts                                       | 720×1280 (density 320) and 1440×3200 (density 480) via `adb shell wm size/density`: Home, HUD and the 8-object Level 3 scene render without clipping/overlap; reset afterwards |
+| Level 3 8-object board layout                            | Visually verified in small & large screen tests (4 target rows, 8 scattered objects, no overlaps)                                                                              |
+| Locked deep link                                         | `snappio://game/30` with an incomplete profile shows "Level locked" (route guard)                                                                                              |
+| Low-memory kill/recovery                                 | Not testable on this emulator                                                                                                                                                  |
 
 ## 5. Manual test checklist (release candidate)
 
@@ -426,17 +432,17 @@ stamps, settings included).
   `wrench 1` / `wrench 2` and `mug 1` / `mug 2`; dragging a duplicate or lookalike onto
   its twin's cutout was rejected (progress stayed `1/8` / `0/8`); every duplicate and
   lookalike snapped to its own cutout; both levels reached completion (`Level 33
-  Complete` and `Level 57 Complete`, 10 moves, 2 hints each). Numbered labels EN+VI and
+Complete` and `Level 57 Complete`, 10 moves, 2 hints each). Numbered labels EN+VI and
   all 5 modified levels are covered by layout/content tests. Store copy quotes 69
   levels / 23 rooms (the task's 60/20 note predates the 60→69 pack) and
   `content-consistency.test.ts` enforces the current counts.
 - **TODO-021 Zen Endless**: Home card (`No timer · a fresh tray every time, 5 to 8
-  items`) → `Start a calm run` opened `Zen Endless · Tray 1` (`0/5`, `5 to go`, no
+items`) → `Start a calm run` opened `Zen Endless · Tray 1` (`0/5`, `5 to go`, no
   countdown). Cleared 3 consecutive trays with `Next Tray`: Tray 1 Beach Vacation
   (5 items, 3★, 558 pts, `Run: 1 trays · 558 pts`); Tray 2 Weekend Market (6 items, 3★,
   +658 = `Run: 2 trays · 1216 pts`); Tray 3 Cozy Library (7 items, 1 hint + 1 rejected
   empty-table drop → Moves 8, Hints 1, 2★ `NICE WORK!`, 723 pts, `Run: 3 trays · 1939
-  pts`). Tray 4 Picnic Setup capped at `0/8` (`8 to go`). Pause/Resume showed
+pts`). Tray 4 Picnic Setup capped at `0/8` (`8 to go`). Pause/Resume showed
   `Cozy Library · Zen Endless · Tray 3` / `0/7`; backgrounding (HOME then relaunch)
   auto-paused with the same modal; Restart reset to `0/7` on the same tray; idling 42 s
   on Tray 1 never triggered a Time's Up. SQLite `catalystLocalStorage` values for
