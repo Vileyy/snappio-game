@@ -225,6 +225,9 @@ export const vi: TranslationDictionary = {
   'game.dragTip': 'Kéo từng món vào ô bóng tương ứng',
   'game.reverseTip': 'Xếp theo thứ tự ngược {count} → 1',
   'game.hiddenTip': 'Ô bóng hiện ra khi bạn nhấc một món lên',
+  'game.limitedTip':
+    'Dọn hết các ô đang mở để mở đợt tiếp theo — mỗi lần {capacity} ô',
+  'game.hintLimited': 'Đang mở: {item}',
   'game.hintReverse': 'Tiếp theo: {item} vào ô số {n}',
   'game.hintOrder': 'Tiếp theo: {item} vào ô số {n}',
   'game.hintLook': 'Tìm ô bóng đang sáng cho {item}',

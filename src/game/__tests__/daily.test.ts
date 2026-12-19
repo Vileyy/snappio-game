@@ -73,7 +73,11 @@ describe('daily level generation', () => {
       expect(level.items.length).toBe(expected.itemCount);
       expect(level.tolerance).toBe(expected.tolerance);
       expect(level.timeLimitMs).toBe(expected.timeLimitMs);
-      expect(level.twist).toBeUndefined();
+      if (expected.tier >= 3) {
+        expect(level.twist).toEqual({ kind: 'limited', capacity: 2 });
+      } else {
+        expect(level.twist).toBeUndefined();
+      }
       expect(THEMES[level.theme]).toBeDefined();
       expect(new Set(level.items.map((i) => i.model)).size).toBe(
         level.items.length,

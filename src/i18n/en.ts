@@ -222,6 +222,9 @@ export const en = {
   'game.dragTip': 'Drag each item to its matching cutout',
   'game.reverseTip': 'Snap items in order {count} → 1',
   'game.hiddenTip': 'Slot outlines appear when you pick up an item',
+  'game.limitedTip':
+    'Clear the open slots to unlock the next batch — {capacity} at a time',
+  'game.hintLimited': 'Available now: the {item}',
   'game.hintReverse': 'Next up: the {item} goes in slot {n}',
   'game.hintOrder': 'Next up: the {item} goes in slot {n}',
   'game.hintLook': 'Look for the glowing cutout for the {item}',

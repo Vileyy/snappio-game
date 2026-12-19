@@ -173,6 +173,9 @@ export function generateDailyLevel(
     difficulty: 3,
     tolerance: difficulty.tolerance,
     timeLimitMs: difficulty.timeLimitMs,
+    ...(difficulty.tier >= 3
+      ? { twist: { kind: 'limited' as const, capacity: 2 } }
+      : null),
     items,
   };
 }

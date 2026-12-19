@@ -62,6 +62,18 @@ describe('zen endless tray generation', () => {
     expect(generateEndlessTray(77, 12).timeLimitMs).toBeUndefined();
   });
 
+  test('limited-tray twist starts at tray 6 with capacity 2 deterministically', () => {
+    for (let tray = 0; tray < 12; tray++) {
+      const level = generateEndlessTray(321, tray);
+      if (tray >= 6) {
+        expect(level.twist).toEqual({ kind: 'limited', capacity: 2 });
+      } else {
+        expect(level.twist).toBeUndefined();
+      }
+      expect(generateEndlessTray(321, tray)).toEqual(level);
+    }
+  });
+
   test('tray size ramps 5 → 8 with unique valid items and translated labels', () => {
     expect([0, 1, 2, 3, 4, 10].map(trayItemCount)).toEqual([5, 6, 7, 8, 8, 8]);
     expect(trayItemCount(-5)).toBe(5);
