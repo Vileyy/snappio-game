@@ -2,22 +2,22 @@
 
 # Snappio roadmap
 
-_Generated 2026-12-19 · 30 tasks: 3 in progress · 2 open · 25 done_
+_Generated 2026-12-19 · 30 tasks: 4 in progress · 1 open · 25 done_
 
-## In progress (3)
+## In progress (4)
 
 | ID       | Prio | Bucket       | Title                                                                               | Agent  | Since      |
 | -------- | ---- | ------------ | ----------------------------------------------------------------------------------- | ------ | ---------- |
 | TODO-022 | P4   | Architecture | Expand twist variety with hidden-silhouette and limited-tray twists                 | Vileyy | 2026-12-19 |
 | TODO-023 | P4   | Architecture | Give stars a long-term use with unlockable tray palettes and stickers               | Vileyy | 2026-12-19 |
 | TODO-026 | P4   | Architecture | Add optional Hard Challenge mode with tighter snap, shorter timer and limited hints | Vileyy | 2026-12-19 |
+| TODO-024 | P3   | Architecture | Add achievements and play-stats derived from progress                               | Vileyy | 2026-12-19 |
 
-## Open (2)
+## Open (1)
 
-| ID       | Prio | Bucket       | Area        | Title                                                                |
-| -------- | ---- | ------------ | ----------- | -------------------------------------------------------------------- |
-| TODO-024 | P3   | Architecture | Progression | Add achievements and play-stats derived from progress                |
-| TODO-030 | P3   | Architecture | Gameplay    | Add time-attack speed medals and escalating Daily/Endless difficulty |
+| ID       | Prio | Bucket       | Area     | Title                                                                |
+| -------- | ---- | ------------ | -------- | -------------------------------------------------------------------- |
+| TODO-030 | P3   | Architecture | Gameplay | Add time-attack speed medals and escalating Daily/Endless difficulty |
 
 ## Done (25)
 

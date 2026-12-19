@@ -1,14 +1,14 @@
 +++
 id = "TODO-024"
 title = "Add achievements and play-stats derived from progress"
-status = "open"
+status = "wip"
 prio = "P3"
 bucket = "Architecture"
 area = "Progression"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-17"
-updated = "2026-12-17"
+updated = "2026-12-19"
 +++
 # TODO-024 · Add achievements and play-stats derived from progress
 
