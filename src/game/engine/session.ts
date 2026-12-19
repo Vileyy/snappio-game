@@ -69,11 +69,28 @@ export function expireSession(
 }
 
 export function isOrderTwist(level: Pick<LevelDef, 'twist'>): boolean {
-  return level.twist?.kind === 'order';
+  return level.twist?.kind === 'order' || level.twist?.kind === 'reverse';
 }
 
-/** Index of the first unsnapped object (slot order); -1 when all are placed. */
-export function nextOrderIndex(state: GameSessionState): number {
+export function isReverseTwist(level: Pick<LevelDef, 'twist'>): boolean {
+  return level.twist?.kind === 'reverse';
+}
+
+export function isHiddenTwist(level: Pick<LevelDef, 'twist'>): boolean {
+  return level.twist?.kind === 'hidden';
+}
+
+/** Index of the next required object (slot order, or reverse N→1); -1 when done. */
+export function nextOrderIndex(
+  state: GameSessionState,
+  reverse = false,
+): number {
+  if (reverse) {
+    for (let i = state.totalObjects - 1; i >= 0; i--) {
+      if (!state.placed[objectIdForIndex(i)]) return i;
+    }
+    return -1;
+  }
   for (let i = 0; i < state.totalObjects; i++) {
     if (!state.placed[objectIdForIndex(i)]) return i;
   }
@@ -119,7 +136,10 @@ export function evaluateDrop(
   const own: ObjectPose = layout.targets[index];
   const ownDist = Math.hypot(own.x - input.x, own.z - input.z);
   if (ownDist <= tolerance) {
-    if (isOrderTwist(level) && index !== nextOrderIndex(state)) {
+    if (
+      isOrderTwist(level) &&
+      index !== nextOrderIndex(state, isReverseTwist(level))
+    ) {
       return {
         result: 'reject',
         objectId: input.objectId,
@@ -214,12 +234,13 @@ export function requestHint(
   state: GameSessionState,
   preferredObjectId: string | null = null,
   ordered = false,
+  reverse = false,
 ): HintRequest {
   if (state.status !== 'playing') return { state, hint: null };
   let objectId: string | null = null;
   if (ordered) {
-    // Ordered twist: always point at the next required slot in sequence.
-    const next = nextOrderIndex(state);
+    // Ordered twists: always point at the next required slot in sequence.
+    const next = nextOrderIndex(state, reverse);
     if (next >= 0) objectId = objectIdForIndex(next);
   } else if (
     preferredObjectId &&

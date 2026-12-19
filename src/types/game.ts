@@ -36,8 +36,12 @@ export interface LevelItemDef {
   label: string;
 }
 
-/** Optional per-level rule modifier (see GAME_DESIGN.md). */
-export type LevelTwist = { kind: 'order' };
+/**
+ * Optional per-level rule modifier (see GAME_DESIGN.md):
+ * order = snap 1→N, reverse = snap N→1, hidden = slot silhouettes hidden until selected/hinted.
+ */
+export type LevelTwist =
+  { kind: 'order' } | { kind: 'reverse' } | { kind: 'hidden' };
 
 export interface LevelDef {
   /** Stable 1-based level number, also used as route param. */

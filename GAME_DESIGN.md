@@ -118,6 +118,23 @@ out of order (even on its own slot) is rejected as a mistake, hints always point
 next required item ("Next up: … goes in slot N"), and scoring, stars, tolerance and
 completion are unchanged. The other 62 levels keep free-order drag & snap.
 
+### Reverse-order levels
+
+Four levels carry `twist: { kind: 'reverse' }`: Level 8 (Lunch Prep), 21 (Flow State),
+42 (Encore!) and 65 (Seed & Saw). Same rules and numbered slot badges as order-twist
+levels, but items must snap from the highest-numbered slot down (N → 1). Out-of-order
+drops are rejected as mistakes, hints always point at the next required slot in that
+sequence, and scoring/stars/tolerance/completion are unchanged.
+
+### Hidden-silhouette levels
+
+Five levels carry `twist: { kind: 'hidden' }`: Level 14 (Vanity Glow), 34 (Fresh Canvas),
+50 (Trail Mix), 59 (High Score) and 68 (Spice & Sip). Slot ghost silhouettes stay hidden
+at rest; picking up an item reveals the silhouette of that item's own slot, and a hint
+reveals/glows the hinted slot for its usual duration. Drop validation, tolerance, hints,
+scoring, stars and completion are identical to normal levels, and invalid drops are
+rejected gently as mistakes like everywhere else.
+
 ### Lookalike & duplicate-item levels
 
 Five 8-item late levels add near-zero-cost recognition difficulty with the same art keys,

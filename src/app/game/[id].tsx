@@ -31,7 +31,9 @@ import {
   computeResult,
   createSession,
   expireSession,
+  isHiddenTwist,
   isOrderTwist,
+  isReverseTwist,
   objectIndexFromId,
   requestHint,
   timeLimitMs,
@@ -196,6 +198,7 @@ function GameLevel({
       : getNextLevelId(progress, level.id, TOTAL_LEVELS);
 
   const ordered = isOrderTwist(level);
+  const reverse = isReverseTwist(level);
   const themeAudio = getThemeAudio(level.theme);
   const limitMs = isDaily
     ? DAILY_TIME_LIMIT_MS
@@ -209,6 +212,7 @@ function GameLevel({
   const completionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSelectedRef = useRef<string | null>(null);
+  const [selectedObjectId, setSelectedObjectId] = useState<string | null>(null);
 
   const [placed, setPlaced] = useState<Record<string, true>>({});
   const [hud, setHud] = useState({ placed: 0, total: level.items.length });
@@ -263,6 +267,7 @@ function GameLevel({
     failedRef.current = false;
     sessionRef.current = createSession(level, Date.now());
     lastSelectedRef.current = null;
+    setSelectedObjectId(null);
     setTimerKey((k) => k + 1);
     setFailed(false);
     setRelaxedNudge(false);
@@ -304,6 +309,7 @@ function GameLevel({
 
   const onSelect = useCallback((objectId: string) => {
     lastSelectedRef.current = objectId;
+    setSelectedObjectId(objectId);
     audioManager.playSfx('select');
     haptics.light();
   }, []);
@@ -355,6 +361,7 @@ function GameLevel({
       sessionRef.current,
       lastSelectedRef.current,
       ordered,
+      reverse,
     );
     if (!hint) return;
     sessionRef.current = state;
@@ -366,7 +373,10 @@ function GameLevel({
     const localizedItem = itemLabel(item.label).toLowerCase();
     setHintLabel(
       ordered
-        ? t('game.hintOrder', { item: localizedItem, n: index + 1 })
+        ? t(reverse ? 'game.hintReverse' : 'game.hintOrder', {
+            item: localizedItem,
+            n: index + 1,
+          })
         : t('game.hintLook', { item: localizedItem }),
     );
     clearHintTimer();
@@ -374,7 +384,7 @@ function GameLevel({
       setHintLabel(null);
       setHintObjectId(null);
     }, 3800);
-  }, [level, clearHintTimer, ordered, itemLabel, t]);
+  }, [level, clearHintTimer, ordered, reverse, itemLabel, t]);
 
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => {
@@ -470,6 +480,7 @@ function GameLevel({
         layout={layout}
         theme={theme}
         placed={placed}
+        selectedObjectId={selectedObjectId}
         hintObjectId={hintObjectId}
         themeAccent={theme.accent}
         onDrop={onDrop}
@@ -566,8 +577,12 @@ function GameLevel({
               >
                 {hintLabel ??
                   (ordered
-                    ? t('game.orderTip', { count: level.items.length })
-                    : t('game.dragTip'))}
+                    ? t(reverse ? 'game.reverseTip' : 'game.orderTip', {
+                        count: level.items.length,
+                      })
+                    : isHiddenTwist(level)
+                      ? t('game.hiddenTip')
+                      : t('game.dragTip'))}
               </AppText>
             </View>
             <PrimaryButton

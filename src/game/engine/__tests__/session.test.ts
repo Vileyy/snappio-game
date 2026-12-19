@@ -10,7 +10,10 @@ import {
   createSession,
   evaluateDrop,
   expireSession,
+  isHiddenTwist,
   isOrderTwist,
+  isReverseTwist,
+  nextOrderIndex,
   timeLimitMs,
   objectIdForIndex,
   remainingCount,
@@ -469,15 +472,16 @@ describe('order twist', () => {
   const twistLevel = getLevelById(16) as LevelDef;
   const twistLayout = generateLevelLayout(twistLevel);
 
-  test('twist content: seven documented levels across themes, valid ids and known kind only', () => {
-    const twists = LEVELS.filter((l) => l.twist);
+  test('twist content: documented order levels across themes, valid ids and known kinds only', () => {
+    const twists = LEVELS.filter((l) => l.twist?.kind === 'order');
     expect(twists.map((l) => l.id)).toEqual([16, 26, 37, 46, 55, 61, 67]);
     expect(new Set(twists.map((l) => l.theme)).size).toBe(7);
-    for (const l of twists) expect(l.twist?.kind).toBe('order');
+    const kinds = new Set(['order', 'reverse', 'hidden']);
     for (const l of LEVELS) {
-      if (l.twist) expect(twists).toContain(l);
+      if (l.twist) expect(kinds.has(l.twist.kind)).toBe(true);
       else expect(isOrderTwist(l)).toBe(false);
     }
+    expect(LEVELS.filter((l) => l.twist)).toHaveLength(16);
   });
 
   test('rejects dropping an item out of order even on its own target', () => {
@@ -555,5 +559,108 @@ describe('order twist', () => {
       }).result,
     ).toBe('snap');
     expect(generateLevelLayout(twistLevel)).toEqual(twistLayout);
+  });
+});
+
+describe('reverse twist', () => {
+  const reverseLevel = getLevelById(8) as LevelDef;
+  const reverseLayout = generateLevelLayout(reverseLevel);
+  const last = reverseLevel.items.length - 1;
+
+  test('reverse levels are documented, flagged and not order/hidden', () => {
+    const reversed = LEVELS.filter((l) => isReverseTwist(l));
+    expect(reversed.map((l) => l.id)).toEqual([8, 21, 42, 65]);
+    expect(new Set(reversed.map((l) => l.theme)).size).toBe(4);
+    for (const l of reversed) {
+      expect(isOrderTwist(l)).toBe(true);
+      expect(isHiddenTwist(l)).toBe(false);
+    }
+  });
+
+  test('requires snapping from the highest slot down and rejects early snaps', () => {
+    let state = createSession(reverseLevel, T0);
+    expect(nextOrderIndex(state, true)).toBe(last);
+    const early = evaluateDrop(reverseLevel, reverseLayout, state, {
+      objectId: objectIdForIndex(0),
+      x: reverseLayout.targets[0].x,
+      z: reverseLayout.targets[0].z,
+    });
+    expect(early.result).toBe('reject');
+    if (early.result === 'reject') {
+      expect(early.mistake).toBe(true);
+      expect(early.wrongTargetId).toBe(targetIdForIndex(0));
+    }
+    for (let i = last; i >= 0; i--) {
+      const target = reverseLayout.targets[i];
+      const res = applyDrop(reverseLevel, reverseLayout, state, {
+        objectId: objectIdForIndex(i),
+        x: target.x,
+        z: target.z,
+      });
+      expect(res.outcome.result).toBe('snap');
+      state = res.state;
+    }
+    expect(state.status).toBe('completed');
+    expect(computeResult(state, reverseLevel, T0 + 9000).stars).toBe(3);
+  });
+
+  test('reverse hints always point at the next slot in the descending sequence', () => {
+    let state = createSession(reverseLevel, T0);
+    const first = requestHint(state, objectIdForIndex(0), true, true);
+    expect(first.hint?.objectId).toBe(objectIdForIndex(last));
+    state = first.state;
+    const target = reverseLayout.targets[last];
+    state = applyDrop(reverseLevel, reverseLayout, state, {
+      objectId: objectIdForIndex(last),
+      x: target.x,
+      z: target.z,
+    }).state;
+    const next = requestHint(state, objectIdForIndex(0), true, true);
+    expect(next.hint?.objectId).toBe(objectIdForIndex(last - 1));
+  });
+});
+
+describe('hidden twist', () => {
+  const hiddenLevel = getLevelById(14) as LevelDef;
+  const hiddenLayout = generateLevelLayout(hiddenLevel);
+
+  test('hidden levels are documented and keep normal free-order placement', () => {
+    const hidden = LEVELS.filter((l) => isHiddenTwist(l));
+    expect(hidden.map((l) => l.id)).toEqual([14, 34, 50, 59, 68]);
+    expect(new Set(hidden.map((l) => l.theme)).size).toBe(5);
+    for (const l of hidden) {
+      expect(l.twist?.kind).toBe('hidden');
+      expect(isOrderTwist(l)).toBe(false);
+    }
+    // Any item can snap first, out of slot order.
+    const last = hiddenLevel.items.length - 1;
+    const target = hiddenLayout.targets[last];
+    const res = applyDrop(
+      hiddenLevel,
+      hiddenLayout,
+      createSession(hiddenLevel, T0),
+      {
+        objectId: objectIdForIndex(last),
+        x: target.x,
+        z: target.z,
+      },
+    );
+    expect(res.outcome.result).toBe('snap');
+    expect(res.state.placed[objectIdForIndex(last)]).toBe(true);
+  });
+
+  test('wrong targets still reject gently as mistakes and hints reveal the own slot', () => {
+    const state = createSession(hiddenLevel, T0);
+    const wrong = evaluateDrop(hiddenLevel, hiddenLayout, state, {
+      objectId: objectIdForIndex(0),
+      x: hiddenLayout.targets[1].x,
+      z: hiddenLayout.targets[1].z,
+    });
+    expect(wrong.result).toBe('reject');
+    if (wrong.result === 'reject') expect(wrong.mistake).toBe(true);
+    const { state: hinted, hint } = requestHint(state, objectIdForIndex(3));
+    expect(hint?.objectId).toBe(objectIdForIndex(3));
+    expect(hint?.targetId).toBe(targetIdForIndex(3));
+    expect(hinted.activeHintObjectId).toBe(objectIdForIndex(3));
   });
 });

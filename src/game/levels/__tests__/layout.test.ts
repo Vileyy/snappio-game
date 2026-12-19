@@ -209,6 +209,27 @@ describe('layout generation', () => {
     }
   });
 
+  test('every twist level keeps target non-overlap and scatter clearance', () => {
+    const twistLevels = LEVELS.filter((l) => l.twist);
+    expect(twistLevels.length).toBeGreaterThanOrEqual(14);
+    for (const level of twistLevels) {
+      const layout = generateLevelLayout(level);
+      const tolerance = level.tolerance ?? DEFAULT_TOLERANCE;
+      for (let i = 0; i < layout.targets.length; i++) {
+        for (let j = i + 1; j < layout.targets.length; j++) {
+          const d = Math.hypot(
+            layout.targets[i].x - layout.targets[j].x,
+            layout.targets[i].z - layout.targets[j].z,
+          );
+          expect(d).toBeGreaterThan(tolerance * 1.2);
+        }
+      }
+      const minTargetZ = Math.max(...layout.targets.map((t) => t.z));
+      const minScatterZ = Math.min(...layout.scatter.map((s) => s.z));
+      expect(minScatterZ - minTargetZ).toBeGreaterThan(0.4);
+    }
+  });
+
   test('slot helper handles odd counts without duplicate positions', () => {
     const five = getTargetSlots(5);
     expect(five.length).toBe(5);
