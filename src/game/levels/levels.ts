@@ -1,18 +1,24 @@
+import { DEFAULT_TOLERANCE } from '@/game/levels/layout';
 import type { LevelDef, LevelItemDef, ModelId, ThemeId } from '@/types/game';
 
 function item(model: ModelId, label: string): LevelItemDef {
   return { model, label };
 }
 
-/** Late-game levels demand tighter snap precision (0.56 → 0.41 floor). */
+/** Late-game levels demand tighter snap precision (0.56 → 0.32 floor, −0.05 per 5 levels). */
 function lateTolerance(levelId: number): number {
-  return Math.max(0.41, Number((0.56 - Math.floor((levelId - 31) / 5) * 0.03).toFixed(2)));
+  return Math.max(0.32, Number((0.56 - Math.floor((levelId - 31) / 5) * 0.05).toFixed(2)));
+}
+
+/** Pure drop-tolerance curve shared by data and tests (levels 1–30 keep 0.62). */
+export function toleranceForLevel(levelId: number): number {
+  return levelId > 30 ? lateTolerance(levelId) : DEFAULT_TOLERANCE;
 }
 
 /**
  * 69 levels across 23 themed rooms (3 per room).
  * Levels 1–30: 5, 6–7 and 8 objects. Levels 31–69: 6, 7 and 8 objects
- * with progressively tighter drop tolerance (floored at 0.41).
+ * with progressively tighter drop tolerance (0.56 → 0.32 floor, −0.05 per 5 levels).
  * Pure data: adding a level only requires adding an entry here.
  * Item ids are flat 2D art keys from Kenney "Generic Items" (CC0).
  */
@@ -878,6 +884,7 @@ export const LEVELS: LevelDef[] = [
     theme: 'cabin',
     difficulty: 1,
     tolerance: lateTolerance(55),
+    twist: { kind: 'order' },
     items: [
       item('mug', 'Mug'),
       item('book', 'Book'),
@@ -977,6 +984,7 @@ export const LEVELS: LevelDef[] = [
     theme: 'library',
     difficulty: 1,
     tolerance: lateTolerance(61),
+    twist: { kind: 'order' },
     items: [
       item('openBook', 'Open Book'),
       item('book', 'Book'),
@@ -1077,6 +1085,7 @@ export const LEVELS: LevelDef[] = [
     theme: 'pantry',
     difficulty: 1,
     tolerance: lateTolerance(67),
+    twist: { kind: 'order' },
     items: [
       item('pan', 'Pan'),
       item('pot', 'Pot'),

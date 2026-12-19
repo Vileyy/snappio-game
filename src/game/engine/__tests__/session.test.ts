@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { LEVELS, getLevelById } from '@/game/levels/levels';
+import { LEVELS, getLevelById, toleranceForLevel } from '@/game/levels/levels';
 import { generateLevelLayout } from '@/game/levels/layout';
 import type { LevelDef } from '@/types/game';
 
@@ -244,12 +244,80 @@ describe('scoring', () => {
 });
 
 describe('time limit', () => {
-  test('countdown shrinks each level and floors at 45 s', () => {
+  test('countdown shrinks each level and floors at 35 s from level 56', () => {
     expect(timeLimitMs(1)).toBe(90_000);
     expect(timeLimitMs(2)).toBe(89_000);
     expect(timeLimitMs(30)).toBe(61_000);
-    expect(timeLimitMs(999)).toBe(45_000);
+    expect(timeLimitMs(31)).toBe(60_000);
+    expect(timeLimitMs(55)).toBe(36_000);
+    expect(timeLimitMs(56)).toBe(35_000);
+    expect(timeLimitMs(60)).toBe(35_000);
+    expect(timeLimitMs(999)).toBe(35_000);
     expect(timeLimitMs(0)).toBe(90_000);
+  });
+
+  test('tolerance curve tightens only after level 30 and floors at 0.32', () => {
+    expect(toleranceForLevel(1)).toBe(0.62);
+    expect(toleranceForLevel(30)).toBe(0.62);
+    expect(toleranceForLevel(31)).toBe(0.56);
+    expect(toleranceForLevel(35)).toBe(0.56);
+    expect(toleranceForLevel(36)).toBe(0.51);
+    expect(toleranceForLevel(60)).toBe(0.32);
+    expect(toleranceForLevel(69)).toBe(0.32);
+  });
+
+  test('level 60 snaps inside 0.32 and rejects just outside it', () => {
+    const late = getLevelById(60) as LevelDef;
+    const lateLayout = generateLevelLayout(late);
+    const target = lateLayout.targets[0];
+    const inside = evaluateDrop(late, lateLayout, createSession(late, T0), {
+      objectId: objectIdForIndex(0),
+      x: target.x + 0.31,
+      z: target.z,
+    });
+    expect(inside.result).toBe('snap');
+    if (inside.result === 'snap') expect(inside.accuracy).toBeGreaterThan(0);
+
+    const outside = evaluateDrop(late, lateLayout, createSession(late, T0), {
+      objectId: objectIdForIndex(0),
+      x: target.x + 0.33,
+      z: target.z,
+    });
+    expect(outside.result).toBe('reject');
+    if (outside.result === 'reject') expect(outside.mistake).toBe(true);
+  });
+
+  test('level 60 scoring and stars are unchanged by the tighter tolerance', () => {
+    const late = getLevelById(60) as LevelDef;
+    const lateLayout = generateLevelLayout(late);
+    let clean = createSession(late, T0);
+    for (let i = 0; i < late.items.length; i++) {
+      clean = applyDrop(late, lateLayout, clean, {
+        objectId: objectIdForIndex(i),
+        x: lateLayout.targets[i].x,
+        z: lateLayout.targets[i].z,
+      }).state;
+    }
+    const perfect = computeResult(clean, late, T0 + 10_000);
+    expect(perfect.stars).toBe(3);
+    expect(perfect.score).toBe(late.items.length * 100 + 60);
+
+    const afterMistake = applyDrop(late, lateLayout, createSession(late, T0), {
+      objectId: objectIdForIndex(0),
+      x: 0,
+      z: 3.15,
+    }).state;
+    let sloppy = afterMistake;
+    for (let i = 0; i < late.items.length; i++) {
+      sloppy = applyDrop(late, lateLayout, sloppy, {
+        objectId: objectIdForIndex(i),
+        x: lateLayout.targets[i].x,
+        z: lateLayout.targets[i].z,
+      }).state;
+    }
+    const result = computeResult(sloppy, late, T0 + 10_000);
+    expect(result.stars).toBe(2);
+    expect(result.score).toBe(late.items.length * 100 + 60 - 10);
   });
 
   test('expireSession fails a playing session once and ignores finished ones', () => {
@@ -295,10 +363,10 @@ describe('order twist', () => {
   const twistLevel = getLevelById(16) as LevelDef;
   const twistLayout = generateLevelLayout(twistLevel);
 
-  test('twist content: at least 4 levels across themes, valid ids and known kind only', () => {
+  test('twist content: seven documented levels across themes, valid ids and known kind only', () => {
     const twists = LEVELS.filter((l) => l.twist);
-    expect(twists.length).toBeGreaterThanOrEqual(4);
-    expect(new Set(twists.map((l) => l.theme)).size).toBeGreaterThanOrEqual(4);
+    expect(twists.map((l) => l.id)).toEqual([16, 26, 37, 46, 55, 61, 67]);
+    expect(new Set(twists.map((l) => l.theme)).size).toBe(7);
     for (const l of twists) expect(l.twist?.kind).toBe('order');
     for (const l of LEVELS) {
       if (l.twist) expect(twists).toContain(l);

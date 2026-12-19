@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import { DEFAULT_TOLERANCE, TABLE, generateLevelLayout, getTargetSlots, mulberry32 } from '@/game/levels/layout';
-import { LEVELS } from '@/game/levels/levels';
+import { LEVELS, toleranceForLevel } from '@/game/levels/levels';
 import { THEMES } from '@/game/levels/themes';
 
 describe('level content', () => {
@@ -38,11 +38,29 @@ describe('level content', () => {
     for (const level of LEVELS.filter((l) => l.id > 30)) {
       expect(level.tolerance).toBeDefined();
       expect(level.tolerance!).toBeLessThan(DEFAULT_TOLERANCE);
-      expect(level.tolerance!).toBeGreaterThanOrEqual(0.4);
+      expect(level.tolerance!).toBeGreaterThanOrEqual(0.32);
       expect(level.tolerance!).toBeLessThanOrEqual(prev);
+      expect(level.tolerance!).toBe(toleranceForLevel(level.id));
       prev = level.tolerance!;
     }
-    expect(prev).toBeLessThan(0.5);
+    expect(prev).toBe(0.32);
+    for (const level of LEVELS.filter((l) => l.id <= 30)) {
+      expect(level.tolerance).toBeUndefined();
+      expect(toleranceForLevel(level.id)).toBe(DEFAULT_TOLERANCE);
+    }
+  });
+
+  test('tightest tolerance still leaves targets unambiguous', () => {
+    const tight = toleranceForLevel(60);
+    expect(tight).toBe(0.32);
+    const slots = getTargetSlots(8);
+    for (let i = 0; i < slots.length; i++) {
+      for (let j = i + 1; j < slots.length; j++) {
+        const d = Math.hypot(slots[i].x - slots[j].x, slots[i].z - slots[j].z);
+        // Wrong-target detection uses 0.95 × tolerance; slots must stay clear of both.
+        expect(d).toBeGreaterThan(tight * 2);
+      }
+    }
   });
 });
 

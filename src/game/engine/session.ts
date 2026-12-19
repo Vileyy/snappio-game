@@ -44,9 +44,9 @@ export function objectIndexFromId(objectId: string): number {
   return match ? Number(match[1]) : -1;
 }
 
-/** Countdown budget: 90 s on level 1, −1 s per level, floored at 45 s. */
+/** Countdown budget: 90 s on level 1, −1 s per level, floored at 35 s. */
 export function timeLimitMs(levelId: number): number {
-  return Math.max(45, 90 - (Math.max(1, levelId) - 1)) * 1000;
+  return Math.max(35, 90 - (Math.max(1, levelId) - 1)) * 1000;
 }
 
 /** Relaxed mode skips the countdown, so expiry never fails a playing session. */
