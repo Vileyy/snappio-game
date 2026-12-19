@@ -1,14 +1,14 @@
 +++
 id = "TODO-026"
 title = "Add optional Hard Challenge mode with tighter snap, shorter timer and limited hints"
-status = "open"
+status = "wip"
 prio = "P4"
 bucket = "Architecture"
 area = "Gameplay"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-17"
-updated = "2026-12-17"
+updated = "2026-12-19"
 +++
 # TODO-026 · Add optional Hard Challenge mode with tighter snap, shorter timer and limited hints
 

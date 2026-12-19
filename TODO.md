@@ -2,22 +2,22 @@
 
 # Snappio roadmap
 
-_Generated 2026-12-19 · 30 tasks: 2 in progress · 3 open · 25 done_
+_Generated 2026-12-19 · 30 tasks: 3 in progress · 2 open · 25 done_
 
-## In progress (2)
+## In progress (3)
 
-| ID       | Prio | Bucket       | Title                                                                 | Agent  | Since      |
-| -------- | ---- | ------------ | --------------------------------------------------------------------- | ------ | ---------- |
-| TODO-022 | P4   | Architecture | Expand twist variety with hidden-silhouette and limited-tray twists   | Vileyy | 2026-12-19 |
-| TODO-023 | P4   | Architecture | Give stars a long-term use with unlockable tray palettes and stickers | Vileyy | 2026-12-19 |
+| ID       | Prio | Bucket       | Title                                                                               | Agent  | Since      |
+| -------- | ---- | ------------ | ----------------------------------------------------------------------------------- | ------ | ---------- |
+| TODO-022 | P4   | Architecture | Expand twist variety with hidden-silhouette and limited-tray twists                 | Vileyy | 2026-12-19 |
+| TODO-023 | P4   | Architecture | Give stars a long-term use with unlockable tray palettes and stickers               | Vileyy | 2026-12-19 |
+| TODO-026 | P4   | Architecture | Add optional Hard Challenge mode with tighter snap, shorter timer and limited hints | Vileyy | 2026-12-19 |
 
-## Open (3)
+## Open (2)
 
-| ID       | Prio | Bucket       | Area        | Title                                                                               |
-| -------- | ---- | ------------ | ----------- | ----------------------------------------------------------------------------------- |
-| TODO-026 | P4   | Architecture | Gameplay    | Add optional Hard Challenge mode with tighter snap, shorter timer and limited hints |
-| TODO-024 | P3   | Architecture | Progression | Add achievements and play-stats derived from progress                               |
-| TODO-030 | P3   | Architecture | Gameplay    | Add time-attack speed medals and escalating Daily/Endless difficulty                |
+| ID       | Prio | Bucket       | Area        | Title                                                                |
+| -------- | ---- | ------------ | ----------- | -------------------------------------------------------------------- |
+| TODO-024 | P3   | Architecture | Progression | Add achievements and play-stats derived from progress                |
+| TODO-030 | P3   | Architecture | Gameplay    | Add time-attack speed medals and escalating Daily/Endless difficulty |
 
 ## Done (25)
 
