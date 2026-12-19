@@ -347,8 +347,10 @@ function GameLevel({
       // Endless is run-only: never touch story or daily progress.
     } else if (weekly)
       useProgressStore.getState().completeWeekly(weekly.weekKey, weekly.tray);
-    else if (dailyKey) useDailyStore.getState().completeDaily(dailyKey);
-    else if (challengeMode)
+    else if (dailyKey) {
+      useDailyStore.getState().completeDaily(dailyKey);
+      useProgressStore.getState().recordDailyTidy(dailyKey);
+    } else if (challengeMode)
       useProgressStore.getState().completeChallengeLevel(res);
     else {
       const before = useProgressStore.getState().progress;

@@ -177,6 +177,22 @@ modal shows a Challenge badge/note.
   the screen discards the run.
 - Endless never writes story progress or Daily Tidy state, and adds no storage schema.
 
+### Today's goals
+
+Home shows a **Today's goals** card with 3 small daily goals selected deterministically
+from a 5-goal pool by the local date (`dailyGoalsForDate` in `src/game/daily-goals.ts`):
+complete today's Daily Tidy, earn 3 stars today, finish 2 levels today, snap 20 items
+today or earn a new room stamp today (rotation slides by date; same date ⇒ same goals,
+stable as progress changes during the day). Additive counters in the optional
+`progress.dailyGoals` field (`dateKey` + `daily/stars/levels/snaps/stamps`, decoded
+defensively by the codec; legacy saves load unchanged) are updated on Normal
+completions (replays count for stars/snaps; stamp counter uses the album stamp delta),
+Daily Tidy completion and Home sync. Counters reset automatically when the local
+`dateKey` changes at midnight; Home shows each goal's progress (e.g. 1/3), a completion
+checkmark, the done-count pill and an all-done state with EN + VI strings and accessible
+labels. Reset Progress clears the daily goal state. No energy, currency, backend,
+notifications or analytics; scoring/stars/Daily streak rules are unchanged.
+
 ### Weekly Challenge
 
 Home shows a **Weekly Challenge** card keyed by the local week (Monday date key,
