@@ -16,6 +16,7 @@ import {
   localDateKey,
 } from '@/game/daily';
 import { buildAlbum, summarizeAlbum } from '@/game/album';
+import { evaluateDailyGoals } from '@/game/daily-goals';
 import {
   WEEKLY_TRAY_COUNT,
   hasWeeklyBadge,
@@ -53,10 +54,16 @@ export default function HomeScreen() {
   const router = useRouter();
   const { t, themeName, levelName } = useT();
   const progress = useProgressStore((s) => s.progress);
+  const syncDailyGoals = useProgressStore((s) => s.syncDailyGoals);
   const daily = useDailyStore((s) => s.daily);
   const todayKey = localDateKey();
   const dailyDone = isDailyCompleted(daily, todayKey);
   const dailyStreak = displayStreak(daily, todayKey);
+  const dailyGoals = evaluateDailyGoals(progress, todayKey);
+  const goalsDoneCount = dailyGoals.filter((goal) => goal.done).length;
+  useEffect(() => {
+    syncDailyGoals(todayKey, dailyDone);
+  }, [syncDailyGoals, todayKey, dailyDone]);
   const dailyLevel = generateDailyLevel(todayKey, { streak: dailyStreak });
   const [dailyHard, setDailyHard] = useState(false);
   const dailyTheme = getTheme(dailyLevel.theme);
@@ -291,6 +298,81 @@ export default function HomeScreen() {
           <View style={[styles.dailyCard, Shadows.soft]}>
             <View style={styles.dailyTitleRow}>
               <AppText variant="body" color={Palette.ink}>
+                {t('goals.title')}
+              </AppText>
+              <View
+                style={[
+                  styles.streakPill,
+                  {
+                    backgroundColor:
+                      goalsDoneCount === dailyGoals.length
+                        ? Palette.mintSoft
+                        : Palette.sunSoft,
+                  },
+                ]}
+              >
+                <AppText
+                  variant="caption"
+                  color={
+                    goalsDoneCount === dailyGoals.length
+                      ? Palette.success
+                      : '#8A6215'
+                  }
+                >
+                  {goalsDoneCount}/{dailyGoals.length}
+                </AppText>
+              </View>
+            </View>
+            <AppText
+              variant="caption"
+              color={Palette.inkSoft}
+              style={{ marginTop: 2, marginBottom: 6 }}
+            >
+              {goalsDoneCount === dailyGoals.length
+                ? t('goals.allDone')
+                : t('goals.subtitle')}
+            </AppText>
+            {dailyGoals.map((goal) => {
+              const title = t(`goal.${goal.id}.title`);
+              const status = goal.done ? t('goals.done') : t('goals.todo');
+              return (
+                <View
+                  key={goal.id}
+                  accessible
+                  accessibilityLabel={t('goals.a11y', {
+                    title,
+                    progress: `${goal.current}/${goal.target}`,
+                    status,
+                  })}
+                  style={styles.goalRow}
+                >
+                  <AppText
+                    style={styles.goalGlyph}
+                    color={goal.done ? Palette.success : Palette.inkFaint}
+                  >
+                    {goal.done ? '✓' : '○'}
+                  </AppText>
+                  <AppText
+                    variant="caption"
+                    color={goal.done ? Palette.inkSoft : Palette.ink}
+                    style={styles.goalTitle}
+                  >
+                    {title}
+                  </AppText>
+                  <AppText
+                    variant="tiny"
+                    color={goal.done ? Palette.success : Palette.inkSoft}
+                  >
+                    {goal.current}/{goal.target}
+                  </AppText>
+                </View>
+              );
+            })}
+          </View>
+
+          <View style={[styles.dailyCard, Shadows.soft]}>
+            <View style={styles.dailyTitleRow}>
+              <AppText variant="body" color={Palette.ink}>
                 {t('weekly.title')}
               </AppText>
               <View
@@ -483,6 +565,14 @@ const styles = StyleSheet.create({
     borderRadius: Radius.lg,
     padding: Spacing.lg,
   },
+  goalRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    minHeight: 34,
+  },
+  goalGlyph: { width: 20, textAlign: 'center', fontSize: 17, lineHeight: 22 },
+  goalTitle: { flex: 1, fontWeight: '600' },
   dailyTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -113,6 +113,22 @@ export interface ProgressData {
   achievementDates?: Record<string, number>;
   /** Additive weekly challenge completion and badge history. */
   weekly?: WeeklyProgress;
+  /** Additive per-day goal counters (reset when dateKey changes). */
+  dailyGoals?: DailyGoalState;
+}
+
+export interface DailyGoalCounters {
+  daily: number;
+  stars: number;
+  levels: number;
+  snaps: number;
+  stamps: number;
+}
+
+export interface DailyGoalState {
+  /** Local YYYY-MM-DD date the counters belong to. */
+  dateKey: string;
+  counters: DailyGoalCounters;
 }
 
 export interface WeeklyProgress {
