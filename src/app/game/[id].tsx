@@ -190,12 +190,6 @@ function GameLevel({
   const isDaily = dailyKey !== undefined;
   const isEndless = endless !== undefined;
   const theme = getTheme(level.theme);
-  const trayPalette = useProgressStore((s) =>
-    resolveTrayPalette(s.progress.selectedPalette, s.progress, {
-      frame: theme.frame,
-      insert: theme.insert,
-    }),
-  );
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const layout = useMemo(() => generateLevelLayout(level), [level]);
@@ -210,6 +204,14 @@ function GameLevel({
   const pauseTitle = isDaily || isEndless ? trayLabel : localizedLevelName;
 
   const progress = useProgressStore((s) => s.progress);
+  const trayPalette = useMemo(
+    () =>
+      resolveTrayPalette(progress.selectedPalette, progress, {
+        frame: theme.frame,
+        insert: theme.insert,
+      }),
+    [progress, theme.frame, theme.insert],
+  );
   const markTutorialSeen = useProgressStore((s) => s.markTutorialSeen);
   const tutorialSeen = progress.tutorialSeen === true;
   const relaxedMode = useSettingsStore((s) => s.relaxedMode);
