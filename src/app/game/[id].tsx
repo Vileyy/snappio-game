@@ -360,7 +360,7 @@ function GameLevel({
     setCompletionVisible(true);
     audioManager.playSfx('complete');
     haptics.success();
-  }, [effectiveLevel, dailyKey, isEndless, isWeekly, weekly, challengeMode]);
+  }, [effectiveLevel, dailyKey, isEndless, weekly, challengeMode]);
 
   const openPause = useCallback(() => {
     if (pausedRef.current || completionShownRef.current || failedRef.current)
