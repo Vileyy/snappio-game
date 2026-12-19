@@ -479,13 +479,13 @@ function BoardItem({
     Animated.sequence([
       Animated.spring(pop, {
         toValue: snapPopScale(snapAccuracyRef.current),
-        useNativeDriver: true,
+        useNativeDriver: false,
         friction: 5,
         tension: 220,
       }),
       Animated.spring(pop, {
         toValue: 1,
-        useNativeDriver: true,
+        useNativeDriver: false,
         friction: 5,
         tension: 160,
       }),
@@ -585,22 +585,22 @@ function BoardItem({
                 Animated.timing(shake, {
                   toValue: 1,
                   duration: 55,
-                  useNativeDriver: true,
+                  useNativeDriver: false,
                 }),
                 Animated.timing(shake, {
                   toValue: -0.8,
                   duration: 70,
-                  useNativeDriver: true,
+                  useNativeDriver: false,
                 }),
                 Animated.timing(shake, {
                   toValue: 0.45,
                   duration: 60,
-                  useNativeDriver: true,
+                  useNativeDriver: false,
                 }),
                 Animated.timing(shake, {
                   toValue: 0,
                   duration: 70,
-                  useNativeDriver: true,
+                  useNativeDriver: false,
                 }),
               ]).start();
             }
