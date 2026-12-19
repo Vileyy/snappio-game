@@ -1,12 +1,12 @@
 +++
 id = "TODO-034"
 title = "Add a weekly seeded challenge with a short-term goal and badge"
-status = "open"
+status = "wip"
 prio = "P4"
 bucket = "Architecture"
 area = "Retention"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-19"
 updated = "2026-12-19"
 +++
