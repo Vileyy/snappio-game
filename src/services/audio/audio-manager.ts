@@ -5,9 +5,14 @@ import {
 } from 'expo-audio';
 
 import { getThemeAudio } from '@/game/levels/themeAudio';
+import { MUSIC_TRACKS, type MusicTrackId } from '@/game/audio-plan';
 import type { SettingsData, SfxName, ThemeId } from '@/types/game';
 
-const MUSIC_SOURCE = require('../../../assets/audio/main_loop.m4a') as number;
+const MUSIC_SOURCES: Record<MusicTrackId, number> = {
+  calm: require('../../../assets/audio/main_loop.m4a') as number,
+  cozy: require('../../../assets/audio/cozy_loop.m4a') as number,
+  bright: require('../../../assets/audio/bright_loop.m4a') as number,
+};
 
 const SFX_SOURCES: Record<SfxName, number> = {
   tap: require('../../../assets/audio/sfx/tap.mp3') as number,
@@ -47,7 +52,8 @@ const MIN_REPLAY_MS = 40;
  * - Respects settings, app lifecycle (background/foreground) and never throws.
  */
 class AudioManager {
-  private music: AudioPlayer | null = null;
+  private musicPlayers = new Map<MusicTrackId, AudioPlayer>();
+  private currentTrack: MusicTrackId = 'calm';
   private sfx = new Map<SfxName, AudioPlayer>();
   private lastPlayed = new Map<SfxName, number>();
   private settings: SettingsData | null = null;
@@ -68,9 +74,11 @@ class AudioManager {
         interruptionMode: 'doNotMix',
         allowsRecording: false,
       });
-      this.music = createAudioPlayer(MUSIC_SOURCE);
-      this.music.loop = true;
-      this.music.volume = this.musicTargetVolume();
+      const player = this.ensureMusicPlayer(this.currentTrack);
+      if (player) {
+        player.loop = true;
+        player.volume = this.musicTargetVolume();
+      }
       this.initialized = true;
     } catch (error) {
       console.warn('[audio] init failed, continuing silently', error);
@@ -90,10 +98,54 @@ class AudioManager {
     return Math.round(s.sfxVolume * 100) / 100;
   }
 
+  private ensureMusicPlayer(trackId: MusicTrackId): AudioPlayer | null {
+    let player = this.musicPlayers.get(trackId);
+    if (!player) {
+      try {
+        player = createAudioPlayer(MUSIC_SOURCES[trackId]);
+        player.loop = true;
+        player.volume = this.musicTargetVolume();
+        this.musicPlayers.set(trackId, player);
+      } catch (error) {
+        console.warn('[audio] could not create music player', trackId, error);
+        return null;
+      }
+    }
+    return player;
+  }
+
+  /** Switches the looping track without overlapping players; keeps play state. */
+  setMusicTrack(trackId: MusicTrackId): void {
+    if (!MUSIC_TRACKS.includes(trackId) || trackId === this.currentTrack)
+      return;
+    try {
+      const previous = this.musicPlayers.get(this.currentTrack);
+      previous?.pause();
+    } catch (error) {
+      console.warn('[audio] music pause failed while switching', error);
+    }
+    this.currentTrack = trackId;
+    if (!this.initialized || this.disposed) return;
+    const next = this.ensureMusicPlayer(trackId);
+    if (!next) return;
+    next.volume = this.musicTargetVolume();
+    if (this.settings?.musicEnabled && this.appActive) {
+      try {
+        next.play();
+      } catch (error) {
+        console.warn('[audio] music switch play failed', trackId, error);
+      }
+    }
+  }
+
+  getMusicTrack(): MusicTrackId {
+    return this.currentTrack;
+  }
+
   applySettings(settings: SettingsData): void {
     this.settings = { ...settings };
-    if (this.music) {
-      this.music.volume = this.musicTargetVolume();
+    for (const player of this.musicPlayers.values()) {
+      player.volume = this.musicTargetVolume();
     }
     for (const [name, player] of this.sfx) {
       player.volume = this.sfxTargetVolume();
@@ -107,22 +159,25 @@ class AudioManager {
   }
 
   startMusic(): void {
-    if (!this.initialized || !this.music || this.disposed) return;
+    if (!this.initialized || this.disposed) return;
     if (!this.settings?.musicEnabled || !this.appActive) return;
+    const player = this.ensureMusicPlayer(this.currentTrack);
+    if (!player) return;
     try {
-      this.music.volume = this.musicTargetVolume();
-      this.music.play();
+      player.volume = this.musicTargetVolume();
+      player.play();
     } catch (error) {
       console.warn('[audio] music play failed', error);
     }
   }
 
   pauseMusic(): void {
-    if (!this.music) return;
-    try {
-      this.music.pause();
-    } catch (error) {
-      console.warn('[audio] music pause failed', error);
+    for (const player of this.musicPlayers.values()) {
+      try {
+        player.pause();
+      } catch (error) {
+        console.warn('[audio] music pause failed', error);
+      }
     }
   }
 
@@ -191,12 +246,14 @@ class AudioManager {
     if (this.disposed) return;
     this.disposed = true;
     this.pauseMusic();
-    try {
-      this.music?.remove();
-    } catch (error) {
-      console.warn('[audio] music release failed', error);
+    for (const player of this.musicPlayers.values()) {
+      try {
+        player.remove();
+      } catch (error) {
+        console.warn('[audio] music release failed', error);
+      }
     }
-    this.music = null;
+    this.musicPlayers.clear();
     for (const player of this.sfx.values()) {
       try {
         player.remove();

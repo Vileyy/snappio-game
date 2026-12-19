@@ -7,17 +7,33 @@ recordings, samples, loops or copyrighted music are used. License: same as the p
 
 ## 1. Music
 
-| File                         | Format                                | Duration              | Bitrate | Size    |
-| ---------------------------- | ------------------------------------- | --------------------- | ------- | ------- |
-| `assets/audio/main_loop.m4a` | AAC-LC, stereo, 32 kHz, MP4 faststart | 40.0 s, seamless loop | 96 kbps | ~497 KB |
+| File                           | Mood / use                              | Format                                | Duration              | Bitrate | Size    |
+| ------------------------------ | --------------------------------------- | ------------------------------------- | --------------------- | ------- | ------- |
+| `assets/audio/main_loop.m4a`   | Calm — Relaxed, Endless, Home, story %3 | AAC-LC, stereo, 32 kHz, MP4 faststart | 40.0 s, seamless loop | 96 kbps | ~497 KB |
+| `assets/audio/cozy_loop.m4a`   | Cozy — Daily Tidy and story %3          | AAC-LC, stereo, 32 kHz, MP4 faststart | 42.0 s, seamless loop | 96 kbps | ~515 KB |
+| `assets/audio/bright_loop.m4a` | Bright — Challenge, Weekly and story %3 | AAC-LC, stereo, 32 kHz, MP4 faststart | 40.7 s, seamless loop | 96 kbps | ~512 KB |
 
-"Tidy Morning" — 96 BPM, C major progression C–Am–F–G ×4 bars, 16 bars:
+"Tidy Morning" (`main_loop.m4a`) — 96 BPM, C major progression C–Am–F–G ×4 bars, 16 bars:
 
 - kalimba-style additive plucks in 8th-note arpeggios with dotted-8th echo,
 - warm detuned sine/triangle pad per bar + soft sub bass on beats 1 & 3,
 - quiet high-passed shaker on off-beats,
 - sparse bell melody in two 8-bar phrases (C pentatonic),
 - circular mixing (note tails wrap modulo the loop length) so the loop seam is silent.
+
+`cozy_loop.m4a` ("Cozy Afternoon") — 80 BPM, D major progression D–Bm–G–A, 14 bars,
+slower plucks and a gentle warm bell motif. `bright_loop.m4a` ("Bright Start") — 118 BPM,
+A minor progression Am–F–G–Em, 20 bars, 16th-note plucks with light bell ticks.
+
+### Track selection (`src/game/audio-plan.ts`)
+
+Pure `musicTrackFor(context)` picks the track deterministically: Relaxed or Endless →
+`calm`; Challenge or Weekly → `bright`; Daily → `cozy`; story levels hash the theme into
+the 3-track rotation and compose with the replay count so restarting advances the track.
+Home resets to `calm`. `audioManager.setMusicTrack` pauses the previous player and starts
+only the selected loop (no overlap/leak); `applySettings` updates all created music
+players' volume; `dispose()` removes all of them and the SFX players. Selection is memoized
+per render, never run inside drag frames.
 
 ## 2. Sound effects (`assets/audio/sfx/*.mp3`, mono 44.1 kHz, 80 kbps)
 
@@ -44,7 +60,7 @@ recordings, samples, loops or copyrighted music are used. License: same as the p
 | `correctFabric.mp3`  | Fabric rooms correct (soft low two-note chime)    | 0.50 s | ~5.8 KB  |
 | `correctAiry.mp3`    | Airy rooms correct (shimmering high chime)        | 0.55 s | ~6.3 KB  |
 
-Total audio payload: **~594 KB** (music ~497 KB, SFX ~97 KB).
+Total audio payload: **~1.6 MB** (3 music tracks ~1.5 MB, SFX ~97 KB).
 No WAV files ship; WAVs are only temporary files written to the OS temp directory during
 generation.
 
@@ -95,7 +111,7 @@ plays a confirmation tap; volume changes apply live; settings restore after app 
 ## 5. Optimization notes
 
 - Compressed AAC music + MP3 SFX, low bitrates chosen for casual playback;
-- only one looping music player; SFX decoded on demand and reused (max 20 players);
+- at most 3 cached looping music players (one active at a time); SFX decoded on demand and reused (max 20 players);
 - no duplicate files; no background playback service (smaller manifest, better battery);
 - music stops in background and when leaving the mix is not required.
 
