@@ -107,7 +107,8 @@ export function parseBackup(raw: string): BackupDecodeResult {
     !isRecord(settingsRaw) ||
     (settingsRaw.version !== SETTINGS_VERSION &&
       settingsRaw.version !== 1 &&
-      settingsRaw.version !== 2)
+      settingsRaw.version !== 2 &&
+      settingsRaw.version !== 3)
   ) {
     return { ok: false, error: 'invalid-settings' };
   }

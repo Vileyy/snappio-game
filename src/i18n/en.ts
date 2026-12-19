@@ -55,6 +55,16 @@ export const en = {
   'settings.playSection': 'Play',
   'settings.relaxedTitle': 'Relaxed mode',
   'settings.relaxedSubtitle': 'No countdown — tidy at your own pace',
+  'settings.challengeTitle': 'Challenge mode',
+  'settings.challengeSubtitle':
+    'Tighter snap, 25% shorter timer and 2 hints per level — forces Relaxed Mode off',
+  'settings.challengeA11y': 'Challenge mode',
+  'game.challengeBadge': 'CHALLENGE',
+  'game.challengeNote':
+    'Saved to Challenge records — Normal stars and records stay untouched.',
+  'game.hintCapReached': 'Challenge mode allows {cap} hints per level',
+  'home.challengeProgress': 'Challenge: {completed}/{total} levels · ★ {stars}',
+  'album.challengeSummary': 'Challenge: {completed}/{total} levels · ★ {stars}',
   'settings.relaxedA11y': 'Relaxed mode, no countdown',
   'settings.appearanceSection': 'Appearance',
   'settings.paletteTitle': 'Tray palette',

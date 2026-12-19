@@ -51,6 +51,19 @@ export function getNextLevelId(
   return isLevelUnlocked(progress, next) ? next : null;
 }
 
+export function getChallengeStars(progress: ProgressData): number {
+  return Object.values(progress.challengeLevels ?? {}).reduce(
+    (sum, l) => sum + (l?.stars ?? 0),
+    0,
+  );
+}
+
+export function getChallengeCompletedCount(progress: ProgressData): number {
+  return Object.values(progress.challengeLevels ?? {}).filter(
+    (l) => l?.completed,
+  ).length;
+}
+
 /** Merges a completed run into saved progress without ever losing a best record. */
 export function recordLevelResult(
   progress: ProgressData,

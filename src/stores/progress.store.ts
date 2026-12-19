@@ -17,6 +17,9 @@ interface ProgressState {
   completeLevel: (
     result: Parameters<typeof recordLevelResult>[1],
   ) => ProgressData;
+  completeChallengeLevel: (
+    result: Parameters<typeof recordLevelResult>[1],
+  ) => ProgressData;
   markTutorialSeen: () => void;
   setPalette: (id: string) => void;
   setSticker: (id: string) => void;
@@ -32,6 +35,22 @@ export const useProgressStore = create<ProgressState>((set, get) => ({
 
   completeLevel: (result) => {
     const next = recordLevelResult(get().progress, result);
+    set({ progress: next });
+    void saveProgress(next);
+    return next;
+  },
+
+  completeChallengeLevel: (result) => {
+    const current = get().progress;
+    const base: ProgressData = {
+      ...current,
+      levels: current.challengeLevels ?? {},
+    };
+    const merged = recordLevelResult(base, result);
+    const next: ProgressData = {
+      ...current,
+      challengeLevels: merged.levels,
+    };
     set({ progress: next });
     void saveProgress(next);
     return next;

@@ -16,6 +16,8 @@ export interface CompletionModalProps {
   result: LevelResult | null;
   level: LevelDef;
   themeName: string;
+  /** True when the run was played in Challenge mode. */
+  challenge?: boolean;
   hasNext: boolean;
   /** Optional overrides used by Daily Tidy (no story level id/name). */
   titleOverride?: string;
@@ -39,6 +41,7 @@ export function CompletionModal({
   result,
   level,
   themeName,
+  challenge = false,
   hasNext,
   titleOverride,
   subtitleOverride,
@@ -133,6 +136,13 @@ export function CompletionModal({
             {perfect ? t('game.perfect') : t('game.niceWork')}
           </AppText>
         </View>
+        {challenge && (
+          <View style={styles.challengeBadge}>
+            <AppText variant="tiny" color="#FFFFFF">
+              {t('game.challengeBadge')}
+            </AppText>
+          </View>
+        )}
         <AppText variant="title" style={styles.title}>
           {titleOverride ?? t('game.levelCompleteTitle', { id: level.id })}
         </AppText>
@@ -181,6 +191,16 @@ export function CompletionModal({
           <Stat label={t('game.time')} value={formatTime(result.timeMs)} />
           <Stat label={t('game.hints')} value={String(result.hintsUsed)} />
         </View>
+
+        {challenge && (
+          <AppText
+            variant="tiny"
+            color={Palette.inkSoft}
+            style={styles.challengeNote}
+          >
+            {t('game.challengeNote')}
+          </AppText>
+        )}
 
         {hasNext ? (
           <PrimaryButton
@@ -246,7 +266,20 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     marginBottom: Spacing.sm,
   },
+  challengeBadge: {
+    backgroundColor: Palette.coralDark,
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    marginBottom: 6,
+  },
   title: { textAlign: 'center' },
+  challengeNote: {
+    textAlign: 'center',
+    marginTop: 8,
+    paddingHorizontal: 8,
+    lineHeight: 15,
+  },
   subtitle: { textAlign: 'center', marginTop: 4 },
   starsRow: {
     flexDirection: 'row',

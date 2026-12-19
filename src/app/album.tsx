@@ -16,6 +16,11 @@ import {
 import { useT } from '@/i18n/useTranslation';
 import { buildAlbum, summarizeAlbum, type AlbumEntry } from '@/game/album';
 import { stickerDef } from '@/game/unlockables';
+import {
+  getChallengeCompletedCount,
+  getChallengeStars,
+} from '@/game/engine/progression';
+import { TOTAL_LEVELS } from '@/game/constants';
 import { useProgressStore } from '@/stores/progress.store';
 
 export default function AlbumScreen() {
@@ -23,6 +28,8 @@ export default function AlbumScreen() {
   const { t } = useT();
   const progress = useProgressStore((s) => s.progress);
   const sticker = stickerDef(progress.selectedSticker);
+  const challengeCompleted = getChallengeCompletedCount(progress);
+  const challengeStars = getChallengeStars(progress);
   const entries = useMemo(() => buildAlbum(progress), [progress]);
   const summary = useMemo(() => summarizeAlbum(entries), [entries]);
   const nextEntry =
@@ -45,6 +52,15 @@ export default function AlbumScreen() {
                 total: summary.total,
               })}
             </AppText>
+            {challengeCompleted > 0 && (
+              <AppText variant="tiny" color={Palette.coralDark}>
+                {t('album.challengeSummary', {
+                  completed: challengeCompleted,
+                  total: TOTAL_LEVELS,
+                  stars: challengeStars,
+                })}
+              </AppText>
+            )}
           </View>
           <View style={[styles.stampPill, Shadows.soft]}>
             <AppText style={styles.stampPillGlyph}>{sticker.glyph}</AppText>

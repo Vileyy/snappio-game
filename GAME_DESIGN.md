@@ -62,6 +62,24 @@ curve: 0.56 at Level 31, −0.05 every 5 levels, floored at 0.32 from Level 56
 | 56–60 | 7–8 | 0.32 floor | 35 s floor |
 | 61–69 | 6–8 | 0.32 floor | 35 s floor |
 
+### Challenge mode
+
+Settings → Play has an opt-in **Challenge mode** toggle (off by default, persisted as
+`challengeMode` with the settings codec; v1–v3 saves migrate with it off). While on:
+snap tolerance is tighter (×0.7 of the level's normal tolerance, rounded to 2 decimals,
+floored at 0.2), the countdown is shorter (×0.75 rounded to whole seconds, floored at
+30 s; untimed Endless stays untimed), and hints are capped at 2 per level. Attempting a
+third hint shows a clear EN/VI message and does not count a hint or change the session.
+Challenge mode and Relaxed Mode are mutually exclusive: turning Challenge on forces
+Relaxed off, Relaxed is disabled in Settings while Challenge is on, and loading a save
+claiming both keeps Challenge and clears Relaxed. Normal mode modifiers are identity
+(same tolerance, countdown and unlimited hints), so the 69-level Normal progression is
+unchanged. Challenge completions are recorded in the additive `challengeLevels` map of
+progress (separate from Normal `levels`), sanitized defensively by the codec, and
+cleared by Reset Progress; they never alter Normal stars, best scores or unlocks. Home
+and Tidy Album show a separate Challenge summary when records exist, and the completion
+modal shows a Challenge badge/note.
+
 ### Daily Tidy
 
 - Home shows a **Daily Tidy** card with today's state (Play daily / Done today · Replay

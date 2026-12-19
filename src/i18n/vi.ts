@@ -57,6 +57,16 @@ export const vi: TranslationDictionary = {
   'settings.playSection': 'Chơi',
   'settings.relaxedTitle': 'Chế độ thư giãn',
   'settings.relaxedSubtitle': 'Không đồng hồ đếm ngược — dọn theo nhịp của bạn',
+  'settings.challengeTitle': 'Chế độ thử thách',
+  'settings.challengeSubtitle':
+    'Snap chặt hơn, đồng hồ ngắn hơn 25% và 2 gợi ý mỗi màn — tự tắt Chế độ thư giãn',
+  'settings.challengeA11y': 'Chế độ thử thách',
+  'game.challengeBadge': 'THỬ THÁCH',
+  'game.challengeNote':
+    'Lưu vào thành tích Thử thách — sao và kỷ lục Thường giữ nguyên.',
+  'game.hintCapReached': 'Chế độ Thử thách chỉ cho {cap} gợi ý mỗi màn',
+  'home.challengeProgress': 'Thử thách: {completed}/{total} màn · ★ {stars}',
+  'album.challengeSummary': 'Thử thách: {completed}/{total} màn · ★ {stars}',
   'settings.relaxedA11y': 'Chế độ thư giãn, không đếm ngược',
   'settings.appearanceSection': 'Giao diện',
   'settings.paletteTitle': 'Bảng màu khay',
