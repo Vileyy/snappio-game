@@ -1,14 +1,14 @@
 +++
 id = "TODO-023"
 title = "Give stars a long-term use with unlockable tray palettes and stickers"
-status = "open"
+status = "wip"
 prio = "P4"
 bucket = "Architecture"
 area = "Progression"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-17"
-updated = "2026-12-17"
+updated = "2026-12-19"
 +++
 # TODO-023 · Give stars a long-term use with unlockable tray palettes and stickers
 
