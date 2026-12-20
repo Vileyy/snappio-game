@@ -1,6 +1,6 @@
 # SNAPPIO — Google Play listing copy
 
-Package: `com.snappio.game` · Version: 1.0.4 (5) · Category: Puzzle
+Package: `com.snappio.game` · Version: 1.0.5 (6) · Category: Puzzle
 
 ## Title (30 chars max)
 
@@ -35,6 +35,33 @@ satisfying bounce, sparkles and a gentle chime.
 • No ads, no accounts, no tracking, no purchases
 
 Tidy up. Snap. Relax.
+```
+
+## Release notes — v1.0.5
+
+```
+<en-US>
+What's new in 1.0.5 (69 levels · 23 rooms):
+• 3 original music tracks + Music track picker in Settings
+• Snappier snap pop, drag cues and gentle rejected-drop wobble
+• Challenge mode: tighter snap, shorter timer, max 2 hints
+• Unlockable tray palettes and album stickers
+• New reverse-order and hidden-slot twists
+• Weekly Challenge + daily goals on a compact Home
+• Achievements, speed medals, escalating Daily/Endless
+• Limited-tray twist in Challenge, hard Daily, late Endless
+</en-US>
+<vi-VN>
+Có gì mới trong 1.0.5 (69 màn · 23 phòng):
+• 3 bản nhạc nền gốc + mục chọn Bản nhạc nền trong Cài đặt
+• Snap nảy đã hơn, gợi vùng kéo và rung nhẹ khi thả lệch
+• Chế độ Thử thách: snap chặt hơn, đồng hồ ngắn hơn, tối đa 2 gợi ý
+• Mở khóa bảng màu khay và nhãn dán album
+• Thêm twist xếp ngược và ô bóng ẩn
+• Thử thách tuần + mục tiêu mỗi ngày trên Home gọn hơn
+• Thành tích, huy chương tốc độ, Daily/Endless khó dần
+• Twist khay giới hạn ở Thử thách, Daily khó, Endless muộn
+</vi-VN>
 ```
 
 ## Release notes — v1.0.4

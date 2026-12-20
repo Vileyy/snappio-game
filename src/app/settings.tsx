@@ -54,7 +54,7 @@ import type {
   SettingsData,
 } from '@/types/game';
 
-const APP_VERSION = '1.0.4';
+const APP_VERSION = '1.0.5';
 const LANGUAGE_OPTIONS: LanguagePreference[] = ['system', 'en', 'vi'];
 const MUSIC_TRACK_OPTIONS: MusicTrackPreference[] = [
   'auto',
