@@ -750,6 +750,7 @@ export const LEVELS: LevelDef[] = [
       item('medicine2', 'Reagent B'),
       item('clipboard', 'Clipboard'),
     ],
+    distractors: [item('pills', 'Sample Tray')],
   },
   {
     id: 47,
@@ -851,6 +852,7 @@ export const LEVELS: LevelDef[] = [
       item('bottle', 'Bottle'),
       item('glass', 'Glass'),
     ],
+    distractors: [item('handbag', 'Handbag'), item('headphones', 'Headphones')],
   },
   {
     id: 53,
@@ -918,6 +920,7 @@ export const LEVELS: LevelDef[] = [
       item('headphones', 'Headphones'),
       item('gamepad', 'Gamepad'),
     ],
+    distractors: [item('cd', 'Music Disc'), item('phone', 'Phone')],
   },
   {
     id: 57,

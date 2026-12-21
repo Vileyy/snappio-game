@@ -260,6 +260,35 @@ reveals/glows the hinted slot for its usual duration. Drop validation, tolerance
 scoring, stars and completion are identical to normal levels, and invalid drops are
 rejected gently as mistakes like everywhere else.
 
+### Spare tray items (distractors)
+
+`LevelDef` accepts an optional `distractors?: LevelItemDef[]` list: spare tray items that
+fit no cutout. `generateLevelLayout` keeps targets 1:1 with required `items` and emits one
+scatter pose per tray object (`items + levelDistractors(level)`); spare object ids continue
+after the required range (`obj-<items.length>…`) and have no target id. Levels without
+distractors keep their existing layouts byte-for-byte.
+
+Engine rules (`session.ts`): dropping a spare onto any slot is rejected gently as a mistake
+(wrong-drop sound/haptic, moves +1, mistakes +1) and the tip card shows "That item is a
+spare — it fits no cutout"; dropping it elsewhere on the table is ignored without a move
+or mistake. Hints only ever point at required unplaced items, even when a spare is
+selected. Completion, stars, score, tolerance and `perfect` use required items only, so
+leftover spares never block completion or alter saved records. Hidden-silhouette levels do
+not combine with distractors in v1 (`levelDistractors` returns none); order, reverse and
+limited twists do combine, and spares never advance order or open limited batches.
+
+`FlatBoard` renders every tray object as its own draggable item on the existing
+Animated/PanResponder path (no per-frame React re-renders) and labels each item for screen
+readers (spares announce "Spare item … — it fits no cutout"). The HUD count pill keeps
+required progress (`3/6`) and adds `Extras: N`; on plain distractor levels the tip card
+reads "Some items are spares — only snap the ones that match a cutout" and hints read
+"Only the {item} fits this spot" (EN + VI). Reduce Motion, touch targets and the plain
+Views + Images board budget are unchanged; no new art, dependency or save schema.
+
+Pilot data in `levels.ts`: Level 46 (Lab Prep, 6 slots + 1 spare, order twist), Level 52
+(Shoreline Shuffle, 6 slots + 2 spares) and Level 56 (Cocoa Corner, 7 slots + 2 spares).
+Other levels stay 1:1 until the full rollout task applies the curve.
+
 ### Lookalike & duplicate-item levels
 
 Five 8-item late levels add near-zero-cost recognition difficulty with the same art keys,
@@ -310,7 +339,10 @@ as **Dresser Top** (vanity/accessory props from the available pack).
 - Scatter: deterministic 3-column jittered grid in front of the target grid, seeded by
   `level.id` (`mulberry32`), x ∈ [−1.1, 1.1] (jitter ±0.06), z centered in
   [0.5, 2.86] for ≤6 items or [1.1, 2.86] for 7–8 items (jitter ±0.02), with short rows
-  centered so items stay apart on every screen size. Deterministic across devices.
+  centered so items stay apart on every screen size. Deterministic across devices. Above
+  8 tray items (spares) the grid switches to 4 columns × 3 rows, x ∈ [−1.5, 1.5], z ∈
+  [1.05, 2.86] (jitter ±0.04 / ±0.015), supporting up to 12 tray objects (content caps at
+  11) while keeping the same clearance rules.
 
 ## Scoring & stars
 

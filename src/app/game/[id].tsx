@@ -51,7 +51,7 @@ import {
   timeLimitMs,
   type GameSessionState,
 } from '@/game/engine/session';
-import { generateLevelLayout } from '@/game/levels/layout';
+import { generateLevelLayout, levelDistractors } from '@/game/levels/layout';
 import { getLevelById } from '@/game/levels/levels';
 import { getTheme } from '@/game/levels/themes';
 import { musicTrackFor } from '@/game/audio-plan';
@@ -279,6 +279,7 @@ function GameLevel({
   );
   const limited = isLimitedTwist(effectiveLevel);
   const limitedCap = limited ? limitedCapacity(effectiveLevel) : null;
+  const spareCount = levelDistractors(effectiveLevel).length;
   const baseLimitMs = isDaily
     ? (level.timeLimitMs ?? DAILY_TIME_LIMIT_MS)
     : isWeekly
@@ -477,6 +478,14 @@ function GameLevel({
       } else {
         audioManager.playSfx(outcome.mistake ? 'wrong' : 'select');
         if (outcome.mistake) haptics.warning();
+        if (
+          outcome.result === 'reject' &&
+          objectIndexFromId(objectId) >= level.items.length
+        ) {
+          clearHintTimer();
+          setHintLabel(t('game.distractorReject'));
+          hintTimerRef.current = setTimeout(() => setHintLabel(null), 2800);
+        }
       }
       return outcome;
     },
@@ -488,6 +497,7 @@ function GameLevel({
       showCompletion,
       themeAudio.haptic,
       markTutorialSeen,
+      t,
     ],
   );
 
@@ -524,7 +534,9 @@ function GameLevel({
               item: localizedItem,
               n: index + 1,
             })
-          : t('game.hintLook', { item: localizedItem }),
+          : spareCount > 0
+            ? t('game.distractorHint', { item: localizedItem })
+            : t('game.hintLook', { item: localizedItem }),
     );
     clearHintTimer();
     hintTimerRef.current = setTimeout(() => {
@@ -541,6 +553,7 @@ function GameLevel({
     itemLabel,
     t,
     challengeMode,
+    spareCount,
   ]);
 
   useEffect(() => {
@@ -684,10 +697,31 @@ function GameLevel({
             </AppText>
           </View>
 
-          <View style={[styles.countPill, Shadows.soft]}>
+          <View
+            accessible
+            accessibilityRole="text"
+            accessibilityLabel={
+              spareCount > 0
+                ? t('game.hudSpareA11y', {
+                    placed: hud.placed,
+                    total: hud.total,
+                    count: spareCount,
+                  })
+                : t('game.hudProgressA11y', {
+                    placed: hud.placed,
+                    total: hud.total,
+                  })
+            }
+            style={[styles.countPill, Shadows.soft]}
+          >
             <AppText variant="label" color={theme.accent}>
               {hud.placed}/{hud.total}
             </AppText>
+            {spareCount > 0 && (
+              <AppText variant="tiny" color={Palette.inkSoft} numberOfLines={1}>
+                {t('game.spareCount', { count: spareCount })}
+              </AppText>
+            )}
           </View>
         </View>
 
@@ -727,6 +761,7 @@ function GameLevel({
                 hintLabel ? { borderColor: theme.accent } : null,
               ]}
               pointerEvents="none"
+              accessibilityLiveRegion="polite"
             >
               <AppText
                 variant="label"
@@ -742,7 +777,9 @@ function GameLevel({
                         })
                       : isHiddenTwist(level)
                         ? t('game.hiddenTip')
-                        : t('game.dragTip'))}
+                        : spareCount > 0
+                          ? t('game.distractorTip')
+                          : t('game.dragTip'))}
               </AppText>
             </View>
             <PrimaryButton

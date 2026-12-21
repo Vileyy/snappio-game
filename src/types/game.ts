@@ -53,6 +53,8 @@ export interface LevelDef {
   theme: ThemeId;
   difficulty: 1 | 2 | 3;
   items: LevelItemDef[];
+  /** Optional spare tray items that match no slot (see GAME_DESIGN.md). */
+  distractors?: LevelItemDef[];
   /** Optional custom drop tolerance in world units (default 0.62). */
   tolerance?: number;
   /** Optional countdown override in ms (used by escalated Daily Tidy). */

@@ -1,4 +1,4 @@
-import { DEFAULT_TOLERANCE } from '@/game/levels/layout';
+import { DEFAULT_TOLERANCE, levelDistractors } from '@/game/levels/layout';
 import type {
   LevelDef,
   LevelLayout,
@@ -147,9 +147,31 @@ export function createSession(
   };
 }
 
+function nearestTargetId(
+  layout: LevelLayout,
+  x: number,
+  z: number,
+  radius: number,
+  skipIndex = -1,
+): string | null {
+  let wrongTargetId: string | null = null;
+  let wrongDist = Infinity;
+  for (let i = 0; i < layout.targets.length; i++) {
+    if (i === skipIndex) continue;
+    const t = layout.targets[i];
+    const d = Math.hypot(t.x - x, t.z - z);
+    if (d <= radius && d < wrongDist) {
+      wrongDist = d;
+      wrongTargetId = targetIdForIndex(i);
+    }
+  }
+  return wrongTargetId;
+}
+
 /**
  * Pure placement validation. Correct placement requires the object's OWN target
  * within tolerance. Landing on someone else's target reports a mistake.
+ * Spare tray items have no target: any slot rejects as a mistake, elsewhere is ignored.
  */
 export function evaluateDrop(
   level: LevelDef,
@@ -157,12 +179,30 @@ export function evaluateDrop(
   state: GameSessionState,
   input: DropInput,
 ): DropEvaluation {
+  const required = level.items.length;
   const index = objectIndexFromId(input.objectId);
-  if (index < 0 || index >= level.items.length) return { result: 'ignored' };
+  if (index < 0 || index >= required + levelDistractors(level).length)
+    return { result: 'ignored' };
   if (state.placed[input.objectId] || state.status !== 'playing')
     return { result: 'ignored' };
 
   const tolerance = level.tolerance ?? DEFAULT_TOLERANCE;
+  if (index >= required) {
+    const wrongTargetId = nearestTargetId(
+      layout,
+      input.x,
+      input.z,
+      tolerance * 0.95,
+    );
+    if (wrongTargetId === null) return { result: 'ignored' };
+    return {
+      result: 'reject',
+      objectId: input.objectId,
+      wrongTargetId,
+      mistake: true,
+    };
+  }
+
   const own: ObjectPose = layout.targets[index];
   const ownDist = Math.hypot(own.x - input.x, own.z - input.z);
   if (ownDist <= tolerance) {
@@ -198,17 +238,13 @@ export function evaluateDrop(
   }
 
   // Did the player drop it onto (or very near) another item's target?
-  let wrongTargetId: string | null = null;
-  let wrongDist = Infinity;
-  for (let i = 0; i < layout.targets.length; i++) {
-    if (i === index) continue;
-    const t = layout.targets[i];
-    const d = Math.hypot(t.x - input.x, t.z - input.z);
-    if (d <= tolerance * 0.95 && d < wrongDist) {
-      wrongDist = d;
-      wrongTargetId = targetIdForIndex(i);
-    }
-  }
+  const wrongTargetId = nearestTargetId(
+    layout,
+    input.x,
+    input.z,
+    tolerance * 0.95,
+    index,
+  );
 
   return {
     result: 'reject',
