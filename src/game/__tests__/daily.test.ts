@@ -2,10 +2,12 @@ import { describe, expect, test } from 'bun:test';
 
 import {
   DAILY_LEVEL_ID_BASE,
+  DAILY_MAX_DISTRACTORS,
   DAILY_TOLERANCE,
   DAILY_TIME_LIMIT_MS,
   createDefaultDailyProgress,
   dailyDifficultyFor,
+  dailyDistractorCount,
   dayNumberForDateKey,
   displayStreak,
   generateDailyLevel,
@@ -17,7 +19,7 @@ import {
   serializeDailyProgress,
   shiftDateKey,
 } from '../daily';
-import { generateLevelLayout } from '@/game/levels/layout';
+import { generateLevelLayout, levelDistractors } from '@/game/levels/layout';
 import { THEMES } from '@/game/levels/themes';
 
 const DATES = [
@@ -73,6 +75,22 @@ describe('daily level generation', () => {
       expect(level.items.length).toBe(expected.itemCount);
       expect(level.tolerance).toBe(expected.tolerance);
       expect(level.timeLimitMs).toBe(expected.timeLimitMs);
+      const spares = levelDistractors(level);
+      expect(spares.length).toBe(expected.distractorCount);
+      expect(level.items.length + spares.length).toBeLessThanOrEqual(10);
+      const models = new Set(level.items.map((i) => i.model));
+      const labels = new Set(level.items.map((i) => i.label));
+      for (const spare of spares) {
+        expect(models.has(spare.model)).toBe(false);
+        expect(labels.has(spare.label)).toBe(false);
+        models.add(spare.model);
+        labels.add(spare.label);
+      }
+      if (expected.distractorCount === 0) {
+        expect(level.distractors).toBeUndefined();
+      } else {
+        expect(level.distractors).toEqual(spares);
+      }
       if (expected.tier >= 3) {
         expect(level.twist).toEqual({ kind: 'limited', capacity: 2 });
       } else {
@@ -88,11 +106,39 @@ describe('daily level generation', () => {
     }
   });
 
+  test('daily spares follow the documented tier curve and stay deterministic', () => {
+    expect(DAILY_MAX_DISTRACTORS).toBe(2);
+    expect([0, 1, 2, 3, 4].map(dailyDistractorCount)).toEqual([0, 0, 1, 2, 2]);
+    expect(dailyDistractorCount(9)).toBe(2);
+    expect(dailyDistractorCount(-1)).toBe(0);
+    expect(dailyDistractorCount(Number.NaN)).toBe(0);
+
+    // Thu/Fri calm (tiers 0–1) stay 1:1; weekend tier 2 adds 1; harder adds 2.
+    expect(levelDistractors(generateDailyLevel('2026-12-17'))).toHaveLength(0);
+    expect(levelDistractors(generateDailyLevel('2026-12-18'))).toHaveLength(0);
+    expect(levelDistractors(generateDailyLevel('2026-12-19'))).toHaveLength(1);
+    const hardWeekday = generateDailyLevel('2026-12-17', {
+      streak: 6,
+      hard: true,
+    });
+    expect(hardWeekday.distractors).toHaveLength(2);
+    expect(generateDailyLevel('2026-12-17', { streak: 6, hard: true })).toEqual(
+      hardWeekday,
+    );
+    const weekendHard = generateDailyLevel('2026-12-19', {
+      streak: 99,
+      hard: true,
+    });
+    expect(weekendHard.distractors).toHaveLength(2);
+    expect(weekendHard.items.length + weekendHard.distractors!.length).toBe(10);
+  });
+
   test('weekday, streak and hard toggle escalate difficulty deterministically', () => {
     // 2026-12-17 Thu, 12-18 Fri, 12-19 Sat, 12-20 Sun, 12-21 Mon.
     expect(dailyDifficultyFor('2026-12-17')).toEqual({
       tier: 0,
       itemCount: 7,
+      distractorCount: 0,
       tolerance: DAILY_TOLERANCE,
       timeLimitMs: DAILY_TIME_LIMIT_MS,
     });
@@ -119,6 +165,7 @@ describe('daily level generation', () => {
     ).toEqual({
       tier: 3,
       itemCount: 8,
+      distractorCount: 2,
       tolerance: 0.46,
       timeLimitMs: 66_000,
     });
@@ -128,6 +175,7 @@ describe('daily level generation', () => {
     ).toEqual({
       tier: 4,
       itemCount: 8,
+      distractorCount: 2,
       tolerance: 0.44,
       timeLimitMs: 63_000,
     });
@@ -150,7 +198,9 @@ describe('daily level generation', () => {
       });
       const layout = generateLevelLayout(level);
       expect(layout.targets.length).toBe(level.items.length);
-      expect(layout.scatter.length).toBe(level.items.length);
+      expect(layout.scatter.length).toBe(
+        level.items.length + levelDistractors(level).length,
+      );
       for (let i = 0; i < layout.scatter.length; i++) {
         for (let j = i + 1; j < layout.scatter.length; j++) {
           const a = layout.scatter[i];

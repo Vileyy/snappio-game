@@ -3,7 +3,7 @@ import { describe, expect, test } from 'bun:test';
 import { levelForMode } from '@/game/challenge';
 import { generateDailyLevel } from '@/game/daily';
 import { generateEndlessTray } from '@/game/endless';
-import { generateLevelLayout } from '@/game/levels/layout';
+import { generateLevelLayout, levelDistractors } from '@/game/levels/layout';
 import { LEVELS } from '@/game/levels/levels';
 import type { LevelDef } from '@/types/game';
 
@@ -196,7 +196,9 @@ describe('limited-tray layout clearance', () => {
       expect(level.items.length).toBeGreaterThanOrEqual(5);
       const layout = generateLevelLayout(level);
       expect(layout.targets).toHaveLength(level.items.length);
-      expect(layout.scatter).toHaveLength(level.items.length);
+      expect(layout.scatter).toHaveLength(
+        level.items.length + levelDistractors(level).length,
+      );
       for (let i = 0; i < layout.targets.length; i++) {
         for (let j = i + 1; j < layout.targets.length; j++) {
           const distance = Math.hypot(

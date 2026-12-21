@@ -53,6 +53,35 @@ describe('i18n dictionary', () => {
     expect(resolveLocale('vi', 'en-US')).toBe('vi');
   });
 
+  test('distractor copy exists in EN and VI with interpolated cues', () => {
+    const keys = [
+      'game.distractorTip',
+      'game.spareCueShort',
+      'game.spareCount',
+      'game.hudSpareA11y',
+      'game.hudProgressA11y',
+      'game.itemDragA11y',
+      'game.spareItemA11y',
+      'game.distractorHint',
+      'game.distractorReject',
+    ] as const;
+    for (const key of keys) {
+      expect(en[key].trim().length).toBeGreaterThan(0);
+      expect(vi[key].trim().length).toBeGreaterThan(0);
+    }
+    expect(translate('en', 'game.distractorHint', { item: 'Mug' })).toBe(
+      'Only the Mug fits this spot',
+    );
+    expect(translate('vi', 'game.spareCount', { count: 2 })).toContain('2');
+    expect(translate('vi', 'game.distractorTip')).toContain('thừa');
+    expect(translate('en', 'game.spareItemA11y', { item: 'Mug' })).toContain(
+      'Mug',
+    );
+    expect(
+      translate('vi', 'game.hudSpareA11y', { placed: 3, total: 6, count: 2 }),
+    ).toContain('3/6');
+  });
+
   test('every level item label has a Vietnamese translation', () => {
     const labels = new Set(
       LEVELS.flatMap((level) => [

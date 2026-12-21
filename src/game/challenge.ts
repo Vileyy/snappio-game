@@ -1,4 +1,9 @@
-import { DEFAULT_TOLERANCE } from '@/game/levels/layout';
+import {
+  DEFAULT_TOLERANCE,
+  levelDistractors,
+  mulberry32,
+} from '@/game/levels/layout';
+import { pickSpares, themeItemDefs } from '@/game/levels/spares';
 import type { LevelDef } from '@/types/game';
 
 /**
@@ -10,6 +15,8 @@ export const CHALLENGE_TOLERANCE_FLOOR = 0.2;
 export const CHALLENGE_TIME_FACTOR = 0.75;
 export const CHALLENGE_TIME_FLOOR_MS = 30_000;
 export const CHALLENGE_HINT_CAP = 2;
+export const CHALLENGE_DISTRACTOR_START_LEVEL = 31;
+export const CHALLENGE_MAX_TRAY_ITEMS = 11;
 
 /** Tighter snap tolerance: ×0.7 rounded to 2 decimals, floored at 0.2. */
 export function challengeTolerance(base: number): number {
@@ -41,15 +48,43 @@ export function challengeLimitedCapacity(
   return level.items.length >= 8 ? 3 : 2;
 }
 
+/** Challenge adds one spare on late levels (31+) while keeping tray ≤ 11 items. */
+export function challengeExtraDistractorCount(
+  level: Pick<LevelDef, 'id' | 'items' | 'distractors' | 'twist'>,
+): number {
+  if (level.id < CHALLENGE_DISTRACTOR_START_LEVEL) return 0;
+  if (level.twist?.kind === 'hidden') return 0;
+  const room =
+    CHALLENGE_MAX_TRAY_ITEMS -
+    level.items.length -
+    levelDistractors(level).length;
+  return Math.min(1, Math.max(0, room));
+}
+
+function challengeDistractors(level: LevelDef): LevelDef['distractors'] {
+  const base = levelDistractors(level);
+  const extra = challengeExtraDistractorCount(level);
+  if (extra === 0) return level.distractors;
+  const picked = pickSpares(
+    [...level.items, ...base],
+    extra,
+    mulberry32(level.id * 7919 + 911),
+    themeItemDefs(level.theme),
+  );
+  return [...base, ...picked];
+}
+
 export function levelForMode(level: LevelDef, challenge: boolean): LevelDef {
   if (!challenge) return level;
   const capacity = challengeLimitedCapacity(level);
+  const distractors = challengeDistractors(level);
   return {
     ...level,
     tolerance: challengeTolerance(level.tolerance ?? DEFAULT_TOLERANCE),
     ...(capacity === null
       ? null
       : { twist: { kind: 'limited' as const, capacity } }),
+    ...(distractors === undefined ? null : { distractors }),
   };
 }
 

@@ -1,4 +1,5 @@
 import { mulberry32 } from '@/game/levels/layout';
+import { pickSpares } from '@/game/levels/spares';
 import { LEVELS } from '@/game/levels/levels';
 import { THEMES } from '@/game/levels/themes';
 import { ITEM_IDS } from '@/game/objects/item-ids';
@@ -14,6 +15,9 @@ export const ENDLESS_LEVEL_ID_BASE = 20_000;
 export const ENDLESS_TOLERANCE = 0.62;
 export const ENDLESS_TOLERANCE_STEP = 0.02;
 export const ENDLESS_TOLERANCE_FLOOR = 0.42;
+/** Spares start from tray index 3 (1 spare) and cap at 2 from tray index 6. */
+export const ENDLESS_DISTRACTOR_START_TRAY = 3;
+export const ENDLESS_MAX_DISTRACTORS = 2;
 
 /** In-memory run state for a Zen Endless session; never persisted. */
 export interface EndlessRun {
@@ -53,6 +57,13 @@ export function trayTolerance(tray: number): number {
   );
 }
 
+/** Spare tray items: none before tray 3, 1 on trays 3–5, 2 from tray 6 (total ≤ 10). */
+export function endlessDistractorCount(tray: number): number {
+  const index = Number.isFinite(tray) ? Math.max(0, Math.floor(tray)) : 0;
+  if (index < ENDLESS_DISTRACTOR_START_TRAY) return 0;
+  return index >= 6 ? ENDLESS_MAX_DISTRACTORS : 1;
+}
+
 /** Deterministic tray for a run seed and 0-based tray index. Pure; no persistence. */
 export function generateEndlessTray(
   runSeed: number,
@@ -89,6 +100,13 @@ export function generateEndlessTray(
     const j = Math.floor(rand() * (i + 1));
     [pool[i], pool[j]] = [pool[j], pool[i]];
   }
+  const items = pool.slice(0, count);
+  const distractors = pickSpares(
+    items,
+    endlessDistractorCount(index),
+    rand,
+    pool.slice(count),
+  );
   return {
     id: ENDLESS_LEVEL_ID_BASE + index,
     name: 'Zen Endless',
@@ -98,7 +116,8 @@ export function generateEndlessTray(
     ...(index >= 6
       ? { twist: { kind: 'limited' as const, capacity: 2 } }
       : null),
-    items: pool.slice(0, count),
+    items,
+    ...(distractors.length > 0 ? { distractors } : null),
   };
 }
 

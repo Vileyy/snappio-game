@@ -29,6 +29,7 @@ satisfying bounce, sparkles and a gentle chime.
 • One-finger, one-hand friendly controls
 • Beat the countdown — 90 seconds on Level 1, tighter every level
 • Helpful hints that show you the right spot
+• Spare items on later levels and modes — pick only the pieces that fit a cutout
 • Special order-twist levels: snap items in numbered sequence for extra variety
 • Calm original music and sound effects with gentle haptics tuned per room
 • Save your stars and progress offline
@@ -116,6 +117,7 @@ nảy nhẹ, tia lấp lánh và tiếng chuông dịu tai.
 • Chơi một ngón, một tay thoải mái trên điện thoại
 • Thử thách đồng hồ đếm ngược — 90 giây ở màn 1, khó dần mỗi màn
 • Gợi ý giúp bạn tìm đúng ô khi bí
+• Món thừa ở các màn sau và chế độ phụ — chỉ chọn món khớp ô bóng
 • Màn thử thách xếp theo thứ tự: xếp đồ theo số cho thêm phần thú vị
 • Nhạc nền thư giãn, âm thanh dễ chịu và rung nhẹ theo từng căn phòng
 • Lưu sao và tiến độ khi chơi offline

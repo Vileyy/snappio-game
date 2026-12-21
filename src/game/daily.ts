@@ -1,4 +1,5 @@
 import { mulberry32 } from '@/game/levels/layout';
+import { pickSpares } from '@/game/levels/spares';
 import { LEVELS } from '@/game/levels/levels';
 import { THEMES } from '@/game/levels/themes';
 import { ITEM_IDS } from '@/game/objects/item-ids';
@@ -8,6 +9,8 @@ export const DAILY_PROGRESS_VERSION = 1;
 export const DAILY_ITEM_COUNT = 7;
 export const DAILY_TOLERANCE = 0.52;
 export const DAILY_TIME_LIMIT_MS = 75_000;
+/** Spare tray items cap on harder daily tiers (total tray ≤ 10). */
+export const DAILY_MAX_DISTRACTORS = 2;
 /** Weekend / hard-variant escalation clamp (tier 0–4). */
 export const DAILY_MAX_TIER = 4;
 export const DAILY_TOLERANCE_STEP = 0.02;
@@ -84,6 +87,8 @@ export interface DailyDifficulty {
   /** 0 (calm weekday) .. 4 (weekend/streak/hard variant capped). */
   tier: number;
   itemCount: number;
+  /** Spare tray items: 0 on tiers 0–1, 1 on tier 2, 2 on tiers 3–4. */
+  distractorCount: number;
   tolerance: number;
   timeLimitMs: number;
 }
@@ -93,6 +98,14 @@ export interface DailyDifficultyOptions {
   streak?: number;
   /** Opt-in hard variant toggle adds one tier. */
   hard?: boolean;
+}
+
+/** Deterministic spare-item count from daily tier (weekend/hard get extras). */
+export function dailyDistractorCount(tier: number): number {
+  if (!Number.isFinite(tier)) return 0;
+  const t = Math.max(0, Math.min(DAILY_MAX_TIER, Math.floor(tier)));
+  if (t >= 3) return 2;
+  return t >= 2 ? 1 : 0;
 }
 
 /** Deterministic daily difficulty from calendar date + optional streak/hard toggle. */
@@ -125,7 +138,13 @@ export function dailyDifficultyFor(
     DAILY_TIME_FLOOR_MS,
     DAILY_TIME_LIMIT_MS - DAILY_TIME_STEP_MS * tier,
   );
-  return { tier, itemCount, tolerance, timeLimitMs };
+  return {
+    tier,
+    itemCount,
+    distractorCount: dailyDistractorCount(tier),
+    tolerance,
+    timeLimitMs,
+  };
 }
 
 /** Deterministic date-seeded daily level using existing themes and item art. */
@@ -166,6 +185,12 @@ export function generateDailyLevel(
     [pool[i], pool[j]] = [pool[j], pool[i]];
   }
   const items = pool.slice(0, difficulty.itemCount);
+  const distractors = pickSpares(
+    items,
+    difficulty.distractorCount,
+    rand,
+    pool.slice(difficulty.itemCount),
+  );
   return {
     id: DAILY_LEVEL_ID_BASE + dayNumber,
     name: 'Daily Tidy',
@@ -177,6 +202,7 @@ export function generateDailyLevel(
       ? { twist: { kind: 'limited' as const, capacity: 2 } }
       : null),
     items,
+    ...(distractors.length > 0 ? { distractors } : null),
   };
 }
 

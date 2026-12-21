@@ -496,6 +496,7 @@ export const LEVELS: LevelDef[] = [
       item('drill', 'Drill'),
       item('clipboard', 'Clipboard'),
     ],
+    distractors: [item('paintbrush', 'Paintbrush')],
   },
   {
     id: 32,
@@ -512,6 +513,7 @@ export const LEVELS: LevelDef[] = [
       item('paintbrush', 'Paintbrush'),
       item('key', 'Spare Key'),
     ],
+    distractors: [item('brush2', 'Flat Brush')],
   },
   {
     id: 33,
@@ -529,6 +531,7 @@ export const LEVELS: LevelDef[] = [
       item('paintbrush', 'Paintbrush'),
       item('brush2', 'Flat Brush'),
     ],
+    distractors: [item('key', 'Spare Key')],
   },
 
   // 34–36 Art Studio — paints & paper
@@ -563,6 +566,7 @@ export const LEVELS: LevelDef[] = [
       item('notepad', 'Notepad'),
       item('camera', 'Camera'),
     ],
+    distractors: [item('clipboard', 'Clipboard')],
   },
   {
     id: 36,
@@ -580,6 +584,7 @@ export const LEVELS: LevelDef[] = [
       item('camera', 'Camera'),
       item('clipboard', 'Clipboard'),
     ],
+    distractors: [item('book', 'Book')],
   },
 
   // 37–39 Café Counter — coffee & tea
@@ -598,6 +603,7 @@ export const LEVELS: LevelDef[] = [
       item('fork', 'Fork'),
       item('knife', 'Knife'),
     ],
+    distractors: [item('wine', 'Wine Glass')],
   },
   {
     id: 38,
@@ -614,6 +620,7 @@ export const LEVELS: LevelDef[] = [
       item('fork', 'Fork'),
       item('knife', 'Knife'),
     ],
+    distractors: [item('bottle', 'Bottle')],
   },
   {
     id: 39,
@@ -631,6 +638,7 @@ export const LEVELS: LevelDef[] = [
       item('fork', 'Fork'),
       item('knife', 'Knife'),
     ],
+    distractors: [item('bottle', 'Bottle')],
   },
 
   // 40–42 Music Room — audio gear
@@ -648,6 +656,7 @@ export const LEVELS: LevelDef[] = [
       item('phone', 'Phone'),
       item('gamepad', 'Gamepad'),
     ],
+    distractors: [item('keyboard', 'Keyboard')],
   },
   {
     id: 41,
@@ -664,6 +673,7 @@ export const LEVELS: LevelDef[] = [
       item('gamepad', 'Gamepad'),
       item('keyboard', 'Keyboard'),
     ],
+    distractors: [item('laptop', 'Laptop')],
   },
   {
     id: 42,
@@ -681,6 +691,7 @@ export const LEVELS: LevelDef[] = [
       item('keyboard', 'Keyboard'),
       item('laptop', 'Laptop'),
     ],
+    distractors: [item('mug', 'Mug')],
     twist: { kind: 'reverse' },
   },
 
@@ -699,6 +710,7 @@ export const LEVELS: LevelDef[] = [
       item('key', 'Key'),
       item('bottle', 'Bottle'),
     ],
+    distractors: [item('cuttingBoard', 'Cutting Board')],
   },
   {
     id: 44,
@@ -715,6 +727,7 @@ export const LEVELS: LevelDef[] = [
       item('bottle', 'Bottle'),
       item('cuttingBoard', 'Cutting Board'),
     ],
+    distractors: [item('blender', 'Blender')],
   },
   {
     id: 45,
@@ -732,6 +745,7 @@ export const LEVELS: LevelDef[] = [
       item('cuttingBoard', 'Cutting Board'),
       item('blender', 'Blender'),
     ],
+    distractors: [item('mug', 'Mug')],
   },
 
   // 46–48 Science Lab — experiments
@@ -767,6 +781,7 @@ export const LEVELS: LevelDef[] = [
       item('pills', 'Sample Tray'),
       item('clipboard', 'Clipboard'),
     ],
+    distractors: [item('bandage', 'Bandage')],
   },
   {
     id: 48,
@@ -784,6 +799,7 @@ export const LEVELS: LevelDef[] = [
       item('pills', 'Sample Tray'),
       item('clipboard', 'Clipboard'),
     ],
+    distractors: [item('bandage', 'Bandage')],
   },
 
   // 49–51 Camping Trip — outdoor kit
@@ -801,6 +817,7 @@ export const LEVELS: LevelDef[] = [
       item('cuttingBoard', 'Cutting Board'),
       item('tote', 'Tote Bag'),
     ],
+    distractors: [item('teapot', 'Teapot'), item('flask', 'Flask')],
   },
   {
     id: 50,
@@ -835,6 +852,7 @@ export const LEVELS: LevelDef[] = [
       item('teapot', 'Teapot'),
       item('flask', 'Flask'),
     ],
+    distractors: [item('fork', 'Fork'), item('knife', 'Knife')],
   },
 
   // 52–54 Beach Vacation — holiday gear
@@ -869,6 +887,7 @@ export const LEVELS: LevelDef[] = [
       item('bottle', 'Bottle'),
       item('glass', 'Glass'),
     ],
+    distractors: [item('headphones', 'Headphones'), item('book', 'Book')],
   },
   {
     id: 54,
@@ -886,6 +905,7 @@ export const LEVELS: LevelDef[] = [
       item('glass', 'Glass'),
       item('headphones', 'Headphones'),
     ],
+    distractors: [item('book', 'Book'), item('cd', 'Music Disc')],
   },
 
   // 55–57 Winter Cabin — fireside corners
@@ -904,6 +924,7 @@ export const LEVELS: LevelDef[] = [
       item('clock', 'Clock'),
       item('headphones', 'Headphones'),
     ],
+    distractors: [item('gamepad', 'Gamepad'), item('cd', 'Music Disc')],
   },
   {
     id: 56,
@@ -938,6 +959,7 @@ export const LEVELS: LevelDef[] = [
       item('headphones', 'Headphones'),
       item('gamepad', 'Gamepad'),
     ],
+    distractors: [item('cd', 'Music Disc'), item('phone', 'Phone')],
   },
 
   // 58–60 Game Night — arcade & gadgets
@@ -955,6 +977,7 @@ export const LEVELS: LevelDef[] = [
       item('phone', 'Phone'),
       item('mic', 'Microphone'),
     ],
+    distractors: [item('camera', 'Camera'), item('laptop', 'Laptop')],
   },
   {
     id: 59,
@@ -989,6 +1012,7 @@ export const LEVELS: LevelDef[] = [
       item('camera', 'Camera'),
       item('laptop', 'Laptop'),
     ],
+    distractors: [item('mug', 'Mug'), item('bottle', 'Bottle')],
   },
   // 61–63 Cozy Library — books and quiet corners
   {
@@ -1006,6 +1030,11 @@ export const LEVELS: LevelDef[] = [
       item('pen', 'Pen'),
       item('pencil', 'Pencil'),
     ],
+    distractors: [
+      item('teapot', 'Teapot'),
+      item('mug', 'Mug'),
+      item('clock', 'Clock'),
+    ],
   },
   {
     id: 62,
@@ -1021,6 +1050,11 @@ export const LEVELS: LevelDef[] = [
       item('pen', 'Pen'),
       item('pencil', 'Pencil'),
       item('teapot', 'Teapot'),
+    ],
+    distractors: [
+      item('mug', 'Mug'),
+      item('clock', 'Clock'),
+      item('laptop', 'Laptop'),
     ],
   },
   {
@@ -1039,6 +1073,11 @@ export const LEVELS: LevelDef[] = [
       item('pencil', 'Pencil'),
       item('teapot', 'Teapot'),
     ],
+    distractors: [
+      item('mug', 'Mug'),
+      item('clock', 'Clock'),
+      item('laptop', 'Laptop'),
+    ],
   },
 
   // 64–66 Garden Shed — pots and tools
@@ -1056,6 +1095,11 @@ export const LEVELS: LevelDef[] = [
       item('pliers', 'Pliers'),
       item('brush2', 'Flat Brush'),
     ],
+    distractors: [
+      item('tote', 'Tote Bag'),
+      item('bottle', 'Bottle'),
+      item('mug', 'Mug'),
+    ],
   },
   {
     id: 65,
@@ -1071,6 +1115,11 @@ export const LEVELS: LevelDef[] = [
       item('pliers', 'Pliers'),
       item('brush2', 'Flat Brush'),
       item('tote', 'Tote Bag'),
+    ],
+    distractors: [
+      item('bottle', 'Bottle'),
+      item('mug', 'Mug'),
+      item('notepad', 'Notepad'),
     ],
     twist: { kind: 'reverse' },
   },
@@ -1090,6 +1139,11 @@ export const LEVELS: LevelDef[] = [
       item('tote', 'Tote Bag'),
       item('bottle', 'Bottle'),
     ],
+    distractors: [
+      item('mug', 'Mug'),
+      item('notepad', 'Notepad'),
+      item('clock', 'Clock'),
+    ],
   },
 
   // 67–69 Pantry Shelf — warm jars and cookware
@@ -1107,6 +1161,11 @@ export const LEVELS: LevelDef[] = [
       item('teapot', 'Teapot'),
       item('mug', 'Mug'),
       item('glass', 'Glass'),
+    ],
+    distractors: [
+      item('fork', 'Fork'),
+      item('knife', 'Knife'),
+      item('coffeePot', 'Coffee Pot'),
     ],
   },
   {
@@ -1141,6 +1200,11 @@ export const LEVELS: LevelDef[] = [
       item('glass', 'Glass'),
       item('fork', 'Fork'),
       item('knife', 'Knife'),
+    ],
+    distractors: [
+      item('coffeePot', 'Coffee Pot'),
+      item('bottle', 'Bottle'),
+      item('blender', 'Blender'),
     ],
   },
 ];

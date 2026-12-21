@@ -633,6 +633,19 @@ function GameLevel({
   }, []);
 
   const progressValue = hud.total > 0 ? hud.placed / hud.total : 0;
+  const defaultTip = limited
+    ? t('game.limitedTip', { capacity: limitedCap ?? 2 })
+    : ordered
+      ? t(reverse ? 'game.reverseTip' : 'game.orderTip', {
+          count: level.items.length,
+        })
+      : isHiddenTwist(level)
+        ? t('game.hiddenTip')
+        : spareCount > 0
+          ? t('game.distractorTip')
+          : t('game.dragTip');
+  const showSpareCue =
+    hintLabel === null && spareCount > 0 && (limited || ordered);
   const showTutorial =
     level.id === 1 && !tutorialSeen && !paused && !completionVisible && !failed;
 
@@ -768,19 +781,17 @@ function GameLevel({
                 color={hintLabel ? theme.accent : Palette.ink}
                 style={styles.tipText}
               >
-                {hintLabel ??
-                  (limited
-                    ? t('game.limitedTip', { capacity: limitedCap ?? 2 })
-                    : ordered
-                      ? t(reverse ? 'game.reverseTip' : 'game.orderTip', {
-                          count: level.items.length,
-                        })
-                      : isHiddenTwist(level)
-                        ? t('game.hiddenTip')
-                        : spareCount > 0
-                          ? t('game.distractorTip')
-                          : t('game.dragTip'))}
+                {hintLabel ?? defaultTip}
               </AppText>
+              {showSpareCue && (
+                <AppText
+                  variant="tiny"
+                  color={Palette.inkSoft}
+                  style={styles.tipSubText}
+                >
+                  {t('game.spareCueShort')}
+                </AppText>
+              )}
             </View>
             <PrimaryButton
               title={t('game.hintButton')}
@@ -996,4 +1007,5 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   tipText: { lineHeight: 18 },
+  tipSubText: { lineHeight: 15, marginTop: 2 },
 });
