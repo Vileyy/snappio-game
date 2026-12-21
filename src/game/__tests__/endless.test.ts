@@ -1,16 +1,23 @@
 import { describe, expect, test } from 'bun:test';
 
 import {
+  ENDLESS_DISTRACTOR_START_TRAY,
   ENDLESS_LEVEL_ID_BASE,
+  ENDLESS_MAX_DISTRACTORS,
   ENDLESS_TOLERANCE,
   ENDLESS_TOLERANCE_FLOOR,
   advanceEndlessRun,
   createEndlessRun,
+  endlessDistractorCount,
   generateEndlessTray,
   trayItemCount,
   trayTolerance,
 } from '@/game/endless';
-import { TABLE, generateLevelLayout } from '@/game/levels/layout';
+import {
+  TABLE,
+  generateLevelLayout,
+  levelDistractors,
+} from '@/game/levels/layout';
 import { LEVELS } from '@/game/levels/levels';
 import { THEMES } from '@/game/levels/themes';
 import { ITEM_IDS } from '@/game/objects/item-ids';
@@ -95,6 +102,40 @@ describe('zen endless tray generation', () => {
     }
   });
 
+  test('spares start at tray 3 and cap at 2 with unique tray objects', () => {
+    expect(ENDLESS_DISTRACTOR_START_TRAY).toBe(3);
+    expect(ENDLESS_MAX_DISTRACTORS).toBe(2);
+    expect([0, 1, 2, 3, 5, 6, 7, 30].map(endlessDistractorCount)).toEqual([
+      0, 0, 0, 1, 1, 2, 2, 2,
+    ]);
+    expect(endlessDistractorCount(-5)).toBe(0);
+    expect(endlessDistractorCount(Number.NaN)).toBe(0);
+    for (let tray = 0; tray < 12; tray++) {
+      const level = generateEndlessTray(321, tray);
+      const spares = levelDistractors(level);
+      const expected = endlessDistractorCount(tray);
+      expect(spares).toHaveLength(expected);
+      expect(level.items.length + spares.length).toBeLessThanOrEqual(10);
+      if (expected === 0) {
+        expect(level.distractors).toBeUndefined();
+      } else {
+        expect(level.distractors).toEqual(spares);
+      }
+      const models = new Set(level.items.map((i) => i.model));
+      const labels = new Set(level.items.map((i) => i.label));
+      for (const spare of spares) {
+        expect(models.has(spare.model)).toBe(false);
+        expect(labels.has(spare.label)).toBe(false);
+        expect(ITEM_LABELS_VI[spare.label]?.trim().length ?? 0).toBeGreaterThan(
+          0,
+        );
+        models.add(spare.model);
+        labels.add(spare.label);
+      }
+      expect(generateEndlessTray(321, tray)).toEqual(level);
+    }
+  });
+
   test('many consecutive trays never overlap and cover valid targets and scatter poses', () => {
     const footprintX = 0.78;
     const footprintZ = 0.75;
@@ -104,7 +145,9 @@ describe('zen endless tray generation', () => {
         expect(LEVELS.some((story) => story.id === level.id)).toBe(false);
         const layout = generateLevelLayout(level);
         expect(layout.targets).toHaveLength(level.items.length);
-        expect(layout.scatter).toHaveLength(level.items.length);
+        expect(layout.scatter).toHaveLength(
+          level.items.length + levelDistractors(level).length,
+        );
         for (const pose of [...layout.targets, ...layout.scatter]) {
           expect(pose.x).toBeGreaterThan(TABLE.minX);
           expect(pose.x).toBeLessThan(TABLE.maxX);

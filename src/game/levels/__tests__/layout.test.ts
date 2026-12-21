@@ -256,7 +256,7 @@ describe('layout generation', () => {
   });
 });
 
-const PILOT_DISTRACTOR_LEVELS = [46, 52, 56];
+const HIDDEN_EXEMPT_LEVELS = [14, 34, 50, 59, 68];
 
 /** Legacy 3-column layout used before distractors; no-distractor levels must not drift. */
 function legacyLayout(level: Pick<LevelDef, 'id' | 'items'>): LevelLayout {
@@ -324,27 +324,50 @@ function expectLayoutClear(layout: LevelLayout, tolerance: number): void {
 }
 
 describe('distractor tray layouts', () => {
-  test('pilot levels add data-only spares and keep layout clearance', () => {
+  test('story rollout adds spares per the documented curve within the tray cap', () => {
     const withDistractors = LEVELS.filter(
-      (l) => (l.distractors?.length ?? 0) > 0,
+      (l) => levelDistractors(l).length > 0,
     );
-    expect(withDistractors.map((l) => l.id)).toEqual(PILOT_DISTRACTOR_LEVELS);
-    for (const id of PILOT_DISTRACTOR_LEVELS) {
-      const level = getLevelById(id) as LevelDef;
+    const expectedIds = LEVELS.filter(
+      (l) => l.id >= 31 && l.twist?.kind !== 'hidden',
+    ).map((l) => l.id);
+    expect(withDistractors.map((l) => l.id)).toEqual(expectedIds);
+    for (const level of LEVELS) {
+      const expected =
+        level.id < 31 || level.twist?.kind === 'hidden'
+          ? 0
+          : level.id < 49
+            ? 1
+            : level.id < 61
+              ? 2
+              : 3;
       const spares = levelDistractors(level);
-      expect(spares.length).toBeGreaterThanOrEqual(1);
+      expect(spares).toHaveLength(expected);
+      expect(level.items.length + spares.length).toBeLessThanOrEqual(11);
+      if (expected === 0) expect(level.distractors).toBeUndefined();
+      const models = new Set(level.items.map((i) => i.model));
+      const labels = new Set(level.items.map((i) => i.label));
+      for (const spare of spares) {
+        expect(models.has(spare.model)).toBe(false);
+        expect(labels.has(spare.label)).toBe(false);
+        models.add(spare.model);
+        labels.add(spare.label);
+      }
       const layout = generateLevelLayout(level);
       expect(layout.targets).toHaveLength(level.items.length);
       expect(layout.scatter).toHaveLength(level.items.length + spares.length);
       expect(generateLevelLayout(level)).toEqual(layout);
       expectLayoutClear(layout, level.tolerance ?? DEFAULT_TOLERANCE);
     }
-    expect(getLevelById(46)!.items).toHaveLength(6);
+    for (const id of HIDDEN_EXEMPT_LEVELS) {
+      expect(getLevelById(id)!.distractors).toBeUndefined();
+    }
     expect(getLevelById(46)!.distractors).toHaveLength(1);
-    expect(getLevelById(52)!.items).toHaveLength(6);
     expect(getLevelById(52)!.distractors).toHaveLength(2);
-    expect(getLevelById(56)!.items).toHaveLength(7);
     expect(getLevelById(56)!.distractors).toHaveLength(2);
+    expect(getLevelById(61)!.distractors).toHaveLength(3);
+    const biggest = getLevelById(69) as LevelDef;
+    expect(biggest.items.length + biggest.distractors!.length).toBe(11);
   });
 
   test('four-column scatter supports 9–12 tray objects without overlap', () => {
@@ -373,6 +396,11 @@ describe('distractor tray layouts', () => {
 
   test('hidden-silhouette levels ignore distractors in v1', () => {
     const hidden = getLevelById(14) as LevelDef;
+    for (const id of HIDDEN_EXEMPT_LEVELS) {
+      const level = getLevelById(id) as LevelDef;
+      expect(levelDistractors(level)).toEqual([]);
+      expect(level.distractors).toBeUndefined();
+    }
     const withHiddenSpares: LevelDef = {
       ...hidden,
       distractors: [

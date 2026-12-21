@@ -1,10 +1,13 @@
 import { describe, expect, test } from 'bun:test';
 
 import {
+  CHALLENGE_DISTRACTOR_START_LEVEL,
   CHALLENGE_HINT_CAP,
+  CHALLENGE_MAX_TRAY_ITEMS,
   CHALLENGE_TIME_FLOOR_MS,
   CHALLENGE_TOLERANCE_FLOOR,
   canRequestHint,
+  challengeExtraDistractorCount,
   challengeLimitedCapacity,
   challengeTimeLimitMs,
   challengeTolerance,
@@ -20,7 +23,7 @@ import {
   requestHint,
   timeLimitMs,
 } from '@/game/engine/session';
-import { generateLevelLayout } from '@/game/levels/layout';
+import { generateLevelLayout, levelDistractors } from '@/game/levels/layout';
 import { LEVELS, getLevelById } from '@/game/levels/levels';
 import type { LevelDef } from '@/types/game';
 
@@ -95,6 +98,127 @@ describe('challenge modifiers', () => {
     expect(hintsRemaining(0, true)).toBe(2);
     expect(hintsRemaining(2, true)).toBe(0);
     expect(hintsRemaining(99, false)).toBe(Number.POSITIVE_INFINITY);
+  });
+});
+
+describe('challenge distractors', () => {
+  test('late non-hidden levels gain one spare capped at tray 11', () => {
+    expect(CHALLENGE_DISTRACTOR_START_LEVEL).toBe(31);
+    expect(CHALLENGE_MAX_TRAY_ITEMS).toBe(11);
+    for (const level of LEVELS) {
+      expect(levelForMode(level, false)).toBe(level);
+      const normal = levelForMode(level, false);
+      expect(normal.distractors).toBe(level.distractors);
+      const challenged = levelForMode(level, true);
+      const base = levelDistractors(level).length;
+      const extra = challengeExtraDistractorCount(level);
+      expect(extra).toBeLessThanOrEqual(1);
+      if (level.id < 31 || level.twist?.kind === 'hidden')
+        expect(extra).toBe(0);
+      expect(levelDistractors(challenged)).toHaveLength(base + extra);
+      expect(
+        level.items.length + levelDistractors(challenged).length,
+      ).toBeLessThanOrEqual(CHALLENGE_MAX_TRAY_ITEMS);
+      expect(levelForMode(level, true)).toEqual(challenged);
+      const models = new Set(level.items.map((i) => i.model));
+      const labels = new Set(level.items.map((i) => i.label));
+      for (const spare of levelDistractors(challenged)) {
+        expect(models.has(spare.model)).toBe(false);
+        expect(labels.has(spare.label)).toBe(false);
+        models.add(spare.model);
+        labels.add(spare.label);
+      }
+    }
+    for (const id of [34, 50, 59, 68]) {
+      const challenged = levelForMode(getLevelById(id) as LevelDef, true);
+      expect(levelDistractors(challenged)).toHaveLength(0);
+      expect(challenged.distractors).toBeUndefined();
+    }
+    expect(challengeExtraDistractorCount(getLevelById(31) as LevelDef)).toBe(1);
+    expect(challengeExtraDistractorCount(getLevelById(61) as LevelDef)).toBe(1);
+    expect(challengeExtraDistractorCount(getLevelById(63) as LevelDef)).toBe(0);
+    expect(levelDistractors(getLevelById(31) as LevelDef)).toHaveLength(1);
+    expect(
+      levelDistractors(levelForMode(getLevelById(31) as LevelDef, true)),
+    ).toHaveLength(2);
+    expect(
+      levelDistractors(levelForMode(getLevelById(61) as LevelDef, true)),
+    ).toHaveLength(4);
+    expect(
+      levelDistractors(levelForMode(getLevelById(63) as LevelDef, true)),
+    ).toHaveLength(3);
+    const normalized = levelForMode(getLevelById(32) as LevelDef, true);
+    expect(levelDistractors(normalized)).toHaveLength(2);
+    expect(generateLevelLayout(normalized).scatter).toHaveLength(
+      normalized.items.length + 2,
+    );
+    const plainLayout = generateLevelLayout(getLevelById(32) as LevelDef);
+    expect(generateLevelLayout(normalized).scatter.length).toBeGreaterThan(
+      plainLayout.scatter.length,
+    );
+    expect(
+      levelDistractors(levelForMode(getLevelById(30) as LevelDef, true)),
+    ).toHaveLength(0);
+    expect(
+      levelForMode(getLevelById(30) as LevelDef, true).distractors,
+    ).toBeUndefined();
+  });
+
+  test('challenge trays with added spares keep clearance and score on required items', () => {
+    for (const id of [31, 38, 61, 62, 64, 66]) {
+      const challenged = levelForMode(getLevelById(id) as LevelDef, true);
+      const layout = generateLevelLayout(challenged);
+      const spares = levelDistractors(challenged);
+      expect(layout.targets).toHaveLength(challenged.items.length);
+      expect(layout.scatter).toHaveLength(
+        challenged.items.length + spares.length,
+      );
+      for (let i = 0; i < layout.scatter.length; i++) {
+        for (let j = i + 1; j < layout.scatter.length; j++) {
+          const a = layout.scatter[i];
+          const b = layout.scatter[j];
+          const gap = Math.max(
+            Math.abs(a.x - b.x) - 0.78,
+            Math.abs(a.z - b.z) - 0.75,
+          );
+          expect(gap).toBeGreaterThan(0.08);
+        }
+      }
+      for (const pose of [...layout.targets, ...layout.scatter]) {
+        expect(Number.isFinite(pose.x)).toBe(true);
+        expect(Number.isFinite(pose.z)).toBe(true);
+      }
+    }
+
+    const limited = levelForMode(getLevelById(38) as LevelDef, true);
+    expect(limited.twist?.kind).toBe('limited');
+    expect(levelDistractors(limited)).toHaveLength(2);
+    const layout = generateLevelLayout(limited);
+    const spareId = objectIdForIndex(limited.items.length);
+    let state = createSession(limited, T0);
+    const selectedHint = requestHint(state, spareId, false, false, limited);
+    expect(selectedHint.hint?.objectId).toBe(objectIdForIndex(0));
+    state = selectedHint.state;
+    for (let i = 0; i < limited.items.length; i++) {
+      const target = layout.targets[i];
+      const res = applyDrop(
+        limited,
+        layout,
+        state,
+        {
+          objectId: objectIdForIndex(i),
+          x: target.x,
+          z: target.z,
+        },
+        T0 + 10_000,
+      );
+      expect(res.outcome.result).toBe('snap');
+      state = res.state;
+    }
+    expect(state.status).toBe('completed');
+    const result = computeResult(state, limited, T0 + 10_000);
+    expect(result.stars).toBe(2);
+    expect(result.score).toBe(limited.items.length * 100 + 60 - 25);
   });
 });
 

@@ -235,7 +235,6 @@ function GameLevel({
   const theme = getTheme(level.theme);
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const layout = useMemo(() => generateLevelLayout(level), [level]);
   const { t, itemLabel, themeName, levelName } = useT();
   const localizedThemeName = themeName(theme.id, theme.name);
   const localizedLevelName = levelName(level.id, level.name);
@@ -276,6 +275,10 @@ function GameLevel({
   const effectiveLevel = useMemo(
     () => levelForMode(level, challengeMode),
     [level, challengeMode],
+  );
+  const layout = useMemo(
+    () => generateLevelLayout(effectiveLevel),
+    [effectiveLevel],
   );
   const limited = isLimitedTwist(effectiveLevel);
   const limitedCap = limited ? limitedCapacity(effectiveLevel) : null;
@@ -633,6 +636,19 @@ function GameLevel({
   }, []);
 
   const progressValue = hud.total > 0 ? hud.placed / hud.total : 0;
+  const defaultTip = limited
+    ? t('game.limitedTip', { capacity: limitedCap ?? 2 })
+    : ordered
+      ? t(reverse ? 'game.reverseTip' : 'game.orderTip', {
+          count: level.items.length,
+        })
+      : isHiddenTwist(level)
+        ? t('game.hiddenTip')
+        : spareCount > 0
+          ? t('game.distractorTip')
+          : t('game.dragTip');
+  const showSpareCue =
+    hintLabel === null && spareCount > 0 && (limited || ordered);
   const showTutorial =
     level.id === 1 && !tutorialSeen && !paused && !completionVisible && !failed;
 
@@ -768,19 +784,17 @@ function GameLevel({
                 color={hintLabel ? theme.accent : Palette.ink}
                 style={styles.tipText}
               >
-                {hintLabel ??
-                  (limited
-                    ? t('game.limitedTip', { capacity: limitedCap ?? 2 })
-                    : ordered
-                      ? t(reverse ? 'game.reverseTip' : 'game.orderTip', {
-                          count: level.items.length,
-                        })
-                      : isHiddenTwist(level)
-                        ? t('game.hiddenTip')
-                        : spareCount > 0
-                          ? t('game.distractorTip')
-                          : t('game.dragTip'))}
+                {hintLabel ?? defaultTip}
               </AppText>
+              {showSpareCue && (
+                <AppText
+                  variant="tiny"
+                  color={Palette.inkSoft}
+                  style={styles.tipSubText}
+                >
+                  {t('game.spareCueShort')}
+                </AppText>
+              )}
             </View>
             <PrimaryButton
               title={t('game.hintButton')}
@@ -996,4 +1010,5 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   tipText: { lineHeight: 18 },
+  tipSubText: { lineHeight: 15, marginTop: 2 },
 });

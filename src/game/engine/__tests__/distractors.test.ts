@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 
+import { generateDailyLevel } from '@/game/daily';
+import { generateEndlessTray } from '@/game/endless';
+import { generateWeeklyLevel } from '@/game/weekly';
+import { levelForMode } from '@/game/challenge';
 import { PROGRESS_VERSION } from '@/game/constants';
 import {
   createDefaultProgress,
@@ -423,5 +427,45 @@ describe('distractor tray items in the engine', () => {
       bestTimeMs: 1000,
       timesPlayed: 1,
     });
+  });
+
+  test('mode trays with spares score, hint and complete on required items only', () => {
+    const levels: LevelDef[] = [
+      generateDailyLevel('2026-12-19', { streak: 6, hard: true }),
+      generateEndlessTray(42, 7),
+      generateWeeklyLevel('2026-12-14', 2),
+      levelForMode(mustLevel(38), true),
+      levelForMode(mustLevel(61), true),
+    ];
+    for (const level of levels) {
+      const spares = levelDistractors(level);
+      expect(spares.length).toBeGreaterThan(0);
+      const layout = generateLevelLayout(level);
+      expect(layout.targets).toHaveLength(level.items.length);
+      expect(layout.scatter).toHaveLength(level.items.length + spares.length);
+      expect(level.items.length + spares.length).toBeLessThanOrEqual(11);
+
+      let state = createSession(level, T0);
+      const spareId = objectIdForIndex(level.items.length);
+      const hint = requestHint(state, spareId, false, false, level);
+      expect(hint.hint?.objectId).toBe(objectIdForIndex(0));
+      state = hint.state;
+      const spareDrop = applyDrop(level, layout, state, {
+        objectId: spareId,
+        x: layout.targets[0].x,
+        z: layout.targets[0].z,
+      });
+      expect(spareDrop.outcome.result).toBe('reject');
+      expect(spareDrop.state.mistakes).toBe(1);
+
+      const clean = completeRequired(level, layout, createSession(level, T0));
+      expect(clean.status).toBe('completed');
+      expect(clean.snappedCount).toBe(level.items.length);
+      const result = computeResult(clean, level, T0 + 10_000);
+      expect(result.stars).toBe(3);
+      expect(result.perfect).toBe(true);
+      expect(result.score).toBe(level.items.length * 100 + 60);
+      expect(result.moves).toBe(level.items.length);
+    }
   });
 });

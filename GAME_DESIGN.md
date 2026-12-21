@@ -47,20 +47,23 @@
 
 ## Levels & themes
 
-69 data-driven levels: 23 themes × 3 levels. Levels 1–30 ramp 5 → 6–7 → 8 objects at
-default tolerance 0.62; levels 31–69 use 6 → 7 → 8 objects with a tighter drop tolerance
-curve: 0.56 at Level 31, −0.05 every 5 levels, floored at 0.32 from Level 56
-(`toleranceForLevel` in `levels.ts`). The countdown is 90 s − 1 s per level, floored at
-35 s from Level 56, so late rooms combine tighter snaps with less time.
+69 data-driven levels: 23 themes × 3 levels. Levels 1–30 use 5, 6–7 or 8 required
+objects at default tolerance 0.62 with no spares; levels 31–69 use 6, 7 or 8
+required objects, a tighter drop tolerance curve (0.56 at Level 31, −0.05 every 5
+levels, floored at 0.32 from Level 56) and spare tray items: +1 on 31–48, +2 on
+49–60 and +3 on 61–69 (hidden-silhouette levels stay 1:1 in v1). Total tray items
+never exceed 11. The countdown is 90 s − 1 s per level, floored at 35 s from
+Level 56, so late rooms combine tighter snaps with less time.
 
-| Levels | Items | Drop tolerance | Countdown |
-| --- | --- | --- | --- |
-| 1 | 5 | 0.62 | 90 s |
-| 30 | 8 | 0.62 | 61 s |
-| 31–35 | 6 | 0.56 | 60–56 s |
-| 36–55 | 6–7 | 0.51 → 0.36 (−0.05 / 5 levels) | 55–36 s |
-| 56–60 | 7–8 | 0.32 floor | 35 s floor |
-| 61–69 | 6–8 | 0.32 floor | 35 s floor |
+| Levels | Required items | Spares | Drop tolerance | Countdown |
+| --- | --- | --- | --- | --- |
+| 1 | 5 | 0 | 0.62 | 90 s |
+| 30 | 8 | 0 | 0.62 | 61 s |
+| 31–35 | 6–7 (34: 6) | 1 (34: 0 hidden) | 0.56 | 60–56 s |
+| 36–48 | 6–8 | 1 | 0.51 → 0.41 | 55–43 s |
+| 49–55 | 6–8 | 2 (50: 0 hidden) | 0.41 → 0.36 | 42–36 s |
+| 56–60 | 6–8 | 2 (59: 0 hidden) | 0.32 floor | 35 s floor |
+| 61–69 | 6–8 | 3 (68: 0 hidden) | 0.32 floor | 35 s floor |
 
 ### Limited-tray twist (opt-in modes)
 
@@ -124,7 +127,11 @@ Settings → Play has an opt-in **Challenge mode** toggle (off by default, persi
 `challengeMode` with the settings codec; v1–v3 saves migrate with it off). While on:
 snap tolerance is tighter (×0.7 of the level's normal tolerance, rounded to 2 decimals,
 floored at 0.2), the countdown is shorter (×0.75 rounded to whole seconds, floored at
-30 s; untimed Endless stays untimed), and hints are capped at 2 per level. Attempting a
+30 s; untimed Endless stays untimed), and hints are capped at 2 per level. Late
+levels 31+ also add one extra spare tray item on top of story data
+(`challengeExtraDistractorCount`, deterministic by level id/theme, hidden levels
+exempt, total tray capped at 11), so Challenge has more look-alike choices to
+filter without changing required items, scoring or stars. Attempting a
 third hint shows a clear EN/VI message and does not count a hint or change the session.
 Challenge mode and Relaxed Mode are mutually exclusive: turning Challenge on forces
 Relaxed off, Relaxed is disabled in Settings while Challenge is on, and loading a save
@@ -154,9 +161,11 @@ modal shows a Challenge badge/note.
 - **Daily difficulty** is deterministic from the date key plus optional streak/hard
   toggle (`dailyDifficultyFor`): Mon–Thu tier 0, Friday +1, weekend +2; every 3 streak
   days adds +1 (max +2); the Home **Hard variant** toggle adds +1; total capped at
-  tier 4. Per tier: 7 items (8 from tier 2), tolerance `0.52 − 0.02 × tier` (floor
-  0.44), countdown `75 s − 3 s × tier` (floor 63 s). Generating the same date with the
-  same options is identical, and no extra saved schema is added.
+  tier 4. Per tier: 8 items from tier 2 (7 below), tolerance `0.52 − 0.02 × tier`
+  (floor 0.44), countdown `75 s − 3 s × tier` (floor 63 s), and spares capped at 2
+  (`dailyDistractorCount`: 0 on tiers 0–1, 1 on tier 2, 2 on tiers 3–4; total tray
+  ≤ 10). Generating the same date with the same options is identical, and no extra
+  saved schema is added.
 
 ### Zen Endless
 
@@ -166,7 +175,9 @@ modal shows a Challenge badge/note.
   item pool and layout generator. Tray size ramps 5 → 6 → 7 → 8 items and stays at 8;
   tolerance tightens 0.62 → 0.60 → … by 0.02 per tray and floors at 0.42 from tray 10
   (`trayTolerance`), while the run stays intentionally untimed (no timer tier);
-  tray ids use the reserved `20000+` range.
+  tray ids use the reserved `20000+` range. Spares start at tray 3: 0 on trays
+  0–2, 1 on trays 3–5 and 2 from tray 6 (`endlessDistractorCount`, cap 2, total
+  tray ≤ 10), deterministic per seed/tray.
 - No countdown and no Time's Up: the HUD always shows the calm "N to go" pill, and
   hints, mistakes, scoring, audio/haptics and Reduce Motion behave exactly like
   normal levels. The HUD title shows `Zen Endless · Tray N`.
@@ -197,9 +208,10 @@ notifications or analytics; scoring/stars/Daily streak rules are unchanged.
 
 Home shows a **Weekly Challenge** card keyed by the local week (Monday date key,
 `weekKeyForDateKey` in `src/game/weekly.ts`). It offers 3 deterministic trays generated
-from the existing 23 themes and item pool with escalating rules: 6 → 7 → 8 items,
-tolerance 0.56 → 0.52 → 0.48, countdown 80 s → 72 s → 64 s; same week ⇒ same trays,
-Monday local ⇒ fresh set. Tray ids use the reserved `30000+` range. Playing goes through
+from the existing 23 themes and item pool with escalating rules: 6 → 7 → 8
+required items plus 1 → 2 → 3 spares (`WEEKLY_DISTRACTOR_COUNTS`, total tray
+7/9/11), tolerance 0.56 → 0.52 → 0.48, countdown 80 s → 72 s → 64 s; same week
+⇒ same trays, Monday local ⇒ fresh set. Tray ids use the reserved `30000+` range. Playing goes through
 `/game/weekly?tray=0..2` (no story unlock check, no Normal progress writes); completing a
 tray is idempotent and stored in the optional additive `progress.weekly` field
 (`weekKey`, `completed`, `badges`, decoded defensively by the codec; old saves load
@@ -281,13 +293,38 @@ limited twists do combine, and spares never advance order or open limited batche
 Animated/PanResponder path (no per-frame React re-renders) and labels each item for screen
 readers (spares announce "Spare item … — it fits no cutout"). The HUD count pill keeps
 required progress (`3/6`) and adds `Extras: N`; on plain distractor levels the tip card
-reads "Some items are spares — only snap the ones that match a cutout" and hints read
-"Only the {item} fits this spot" (EN + VI). Reduce Motion, touch targets and the plain
-Views + Images board budget are unchanged; no new art, dependency or save schema.
+reads "Some items are spares — only snap the ones that match a cutout", twist levels with
+spares add the short cue "Extras fit no cutout", hints on plain distractor levels read
+"Only the {item} fits this spot" and rejecting a spare shows "That item is a spare — it
+fits no cutout" (EN + VI). Reduce Motion, touch targets and the plain Views + Images board
+budget are unchanged; no new art, dependency or save schema.
 
-Pilot data in `levels.ts`: Level 46 (Lab Prep, 6 slots + 1 spare, order twist), Level 52
-(Shoreline Shuffle, 6 slots + 2 spares) and Level 56 (Cocoa Corner, 7 slots + 2 spares).
-Other levels stay 1:1 until the full rollout task applies the curve.
+Story rollout (`levels.ts` data): Levels 1–30 are 1:1. Levels 31–48 carry 1 spare,
+49–60 carry 2 and 61–69 carry 3, with the total tray capped at 11 items (the 4×3 scatter
+grid supports 12). Hidden-silhouette levels (14, 34, 50, 59, 68) do not combine with
+distractors in v1 and stay 1:1. Order, reverse, duplicate/lookalike and limited-twist
+levels keep their spares; spares never advance order or open batches. Every spare uses
+existing art with a model and label distinct from that level's required items.
+
+Opt-in modes derive spares deterministically from existing seed/date/tray/tier state via
+pure `pickSpares` in `src/game/levels/spares.ts` (same inputs ⇒ identical tray):
+
+- **Daily Tidy**: tiers 0–1 (calm weekdays/Friday) have no spares; weekend/harder tier 2
+  adds 1 spare; tiers 3–4 add 2 (cap 2, total tray ≤ 10; tier 3+ still adds the capacity-2
+  limited twist).
+- **Zen Endless**: trays 0–2 have no spares; trays 3–5 add 1 spare; tray 6+ adds 2
+  (cap 2, total tray ≤ 10; limited twist also starts at tray 6).
+- **Weekly Challenge**: trays 0/1/2 add 1/2/3 spares (total tray 7/9/11).
+- **Challenge mode**: late levels 31+ add one extra spare on top of story data,
+  deterministic by level id/theme, while total tray ≤ 11; hidden levels stay spare-free.
+  E.g. Level 31 has 2 spares in Challenge (6+2), Level 61 has 4 (6+3+1=10) and an 8-slot
+  Level 63 at 11 items keeps its 3 spares. The added limited-tray twist still applies on
+  every 4th late level without a twist.
+
+Scoring, stars, speed medals, tolerance, countdown and progress/storage stay unchanged
+in every mode because spares are never required items; existing Normal/Relaxed and
+Challenge completions load without format changes. Spare-item HUD/tip copy is shared
+across all modes in EN + VI (`Extras: N`, spare tip/short cue, hint and reject messages).
 
 ### Lookalike & duplicate-item levels
 
@@ -341,8 +378,8 @@ as **Dresser Top** (vanity/accessory props from the available pack).
   [0.5, 2.86] for ≤6 items or [1.1, 2.86] for 7–8 items (jitter ±0.02), with short rows
   centered so items stay apart on every screen size. Deterministic across devices. Above
   8 tray items (spares) the grid switches to 4 columns × 3 rows, x ∈ [−1.5, 1.5], z ∈
-  [1.05, 2.86] (jitter ±0.04 / ±0.015), supporting up to 12 tray objects (content caps at
-  11) while keeping the same clearance rules.
+  [1.05, 2.86] (jitter ±0.04 / ±0.015), supporting up to 12 tray objects; story and
+  mode content cap at 11 items while keeping the same clearance rules.
 
 ## Scoring & stars
 

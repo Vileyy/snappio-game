@@ -1,4 +1,5 @@
 import { mulberry32 } from '@/game/levels/layout';
+import { pickSpares } from '@/game/levels/spares';
 import { LEVELS } from '@/game/levels/levels';
 import { THEMES } from '@/game/levels/themes';
 import { ITEM_IDS } from '@/game/objects/item-ids';
@@ -20,6 +21,7 @@ export const WEEKLY_PROGRESS_VERSION = 1;
 export const WEEKLY_LEVEL_ID_BASE = 30_000;
 export const WEEKLY_TRAY_COUNT = 3;
 export const WEEKLY_ITEM_COUNTS = [6, 7, 8] as const;
+export const WEEKLY_DISTRACTOR_COUNTS = [1, 2, 3] as const;
 export const WEEKLY_TOLERANCES = [0.56, 0.52, 0.48] as const;
 export const WEEKLY_TIME_LIMITS_MS = [80_000, 72_000, 64_000] as const;
 
@@ -94,6 +96,12 @@ export function generateWeeklyLevel(weekKey: string, tray: number): LevelDef {
     }
   }
   const weekIndex = Math.floor(dayNumberForDateKey(normalized) / 7);
+  const distractors = pickSpares(
+    items,
+    WEEKLY_DISTRACTOR_COUNTS[tray],
+    rand,
+    pool.slice(count),
+  );
   return {
     id: WEEKLY_LEVEL_ID_BASE + Math.abs(weekIndex) * 10 + tray,
     name: `Weekly Tidy ${tray + 1}`,
@@ -102,6 +110,7 @@ export function generateWeeklyLevel(weekKey: string, tray: number): LevelDef {
     tolerance: WEEKLY_TOLERANCES[tray],
     timeLimitMs: WEEKLY_TIME_LIMITS_MS[tray],
     items: items.slice(0, count),
+    ...(distractors.length > 0 ? { distractors } : null),
   };
 }
 

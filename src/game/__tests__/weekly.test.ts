@@ -2,8 +2,8 @@ import { describe, expect, test } from 'bun:test';
 
 import { PROGRESS_VERSION } from '@/game/constants';
 import { createDefaultProgress } from '@/game/engine/progression';
-import { generateLevelLayout } from '@/game/levels/layout';
 import {
+  WEEKLY_DISTRACTOR_COUNTS,
   WEEKLY_LEVEL_ID_BASE,
   WEEKLY_TRAY_COUNT,
   generateWeeklyLevel,
@@ -16,6 +16,7 @@ import {
   weeklyNextTray,
   weeklyProgressFor,
 } from '@/game/weekly';
+import { generateLevelLayout, levelDistractors } from '@/game/levels/layout';
 import { parseProgress, serializeProgress } from '@/services/persistence/codec';
 import type { ProgressData } from '@/types/game';
 
@@ -52,15 +53,26 @@ describe('weekly week keys and deterministic trays', () => {
   test('trays escalate items/tolerance/timer and keep layout clearance', () => {
     const levels = [0, 1, 2].map((t) => generateWeeklyLevel('2026-12-14', t));
     expect(levels.map((l) => l.items.length)).toEqual([6, 7, 8]);
+    expect(levels.map((l) => levelDistractors(l).length)).toEqual([1, 2, 3]);
     expect(levels.map((l) => l.tolerance)).toEqual([0.56, 0.52, 0.48]);
     expect(levels.map((l) => l.timeLimitMs)).toEqual([80_000, 72_000, 64_000]);
     for (const level of levels) {
       expect(new Set(level.items.map((i) => i.model)).size).toBe(
         level.items.length,
       );
+      const spares = levelDistractors(level);
+      expect(level.items.length + spares.length).toBeLessThanOrEqual(11);
+      const models = new Set(level.items.map((i) => i.model));
+      const labels = new Set(level.items.map((i) => i.label));
+      for (const spare of spares) {
+        expect(models.has(spare.model)).toBe(false);
+        expect(labels.has(spare.label)).toBe(false);
+        models.add(spare.model);
+        labels.add(spare.label);
+      }
       const layout = generateLevelLayout(level);
       expect(layout.targets).toHaveLength(level.items.length);
-      expect(layout.scatter).toHaveLength(level.items.length);
+      expect(layout.scatter).toHaveLength(level.items.length + spares.length);
       for (let i = 0; i < layout.targets.length; i++) {
         for (let j = i + 1; j < layout.targets.length; j++) {
           const d = Math.hypot(
@@ -70,12 +82,40 @@ describe('weekly week keys and deterministic trays', () => {
           expect(d).toBeGreaterThan((level.tolerance ?? 0.62) * 1.2);
         }
       }
+      for (let i = 0; i < layout.scatter.length; i++) {
+        for (let j = i + 1; j < layout.scatter.length; j++) {
+          const a = layout.scatter[i];
+          const b = layout.scatter[j];
+          const gap = Math.max(
+            Math.abs(a.x - b.x) - 0.78,
+            Math.abs(a.z - b.z) - 0.75,
+          );
+          expect(gap).toBeGreaterThan(0.08);
+        }
+      }
       const maxTargetZ = Math.max(...layout.targets.map((t) => t.z));
       const minScatterZ = Math.min(...layout.scatter.map((s) => s.z));
       expect(minScatterZ - maxTargetZ).toBeGreaterThan(0.4);
     }
     expect(() => generateWeeklyLevel('2026-12-14', 3)).toThrow();
     expect(() => generateWeeklyLevel('bad', 0)).toThrow();
+  });
+
+  test('weekly spares are deterministic per week and match the tray rule', () => {
+    expect(WEEKLY_DISTRACTOR_COUNTS).toEqual([1, 2, 3]);
+    for (const week of ['2026-12-14', '2026-12-21']) {
+      for (let tray = 0; tray < WEEKLY_TRAY_COUNT; tray++) {
+        const a = generateWeeklyLevel(week, tray);
+        const b = generateWeeklyLevel(
+          week === '2026-12-14' ? '2026-12-20' : '2026-12-27',
+          tray,
+        );
+        expect(a).toEqual(b);
+        expect(a.distractors).toHaveLength(WEEKLY_DISTRACTOR_COUNTS[tray]);
+        expect(a.items.length + a.distractors!.length).toBeLessThanOrEqual(11);
+        expect(generateWeeklyLevel(week, tray)).toEqual(a);
+      }
+    }
   });
 });
 

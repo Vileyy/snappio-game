@@ -132,4 +132,28 @@ describe('content consistency', () => {
     const match = /"(\d+)\s+Cozy Organizing Puzzles"/.exec(script);
     expect(match?.[1]).toBe(String(TOTAL_LEVELS));
   });
+
+  test('docs and store copy document spare tray items and their rollout', () => {
+    const blocks = listingBlocks();
+    const full = (blocks['Full description (4000 chars max)'] ?? []).join('\n');
+    expect(full).toMatch(/spare items/i);
+    expect(full).toMatch(/món thừa/i);
+    const readme = read('README.md');
+    expect(readme).toMatch(/spare tray items/i);
+    expect(readme).toContain('5–8 required');
+
+    const design = read('GAME_DESIGN.md');
+    expect(design).toContain('### Spare tray items (distractors)');
+    expect(design).toContain('Levels 31–48 carry 1 spare');
+    expect(design).toContain('| Levels | Required items | Spares |');
+    expect(design).toContain('Daily Tidy**: tiers 0–1');
+    expect(design).toContain('Zen Endless**: trays 0–2');
+    expect(design).toContain(
+      'Weekly Challenge**: trays 0/1/2 add 1/2/3 spares',
+    );
+    expect(design).toContain(
+      'Challenge mode**: late levels 31+ add one extra spare',
+    );
+    expect(design).toContain('Extras fit no cutout');
+  });
 });

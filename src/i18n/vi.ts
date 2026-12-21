@@ -261,6 +261,7 @@ export const vi: TranslationDictionary = {
   'game.orderTip': 'Xếp đúng thứ tự 1 → {count}',
   'game.dragTip': 'Kéo từng món vào ô bóng tương ứng',
   'game.distractorTip': 'Có món thừa — chỉ xếp món khớp với ô bóng',
+  'game.spareCueShort': 'Món thừa không khớp ô nào',
   'game.spareCount': 'Món thừa: {count}',
   'game.hudProgressA11y': 'Đã xếp {placed}/{total} món',
   'game.hudSpareA11y': 'Đã xếp {placed}/{total} món, {count} món thừa',
