@@ -1,12 +1,12 @@
 +++
 id = "TODO-036"
 title = "Add distractor tray items so levels can have more objects than slots"
-status = "wip"
+status = "done"
 prio = "P6"
 bucket = "Architecture"
 area = "Gameplay"
 agent = "Vileyy"
-commit = "WIP"
+commit = "bf7e7be"
 created = "2026-12-20"
 updated = "2026-12-21"
 +++
@@ -32,27 +32,27 @@ HUD wording, tests, docs and pilot content.
 
 ## Acceptance criteria
 
-- [ ] **AC-1 —** Add an optional distractor list (e.g. `distractors?: LevelItemDef[]`)
+- [x] **AC-1 —** Add an optional distractor list (e.g. `distractors?: LevelItemDef[]`)
       to `LevelDef` in `src/types/game.ts`. `generateLevelLayout` produces scatter
       poses for `items.length + distractors.length` objects (up to 10) inside the
       tabletop bounds with no overlap/clearance regression, while targets stay 1:1
       with required `items`. Levels without distractors produce identical layouts
       to today and existing layout tests stay green.
-- [ ] **AC-2 —** Pure engine (`src/game/engine/session.ts`) handles extra objects:
+- [x] **AC-2 —** Pure engine (`src/game/engine/session.ts`) handles extra objects:
       unique ids beyond the required indices; dropping a distractor onto any slot
       rejects gently as a mistake; dropping it elsewhere on the table is ignored
       without a mistake; hints only ever point at required unplaced items;
       completion, stars, score, tolerance and `perfect` use required items only;
       existing progress/records stay valid. Distractor levels are explicitly not
       combined with the `hidden` twist in v1 (documented and enforced by tests).
-- [ ] **AC-3 —** `FlatBoard` renders every tray object (required + distractors) as
+- [x] **AC-3 —** `FlatBoard` renders every tray object (required + distractors) as
       a distinct draggable item using the existing Animated/PanResponder pattern
       (no per-frame React re-renders); HUD shows required progress (e.g. `3/6`)
       plus spare-item count; completion flow/summary is not blocked or miscounted
       by leftover distractors; EN + VI i18n strings cover the new cue, hint and
       reject feedback; accessibility (labels, Reduce Motion, touch targets) and
       board node budget hold; no new art or native dependency.
-- [ ] **AC-4 —** Pilot 2–3 mid/late levels (e.g. a 6-slot level with 2 extras and
+- [x] **AC-4 —** Pilot 2–3 mid/late levels (e.g. a 6-slot level with 2 extras and
       a 7-slot level with 2 extras) get distractors as data-only entries in
       `levels.ts`; pure engine tests cover accept/reject/ignored/hint/completion
       and edge cases (empty distractors, duplicate labels, distractors with order

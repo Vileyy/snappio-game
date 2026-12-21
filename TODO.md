@@ -2,13 +2,12 @@
 
 # Snappio roadmap
 
-_Generated 2026-12-21 · 40 tasks: 2 in progress · 3 open · 35 done_
+_Generated 2026-12-21 · 40 tasks: 1 in progress · 3 open · 36 done_
 
-## In progress (2)
+## In progress (1)
 
 | ID       | Prio | Bucket       | Title                                                                    | Agent  | Since      |
 | -------- | ---- | ------------ | ------------------------------------------------------------------------ | ------ | ---------- |
-| TODO-036 | P6   | Architecture | Add distractor tray items so levels can have more objects than slots     | Vileyy | 2026-12-21 |
 | TODO-037 | P5   | Architecture | Roll out distractor difficulty across late story levels and opt-in modes | Vileyy | 2026-12-21 |
 
 ## Open (3)
@@ -19,7 +18,7 @@ _Generated 2026-12-21 · 40 tasks: 2 in progress · 3 open · 35 done_
 | TODO-039 | P4   | Architecture | Gameplay      | Persist Zen Endless personal best and show it on Home |
 | TODO-040 | P4   | Architecture | Accessibility | Add optional Gentle Snap tolerance assist setting     |
 
-## Done (35)
+## Done (36)
 
 | ID       | Prio | Bucket       | Title                                                                               | Commit  |
 | -------- | ---- | ------------ | ----------------------------------------------------------------------------------- | ------- |
@@ -32,6 +31,7 @@ _Generated 2026-12-21 · 40 tasks: 2 in progress · 3 open · 35 done_
 | TODO-006 | P6   | Prevention   | Add a consistency test for level counts, level names and store copy                 | 6d4f00c |
 | TODO-007 | P6   | Hardening    | Add GitHub Actions CI for typecheck, lint, tests and roadmap check                  | fd8c05c |
 | TODO-017 | P6   | Architecture | Group Levels screen into 20 room chapters with per-room progress                    | 02ad788 |
+| TODO-036 | P6   | Architecture | Add distractor tray items so levels can have more objects than slots                | bf7e7be |
 | TODO-008 | P5   | Hardening    | Make adb E2E and stress scripts work on any device resolution                       | 6e72806 |
 | TODO-009 | P5   | Hardening    | Respect system Reduce Motion and large font scale                                   | 7cc3e95 |
 | TODO-010 | P5   | Architecture | Add a first-run tutorial cue for Level 1                                            | 7cc3e95 |
