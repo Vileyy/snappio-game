@@ -147,6 +147,15 @@ describe('challenge distractors', () => {
     expect(
       levelDistractors(levelForMode(getLevelById(63) as LevelDef, true)),
     ).toHaveLength(3);
+    const normalized = levelForMode(getLevelById(32) as LevelDef, true);
+    expect(levelDistractors(normalized)).toHaveLength(2);
+    expect(generateLevelLayout(normalized).scatter).toHaveLength(
+      normalized.items.length + 2,
+    );
+    const plainLayout = generateLevelLayout(getLevelById(32) as LevelDef);
+    expect(generateLevelLayout(normalized).scatter.length).toBeGreaterThan(
+      plainLayout.scatter.length,
+    );
     expect(
       levelDistractors(levelForMode(getLevelById(30) as LevelDef, true)),
     ).toHaveLength(0);

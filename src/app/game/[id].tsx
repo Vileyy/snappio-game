@@ -235,7 +235,6 @@ function GameLevel({
   const theme = getTheme(level.theme);
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const layout = useMemo(() => generateLevelLayout(level), [level]);
   const { t, itemLabel, themeName, levelName } = useT();
   const localizedThemeName = themeName(theme.id, theme.name);
   const localizedLevelName = levelName(level.id, level.name);
@@ -276,6 +275,10 @@ function GameLevel({
   const effectiveLevel = useMemo(
     () => levelForMode(level, challengeMode),
     [level, challengeMode],
+  );
+  const layout = useMemo(
+    () => generateLevelLayout(effectiveLevel),
+    [effectiveLevel],
   );
   const limited = isLimitedTwist(effectiveLevel);
   const limitedCap = limited ? limitedCapacity(effectiveLevel) : null;
