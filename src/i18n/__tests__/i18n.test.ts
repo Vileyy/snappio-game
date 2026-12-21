@@ -55,7 +55,10 @@ describe('i18n dictionary', () => {
 
   test('every level item label has a Vietnamese translation', () => {
     const labels = new Set(
-      LEVELS.flatMap((level) => level.items.map((item) => item.label)),
+      LEVELS.flatMap((level) => [
+        ...level.items.map((item) => item.label),
+        ...(level.distractors ?? []).map((item) => item.label),
+      ]),
     );
     for (const label of labels) {
       expect(ITEM_LABELS_VI[label]?.trim().length ?? 0).toBeGreaterThan(0);

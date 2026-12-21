@@ -35,6 +35,16 @@ describe('drag proximity feedback', () => {
     expect(p.accuracy).toBeGreaterThan(0.7);
   });
 
+  test('spare items without an own target only report wrong zones', () => {
+    expect(dragProximity(null, targets, -1, 0.9, 0, 0.5)).toEqual({
+      zone: 'wrong',
+      accuracy: 0,
+    });
+    expect(dragProximity(null, targets, -1, 0, 0, 0.5).zone).toBe('wrong');
+    expect(dragProximity(null, targets, -1, 0.9, 0, 0).zone).toBe('none');
+    expect(dragProximity(null, targets, -1, 5, 5, 0.5).zone).toBe('none');
+  });
+
   test('handles invalid tolerance and coordinates without throwing', () => {
     expect(dragProximity(targets[0], targets, 0, 0, 0, 0).zone).toBe('none');
     expect(dragProximity(targets[0], targets, 0, 0, 0, -1).zone).toBe('none');

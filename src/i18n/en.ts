@@ -258,6 +258,15 @@ export const en = {
   'game.remaining': '{count} to go',
   'game.orderTip': 'Snap items in order 1 → {count}',
   'game.dragTip': 'Drag each item to its matching cutout',
+  'game.distractorTip':
+    'Some items are spares — only snap the ones that match a cutout',
+  'game.spareCount': 'Extras: {count}',
+  'game.hudProgressA11y': '{placed} of {total} items placed',
+  'game.hudSpareA11y': '{placed} of {total} items placed, {count} spares',
+  'game.itemDragA11y': 'Drag {item} to its matching cutout',
+  'game.spareItemA11y': 'Spare item {item} — it fits no cutout',
+  'game.distractorHint': 'Only the {item} fits this spot',
+  'game.distractorReject': 'That item is a spare — it fits no cutout',
   'game.reverseTip': 'Snap items in order {count} → 1',
   'game.hiddenTip': 'Slot outlines appear when you pick up an item',
   'game.limitedTip':

@@ -14,6 +14,7 @@ import { AppText } from '@/components/common/AppText';
 import { Palette, Radius, Shadows } from '@/constants/theme';
 import type { ThemeDef } from '@/game/levels/themes';
 import { getTrayAssets } from '@/game/levels/tray-assets';
+import { levelDistractors } from '@/game/levels/layout';
 import {
   activeLimitedSlots,
   isHiddenTwist,
@@ -24,6 +25,7 @@ import {
 import { getItemAsset } from '@/game/objects/item-assets';
 import { dragProximity, snapBurstScale, snapPopScale } from '@/game/feedback';
 import type { DropOutcome } from '@/game/engine/session';
+import { useT } from '@/i18n/useTranslation';
 import { haptics } from '@/services/haptics';
 import { useMotionPlan } from '@/services/motion';
 import type { LevelDef, LevelLayout } from '@/types/game';
@@ -61,6 +63,7 @@ export function FlatBoard({
 }: FlatBoardProps) {
   const insets = useSafeAreaInsets();
   const motion = useMotionPlan();
+  const { t, itemLabel } = useT();
   const [size, setSize] = useState({ w: 1, h: 1 });
   const onLayout = (e: LayoutChangeEvent) => {
     const { width, height } = e.nativeEvent.layout;
@@ -103,6 +106,7 @@ export function FlatBoard({
   const trayAssets = getTrayAssets(theme.id);
   const ordered = isOrderTwist(level);
   const hidden = isHiddenTwist(level);
+  const spares = levelDistractors(level);
   const limitedOpen = isLimitedTwist(level)
     ? activeLimitedSlots(level, placed)
     : null;
@@ -128,16 +132,20 @@ export function FlatBoard({
     const fresh = Object.keys(placed).filter((id) => !prevPlaced.current[id]);
     prevPlaced.current = placed;
     if (fresh.length === 0 || !motion.snapBurst) return;
-    const added = fresh.map((id) => {
+    const added = fresh.flatMap((id) => {
       const index = Number(id.replace('obj-', ''));
       const target = layout.targets[index];
-      return {
-        id: ++burstId.current,
-        x: project.x(target.x),
-        y: project.y(target.z),
-        accuracy: snapAccuracyRef.current[id] ?? 0.5,
-      };
+      if (!target) return [];
+      return [
+        {
+          id: ++burstId.current,
+          x: project.x(target.x),
+          y: project.y(target.z),
+          accuracy: snapAccuracyRef.current[id] ?? 0.5,
+        },
+      ];
     });
+    if (added.length === 0) return;
     setBursts((prev) => [...prev, ...added]);
     const timer = setTimeout(() => {
       setBursts((prev) =>
@@ -326,10 +334,37 @@ export function FlatBoard({
           targets={layout.targets}
           tolerance={level.tolerance ?? 0.62}
           accent={theme.accent}
+          isDistractor={false}
+          a11yLabel={t('game.itemDragA11y', {
+            item: itemLabel(item.label),
+          })}
           onDrop={handleItemDrop}
           onSelect={onSelect}
         />
       ))}
+      {spares.map((item, spareIndex) => {
+        const index = level.items.length + spareIndex;
+        return (
+          <BoardItem
+            key={objectIdForIndex(index)}
+            objectId={objectIdForIndex(index)}
+            asset={getItemAsset(item.model)}
+            home={layout.scatter[index]}
+            target={null}
+            project={project}
+            index={index}
+            targets={layout.targets}
+            tolerance={level.tolerance ?? 0.62}
+            accent={theme.accent}
+            isDistractor
+            a11yLabel={t('game.spareItemA11y', {
+              item: itemLabel(item.label),
+            })}
+            onDrop={handleItemDrop}
+            onSelect={onSelect}
+          />
+        );
+      })}
     </View>
   );
 }
@@ -436,6 +471,8 @@ interface BoardItemProps {
   targets: { x: number; z: number }[];
   tolerance: number;
   accent: string;
+  isDistractor: boolean;
+  a11yLabel: string;
   project: { x: (v: number) => number; y: (v: number) => number };
   onDrop: (objectId: string, x: number, z: number) => DropOutcome | null | void;
   onSelect: (objectId: string) => void;
@@ -450,6 +487,8 @@ function BoardItem({
   targets,
   tolerance,
   accent,
+  isDistractor,
+  a11yLabel,
   project,
   onDrop,
   onSelect,
@@ -539,9 +578,9 @@ function BoardItem({
         onPanResponderMove: (_, gesture) => {
           pan.setValue({ x: gesture.dx, y: gesture.dy });
           const proximity = dragProximity(
-            targets[index],
+            isDistractor ? null : targets[index],
             targets,
-            index,
+            isDistractor ? -1 : index,
             home.x + gesture.dx / scaleX,
             home.z + gesture.dy / scaleY,
             tolerance,
@@ -625,6 +664,7 @@ function BoardItem({
       home.x,
       home.z,
       index,
+      isDistractor,
       objectId,
       onDrop,
       onSelect,
@@ -644,6 +684,10 @@ function BoardItem({
   return (
     <Animated.View
       {...responder.panHandlers}
+      accessible
+      accessibilityRole="button"
+      accessibilityLabel={a11yLabel}
+      accessibilityState={{ disabled: target !== null }}
       renderToHardwareTextureAndroid
       style={[
         styles.item,

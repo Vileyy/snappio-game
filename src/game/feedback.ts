@@ -20,7 +20,7 @@ function clamp01(value: number): number {
  * own target within tolerance wins; otherwise a nearby other target is "wrong".
  */
 export function dragProximity(
-  ownTarget: FeedbackPose,
+  ownTarget: FeedbackPose | null,
   targets: readonly FeedbackPose[],
   objectIndex: number,
   x: number,
@@ -29,9 +29,11 @@ export function dragProximity(
 ): DragProximity {
   if (!Number.isFinite(tolerance) || tolerance <= 0)
     return { zone: 'none', accuracy: 0 };
-  const ownDist = Math.hypot(ownTarget.x - x, ownTarget.z - z);
-  if (ownDist <= tolerance) {
-    return { zone: 'own', accuracy: clamp01(1 - ownDist / tolerance) };
+  if (ownTarget) {
+    const ownDist = Math.hypot(ownTarget.x - x, ownTarget.z - z);
+    if (ownDist <= tolerance) {
+      return { zone: 'own', accuracy: clamp01(1 - ownDist / tolerance) };
+    }
   }
   for (let i = 0; i < targets.length; i++) {
     if (i === objectIndex) continue;
