@@ -1,14 +1,14 @@
 +++
 id = "TODO-037"
 title = "Roll out distractor difficulty across late story levels and opt-in modes"
-status = "open"
+status = "wip"
 prio = "P5"
 bucket = "Architecture"
 area = "Content"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-20"
-updated = "2026-12-20"
+updated = "2026-12-21"
 +++
 # TODO-037 · Roll out distractor difficulty across late story levels and opt-in modes
 

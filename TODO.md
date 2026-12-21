@@ -2,17 +2,22 @@
 
 # Snappio roadmap
 
-_Generated 2026-12-20 · 40 tasks: 5 open · 35 done_
+_Generated 2026-12-21 · 40 tasks: 2 in progress · 3 open · 35 done_
 
-## Open (5)
+## In progress (2)
 
-| ID       | Prio | Bucket       | Area          | Title                                                                    |
-| -------- | ---- | ------------ | ------------- | ------------------------------------------------------------------------ |
-| TODO-036 | P6   | Architecture | Gameplay      | Add distractor tray items so levels can have more objects than slots     |
-| TODO-037 | P5   | Architecture | Content       | Roll out distractor difficulty across late story levels and opt-in modes |
-| TODO-038 | P5   | Architecture | Gameplay      | Explain next-star goals on the completion modal                          |
-| TODO-039 | P4   | Architecture | Gameplay      | Persist Zen Endless personal best and show it on Home                    |
-| TODO-040 | P4   | Architecture | Accessibility | Add optional Gentle Snap tolerance assist setting                        |
+| ID       | Prio | Bucket       | Title                                                                    | Agent  | Since      |
+| -------- | ---- | ------------ | ------------------------------------------------------------------------ | ------ | ---------- |
+| TODO-036 | P6   | Architecture | Add distractor tray items so levels can have more objects than slots     | Vileyy | 2026-12-21 |
+| TODO-037 | P5   | Architecture | Roll out distractor difficulty across late story levels and opt-in modes | Vileyy | 2026-12-21 |
+
+## Open (3)
+
+| ID       | Prio | Bucket       | Area          | Title                                                 |
+| -------- | ---- | ------------ | ------------- | ----------------------------------------------------- |
+| TODO-038 | P5   | Architecture | Gameplay      | Explain next-star goals on the completion modal       |
+| TODO-039 | P4   | Architecture | Gameplay      | Persist Zen Endless personal best and show it on Home |
+| TODO-040 | P4   | Architecture | Accessibility | Add optional Gentle Snap tolerance assist setting     |
 
 ## Done (35)
 

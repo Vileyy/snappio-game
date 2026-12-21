@@ -1,14 +1,14 @@
 +++
 id = "TODO-036"
 title = "Add distractor tray items so levels can have more objects than slots"
-status = "open"
+status = "wip"
 prio = "P6"
 bucket = "Architecture"
 area = "Gameplay"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-20"
-updated = "2026-12-20"
+updated = "2026-12-21"
 +++
 # TODO-036 · Add distractor tray items so levels can have more objects than slots
 
