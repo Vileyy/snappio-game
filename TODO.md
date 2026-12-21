@@ -2,13 +2,7 @@
 
 # Snappio roadmap
 
-_Generated 2026-12-21 · 40 tasks: 1 in progress · 3 open · 36 done_
-
-## In progress (1)
-
-| ID       | Prio | Bucket       | Title                                                                    | Agent  | Since      |
-| -------- | ---- | ------------ | ------------------------------------------------------------------------ | ------ | ---------- |
-| TODO-037 | P5   | Architecture | Roll out distractor difficulty across late story levels and opt-in modes | Vileyy | 2026-12-21 |
+_Generated 2026-12-21 · 40 tasks: 3 open · 37 done_
 
 ## Open (3)
 
@@ -18,7 +12,7 @@ _Generated 2026-12-21 · 40 tasks: 1 in progress · 3 open · 36 done_
 | TODO-039 | P4   | Architecture | Gameplay      | Persist Zen Endless personal best and show it on Home |
 | TODO-040 | P4   | Architecture | Accessibility | Add optional Gentle Snap tolerance assist setting     |
 
-## Done (36)
+## Done (37)
 
 | ID       | Prio | Bucket       | Title                                                                               | Commit  |
 | -------- | ---- | ------------ | ----------------------------------------------------------------------------------- | ------- |
@@ -45,6 +39,7 @@ _Generated 2026-12-21 · 40 tasks: 1 in progress · 3 open · 36 done_
 | TODO-029 | P5   | Architecture | Rebalance late-game difficulty curve levels 31–60                                   | 1069f0b |
 | TODO-031 | P5   | Architecture | Refresh the soundtrack with multiple varied original tracks                         | 8d6d368 |
 | TODO-032 | P5   | Architecture | Polish snap and missed-drag feel with stronger juice and feedback                   | eb96aee |
+| TODO-037 | P5   | Architecture | Roll out distractor difficulty across late story levels and opt-in modes            | dbfda05 |
 | TODO-011 | P4   | Architecture | Add Daily Tidy seeded challenge with streak                                         | 52fd2a2 |
 | TODO-012 | P4   | Architecture | Add localization support and Vietnamese strings                                     | 7cc3e95 |
 | TODO-013 | P4   | Architecture | Add progress backup export and import                                               | 420c99e |

@@ -1,12 +1,12 @@
 +++
 id = "TODO-037"
 title = "Roll out distractor difficulty across late story levels and opt-in modes"
-status = "wip"
+status = "done"
 prio = "P5"
 bucket = "Architecture"
 area = "Content"
 agent = "Vileyy"
-commit = "WIP"
+commit = "dbfda05"
 created = "2026-12-20"
 updated = "2026-12-21"
 +++
@@ -28,22 +28,22 @@ QA.
 
 ## Acceptance criteria
 
-- [ ] **AC-1 —** Story rollout rule is documented and applied via data in
+- [x] **AC-1 —** Story rollout rule is documented and applied via data in
       `levels.ts` (e.g. level 31+ adds 1 extra, 49+ adds 2, 61+ adds 3, total tray
       ≤ 11 for 8-slot levels; levels 1–30 stay 1:1 except at most one gentle
       intro level if it tests well); themes, chapters, `difficulty` and level
       names stay coherent; every level passes layout non-overlap/clearance tests.
-- [ ] **AC-2 —** Opt-in modes derive distractors deterministically from existing
+- [x] **AC-2 —** Opt-in modes derive distractors deterministically from existing
       seed/date/tray/tier state: Daily Tidy adds extras on harder tiers/weekend,
       Zen Endless adds extras from a documented tray onward capped to fit layout,
       Weekly adds them per tray, Challenge adds them per documented late-level
       rule. Same date/seed/tray reproduces identical trays; pure tests cover
       generation, caps, determinism and default no-extra trays.
-- [ ] **AC-3 —** HUD/tip copy explains the spare-item rule in every mode where it
+- [x] **AC-3 —** HUD/tip copy explains the spare-item rule in every mode where it
       appears (EN + VI strings), scoring/stars/medals/tolerance/time stay coherent
       per mode, and Normal/Relaxed story records and existing completions load
       and remain valid without format changes.
-- [ ] **AC-4 —** Docs and store copy follow: `GAME_DESIGN.md` rules/level table,
+- [x] **AC-4 —** Docs and store copy follow: `GAME_DESIGN.md` rules/level table,
       `STORE_LISTING.md`/`README.md` claims if they mention item counts, and
       content-consistency tests are updated; gates `bun run format:check`,
       `typecheck`, `lint`, `test` (coverage on touched modules),
