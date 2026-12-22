@@ -1,6 +1,6 @@
 # SNAPPIO — Google Play listing copy
 
-Package: `com.snappio.game` · Version: 1.0.6 (7) · Category: Puzzle
+Package: `com.snappio.game` · Version: 1.0.7 (8) · Category: Puzzle
 
 ## Title (30 chars max)
 
@@ -36,6 +36,25 @@ satisfying bounce, sparkles and a gentle chime.
 • No ads, no accounts, no tracking, no purchases
 
 Tidy up. Snap. Relax.
+```
+
+## Release notes — v1.0.7
+
+```
+<en-US>
+What's new in 1.0.7 (69 levels · 23 rooms):
+• Simpler, play-first Home: one clear Continue button, Daily/Weekly/Zen Endless in compact rows
+• Next-star tip on the completion screen tells you how to earn more stars
+• Zen Endless now saves your personal best (trays, score, stars) and shows it on Home
+• New optional Gentle Snap setting: wider drop tolerance in story Normal/Relaxed modes (not in Challenge, Daily, Weekly or Endless)
+</en-US>
+<vi-VN>
+Có gì mới trong 1.0.7 (69 màn · 23 phòng):
+• Trang Home gọn hơn, ưu tiên nút Chơi: một nút Chơi tiếp level rõ ràng, Daily/Weekly/Zen Endless gọn trong các hàng phụ
+• Gợi ý sao tiếp theo trên màn hoàn thành giúp bạn biết cách lấy thêm sao
+• Zen Endless lưu kỷ lục cá nhân (khay, điểm, sao) và hiển thị trên Home
+• Cài đặt mới Snap nhẹ nhàng: nới biên độ thả ở chế độ thường/Thư giãn của cốt truyện (không áp dụng cho Thử thách, Dọn mỗi ngày, Thử thách tuần, Zen Endless)
+</vi-VN>
 ```
 
 ## Release notes — v1.0.6
