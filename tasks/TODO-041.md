@@ -1,12 +1,12 @@
 +++
 id = "TODO-041"
 title = "Simplify Home screen around a play-first hierarchy"
-status = "wip"
+status = "done"
 prio = "P5"
 bucket = "Architecture"
 area = "Home"
 agent = "Vileyy"
-commit = "WIP"
+commit = "2b6e437"
 created = "2026-12-22"
 updated = "2026-12-22"
 +++
@@ -30,23 +30,23 @@ removal.
 
 ## Acceptance criteria
 
-- [ ] **AC-1 —** Home has one visually dominant primary CTA that continues the
+- [x] **AC-1 —** Home has one visually dominant primary CTA that continues the
       story run ("Play level N" / "Play again") above the fold; Daily, Weekly
       and Endless stay reachable from Home as compact secondary entries with
       clear labels and play actions, without competing primary-weight buttons.
-- [ ] **AC-2 —** Secondary content (star total/progress, Daily Goals, Daily
+- [x] **AC-2 —** Secondary content (star total/progress, Daily Goals, Daily
       Hard toggle, streak/badge state, challenge progress, Levels/Album/
       Achievements navigation, footer) is consolidated into quieter bounded
       surfaces; no existing destination, toggle, state or accessibility label
       is dropped. Obsolete `home.*`/`goals.*` keys are removed or updated in
       both `src/i18n/en.ts` and `src/i18n/vi.ts` with matching keys.
-- [ ] **AC-3 —** Behaviour and platform rules are preserved: every Home
+- [x] **AC-3 —** Behaviour and platform rules are preserved: every Home
       handler still navigates with its current params (continue, daily + hard
       flag, weekly next tray, endless, levels, album, achievements, settings);
       existing design tokens/components are reused; touch targets ≥44dp,
       screen-reader order matches visual order, Reduce Motion and large font
       scale stay safe; no new dependency, backend or analytics.
-- [ ] **AC-4 —** `GAME_DESIGN.md` Home flow copy matches the simplified
+- [x] **AC-4 —** `GAME_DESIGN.md` Home flow copy matches the simplified
       layout; tests cover changed pure/i18n logic (key parity, any extracted
       view-state helper); gates pass (`bun run format:check`, `typecheck`,
       `lint`, `test`, `test:roadmap`, `test:workflow`, `todo check`); device

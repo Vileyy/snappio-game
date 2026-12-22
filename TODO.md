@@ -2,13 +2,7 @@
 
 # Snappio roadmap
 
-_Generated 2026-12-22 · 41 tasks: 1 in progress · 2 open · 38 done_
-
-## In progress (1)
-
-| ID       | Prio | Bucket       | Title                                              | Agent  | Since      |
-| -------- | ---- | ------------ | -------------------------------------------------- | ------ | ---------- |
-| TODO-041 | P5   | Architecture | Simplify Home screen around a play-first hierarchy | Vileyy | 2026-12-22 |
+_Generated 2026-12-22 · 41 tasks: 2 open · 39 done_
 
 ## Open (2)
 
@@ -17,7 +11,7 @@ _Generated 2026-12-22 · 41 tasks: 1 in progress · 2 open · 38 done_
 | TODO-039 | P4   | Architecture | Gameplay      | Persist Zen Endless personal best and show it on Home |
 | TODO-040 | P4   | Architecture | Accessibility | Add optional Gentle Snap tolerance assist setting     |
 
-## Done (38)
+## Done (39)
 
 | ID       | Prio | Bucket       | Title                                                                               | Commit  |
 | -------- | ---- | ------------ | ----------------------------------------------------------------------------------- | ------- |
@@ -46,6 +40,7 @@ _Generated 2026-12-22 · 41 tasks: 1 in progress · 2 open · 38 done_
 | TODO-032 | P5   | Architecture | Polish snap and missed-drag feel with stronger juice and feedback                   | eb96aee |
 | TODO-037 | P5   | Architecture | Roll out distractor difficulty across late story levels and opt-in modes            | dbfda05 |
 | TODO-038 | P5   | Architecture | Explain next-star goals on the completion modal                                     | 534ccb7 |
+| TODO-041 | P5   | Architecture | Simplify Home screen around a play-first hierarchy                                  | 2b6e437 |
 | TODO-011 | P4   | Architecture | Add Daily Tidy seeded challenge with streak                                         | 52fd2a2 |
 | TODO-012 | P4   | Architecture | Add localization support and Vietnamese strings                                     | 7cc3e95 |
 | TODO-013 | P4   | Architecture | Add progress backup export and import                                               | 420c99e |
