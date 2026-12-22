@@ -47,5 +47,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
-  "private": true
+  "private": true,
+  "overrides": {
+    "plist": "^5.0.1"
+  }
 }
