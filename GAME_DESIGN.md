@@ -2,8 +2,11 @@
 
 ## Core loop
 
-1. Home screen → **Play** continues at your first unfinished level (70% of the screen
-   remains visible around the tray's edges; the HUD is minimal).
+1. Home is play-first: one large primary **Play** button continues at your first
+   unfinished level (70% of the screen remains visible around the tray's edges; the HUD
+   is minimal). Secondary modes (Daily Tidy, Weekly Challenge, Zen Endless) live as
+   compact rows in one card; progress/stars sit in the hero, Today's goals in a quiet
+   card, and Levels/Album/Achievements in a small bottom nav row.
 2. A messy tabletop appears. Target pads with ghost silhouettes sit in a tidy grid on
    the far side; the real objects are scattered in front.
 3. Touch an object — it lifts slightly, grows and casts a smaller shadow (selection
@@ -145,8 +148,8 @@ modal shows a Challenge badge/note.
 
 ### Daily Tidy
 
-- Home shows a **Daily Tidy** card with today's state (Play daily / Done today · Replay
-  today), current theme and active streak. Tapping opens `/game/daily`, a deterministic
+- Home's secondary modes card has a compact **Daily Tidy** row with today's state
+  (Play daily / Done today · Replay today), current theme, active streak and Hard toggle. Tapping opens `/game/daily`, a deterministic
   date-seeded level generated from the local `YYYY-MM-DD` date: 7 unique items from one
   of the 23 themes, tolerance 0.52, 75 s countdown (Relaxed Mode still removes it).
 - Daily levels use reserved ids `10000 + dayNumber`; they never unlock or modify the
@@ -169,7 +172,8 @@ modal shows a Challenge badge/note.
 
 ### Zen Endless
 
-- Home has a **Zen Endless** card ("Start a calm run") that opens `/game/endless`.
+- Home's secondary modes card has a compact **Zen Endless** row (Play, "Start a calm
+  run") that opens `/game/endless`.
   Each run gets a random seed held in memory; pure `generateEndlessTray(seed, tray)`
   in `src/game/endless.ts` builds deterministic trays from the existing 23 themes,
   item pool and layout generator. Tray size ramps 5 → 6 → 7 → 8 items and stays at 8;
@@ -190,7 +194,7 @@ modal shows a Challenge badge/note.
 
 ### Today's goals
 
-Home shows a **Today's goals** card with 3 small daily goals selected deterministically
+Home shows a quiet **Today's goals** card with 3 small daily goals selected deterministically
 from a 5-goal pool by the local date (`dailyGoalsForDate` in `src/game/daily-goals.ts`):
 complete today's Daily Tidy, earn 3 stars today, finish 2 levels today, snap 20 items
 today or earn a new room stamp today (rotation slides by date; same date ⇒ same goals,
