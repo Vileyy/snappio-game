@@ -1,12 +1,12 @@
 +++
 id = "TODO-041"
 title = "Simplify Home screen around a play-first hierarchy"
-status = "open"
+status = "wip"
 prio = "P5"
 bucket = "Architecture"
 area = "Home"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-22"
 updated = "2026-12-22"
 +++
