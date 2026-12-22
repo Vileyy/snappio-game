@@ -2,13 +2,14 @@
 
 # Snappio roadmap
 
-_Generated 2026-12-21 · 40 tasks: 3 open · 37 done_
+_Generated 2026-12-22 · 41 tasks: 4 open · 37 done_
 
-## Open (3)
+## Open (4)
 
 | ID       | Prio | Bucket       | Area          | Title                                                 |
 | -------- | ---- | ------------ | ------------- | ----------------------------------------------------- |
 | TODO-038 | P5   | Architecture | Gameplay      | Explain next-star goals on the completion modal       |
+| TODO-041 | P5   | Architecture | Home          | Simplify Home screen around a play-first hierarchy    |
 | TODO-039 | P4   | Architecture | Gameplay      | Persist Zen Endless personal best and show it on Home |
 | TODO-040 | P4   | Architecture | Accessibility | Add optional Gentle Snap tolerance assist setting     |
 
