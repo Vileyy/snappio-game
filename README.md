@@ -11,6 +11,8 @@ up to three stars.
   Weekly and Challenge trays add extras you must leave out
 - **Daily Tidy**: a date-seeded tray every day with a streak (offline)
 - **Relaxed Mode**: optional toggle removes the countdown (off by default)
+- **Gentle Snap**: optional wider drop tolerance for story Normal/Relaxed play (off by
+  default; ignored in Challenge, Daily Tidy, Weekly Challenge and Zen Endless)
 - **Tidy Album**: earn a stamp for each of the 23 rooms (completing its 3 levels)
 - **Backup**: export/import progress + settings as versioned JSON (offline)
 - **Order-twist levels** (4 across different rooms): snap items in numbered sequence

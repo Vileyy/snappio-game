@@ -179,10 +179,29 @@ describe('settings codec', () => {
       version: SETTINGS_VERSION,
       relaxedMode: false,
       challengeMode: false,
+      gentleSnap: false,
       relaxedNudgeSeen: false,
       language: 'system',
       musicTrack: 'auto',
     });
+  });
+
+  test('round-trips gentleSnap and defaults legacy/corrupt values to off', () => {
+    const on = { ...DEFAULT_SETTINGS, gentleSnap: true };
+    expect(parseSettings(serializeSettings(on)).gentleSnap).toBe(true);
+    const legacy = { ...DEFAULT_SETTINGS } as Partial<typeof DEFAULT_SETTINGS>;
+    delete legacy.gentleSnap;
+    expect(parseSettings(JSON.stringify(legacy)).gentleSnap).toBe(false);
+    expect(
+      parseSettings(JSON.stringify({ version: 3, relaxedMode: true }))
+        .gentleSnap,
+    ).toBe(false);
+    for (const gentleSnap of ['yes', 1, null, []]) {
+      expect(
+        parseSettings(JSON.stringify({ ...DEFAULT_SETTINGS, gentleSnap }))
+          .gentleSnap,
+      ).toBe(false);
+    }
   });
 
   test('migrates v2 settings with a fresh, unshown nudge flag', () => {

@@ -102,6 +102,10 @@ export const en = {
   'settings.challengeSubtitle':
     'Tighter snap, 25% shorter timer and 2 hints per level — forces Relaxed Mode off',
   'settings.challengeA11y': 'Challenge mode',
+  'settings.gentleSnapTitle': 'Gentle Snap',
+  'settings.gentleSnapSubtitle':
+    'Wider drop tolerance in story Normal and Relaxed modes · not in Challenge, Daily, Weekly or Endless',
+  'settings.gentleSnapA11y': 'Gentle Snap, wider drop tolerance',
   'game.challengeBadge': 'CHALLENGE',
   'game.challengeEndNote':
     'Challenge run saved separately. Normal progress is unchanged — replay or finish levels in Normal to unlock more.',
