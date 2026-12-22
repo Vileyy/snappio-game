@@ -1,14 +1,14 @@
 +++
 id = "TODO-039"
 title = "Persist Zen Endless personal best and show it on Home"
-status = "open"
+status = "wip"
 prio = "P4"
 bucket = "Architecture"
 area = "Gameplay"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-20"
-updated = "2026-12-20"
+updated = "2026-12-22"
 +++
 # TODO-039 · Persist Zen Endless personal best and show it on Home
 

@@ -2,14 +2,19 @@
 
 # Snappio roadmap
 
-_Generated 2026-12-22 · 41 tasks: 2 open · 39 done_
+_Generated 2026-12-22 · 41 tasks: 1 in progress · 1 open · 39 done_
 
-## Open (2)
+## In progress (1)
 
-| ID       | Prio | Bucket       | Area          | Title                                                 |
-| -------- | ---- | ------------ | ------------- | ----------------------------------------------------- |
-| TODO-039 | P4   | Architecture | Gameplay      | Persist Zen Endless personal best and show it on Home |
-| TODO-040 | P4   | Architecture | Accessibility | Add optional Gentle Snap tolerance assist setting     |
+| ID       | Prio | Bucket       | Title                                                 | Agent  | Since      |
+| -------- | ---- | ------------ | ----------------------------------------------------- | ------ | ---------- |
+| TODO-039 | P4   | Architecture | Persist Zen Endless personal best and show it on Home | Vileyy | 2026-12-22 |
+
+## Open (1)
+
+| ID       | Prio | Bucket       | Area          | Title                                             |
+| -------- | ---- | ------------ | ------------- | ------------------------------------------------- |
+| TODO-040 | P4   | Architecture | Accessibility | Add optional Gentle Snap tolerance assist setting |
 
 ## Done (39)
 
