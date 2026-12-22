@@ -392,7 +392,9 @@ as **Dresser Top** (vanity/accessory props from the available pack).
 | Minimum score | 50 per object |
 
 Stars: ★★★ = 0 hints and 0 mistakes · ★★ = 0 hints with ≤1 mistake, or ≤1 hint with
-0 mistakes · ★ = completed otherwise. Time is a pass/fail deadline rather than a star
+0 mistakes · ★ = completed otherwise. The completion modal always shows a calm one-line
+next-star goal (keep-perfect on ★★★, skip hints or avoid mistakes on ★★, avoid both on ★),
+derived from the same thresholds. Time is a pass/fail deadline rather than a star
 component. Only the best stars, score, fewest moves and fastest time per level are kept;
 `timesPlayed` increments on every completion (a timed-out attempt saves nothing).
 

@@ -287,6 +287,10 @@ export const vi: TranslationDictionary = {
   'game.moves': 'Lượt kéo',
   'game.time': 'Thời gian',
   'game.hints': 'Gợi ý',
+  'game.starTip.perfect': 'Hoàn hảo — giữ phong độ này nhé!',
+  'game.starTip.avoidHints': 'Lần sau bỏ qua gợi ý để nhận 3 sao nhé.',
+  'game.starTip.avoidMistakes': 'Lần sau tránh xếp nhầm để nhận 3 sao nhé.',
+  'game.starTip.avoidBoth': 'Tránh dùng gợi ý và xếp nhầm để nhận thêm sao.',
   'game.nextLevel': 'Màn tiếp theo',
   'game.finishedAll':
     'Bạn đã chinh phục mọi màn của SNAPPIO! Chơi lại bất kỳ màn nào để lấy thêm sao.',

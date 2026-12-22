@@ -18,6 +18,7 @@ import {
   objectIdForIndex,
   remainingCount,
   requestHint,
+  starTip,
   starsForRun,
   targetIdForIndex,
   type GameSessionState,
@@ -347,6 +348,73 @@ describe('scoring', () => {
       level,
     );
     expect(result.score).toBe(level.items.length * 50);
+  });
+});
+
+describe('star tip', () => {
+  test('names the single issue on 2 stars and both issues on 1 star', () => {
+    expect(starTip(0, 0)).toEqual({
+      stars: 3,
+      key: 'game.starTip.perfect',
+      avoidHints: false,
+      avoidMistakes: false,
+    });
+    expect(starTip(0, 1)).toEqual({
+      stars: 2,
+      key: 'game.starTip.avoidMistakes',
+      avoidHints: false,
+      avoidMistakes: true,
+    });
+    expect(starTip(1, 0)).toEqual({
+      stars: 2,
+      key: 'game.starTip.avoidHints',
+      avoidHints: true,
+      avoidMistakes: false,
+    });
+    for (const [hints, mistakes] of [
+      [1, 1],
+      [2, 0],
+      [0, 2],
+      [3, 3],
+    ]) {
+      expect(starTip(hints, mistakes)).toEqual({
+        stars: 1,
+        key: 'game.starTip.avoidBoth',
+        avoidHints: true,
+        avoidMistakes: true,
+      });
+    }
+  });
+
+  test('sanitizes negative, fractional and non-finite inputs', () => {
+    expect(starTip(-2, -5).key).toBe('game.starTip.perfect');
+    expect(starTip(Number.NaN, Number.POSITIVE_INFINITY).key).toBe(
+      'game.starTip.perfect',
+    );
+    expect(starTip(Number.NEGATIVE_INFINITY, 2).key).toBe(
+      'game.starTip.avoidBoth',
+    );
+    expect(starTip(0.9, 0).stars).toBe(3);
+    expect(starTip(1.9, 0).key).toBe('game.starTip.avoidHints');
+    expect(starTip(0, 1.9).key).toBe('game.starTip.avoidMistakes');
+  });
+
+  test('every hint/mistake band agrees with starsForRun and a reachable higher band', () => {
+    for (let hints = 0; hints <= 3; hints++) {
+      for (let mistakes = 0; mistakes <= 3; mistakes++) {
+        const tip = starTip(hints, mistakes);
+        expect(tip.stars).toBe(starsForRun(hints, mistakes));
+        const nextHints = tip.avoidHints ? 0 : hints;
+        const nextMistakes = tip.avoidMistakes ? 0 : mistakes;
+        const nextStars = starsForRun(nextHints, nextMistakes);
+        if (tip.stars === 3) {
+          expect(tip.avoidHints || tip.avoidMistakes).toBe(false);
+          expect(nextStars).toBe(3);
+        } else {
+          expect(nextStars).toBeGreaterThan(tip.stars);
+        }
+      }
+    }
   });
 });
 

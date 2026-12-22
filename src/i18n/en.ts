@@ -286,6 +286,10 @@ export const en = {
   'game.moves': 'Moves',
   'game.time': 'Time',
   'game.hints': 'Hints',
+  'game.starTip.perfect': 'Perfect run — keep it flawless!',
+  'game.starTip.avoidHints': 'Skip the hints next time for 3 stars.',
+  'game.starTip.avoidMistakes': 'Avoid mistakes next time for 3 stars.',
+  'game.starTip.avoidBoth': 'Avoid hints and mistakes to earn more stars.',
   'game.nextLevel': 'Next Level',
   'game.finishedAll':
     'You finished every SNAPPIO level! Replay any level to earn more stars.',
