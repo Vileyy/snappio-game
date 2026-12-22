@@ -69,6 +69,47 @@ describe('progress codec', () => {
     expect(parsed.levels['3']).toBeUndefined();
   });
 
+  test('round-trips endlessBest and drops missing/corrupt best data', () => {
+    const progress = {
+      version: PROGRESS_VERSION,
+      levels: { '1': validLevel },
+      tutorialSeen: true,
+      endlessBest: { traysCleared: 3, totalScore: 1240, totalStars: 8 },
+    };
+    const parsed = parseProgress(serializeProgress(progress));
+    expect(parsed.endlessBest).toEqual(progress.endlessBest);
+    expect(parsed.levels).toEqual(progress.levels);
+
+    const legacy = parseProgress(
+      JSON.stringify({
+        version: PROGRESS_VERSION,
+        levels: { '1': validLevel },
+      }),
+    );
+    expect(legacy.endlessBest).toBeUndefined();
+
+    for (const endlessBest of [
+      null,
+      'best',
+      [],
+      { traysCleared: 0, totalScore: 0, totalStars: 0 },
+      { traysCleared: 2, totalScore: -1, totalStars: 4 },
+      { traysCleared: 2, totalScore: 50, totalStars: Number.NaN },
+      { traysCleared: Number.POSITIVE_INFINITY, totalScore: 50, totalStars: 1 },
+      { traysCleared: 2, totalScore: '50', totalStars: 1 },
+      { traysCleared: 2, totalScore: 50 },
+    ]) {
+      const raw = parseProgress(
+        JSON.stringify({
+          version: PROGRESS_VERSION,
+          levels: { '1': validLevel },
+          endlessBest,
+        }),
+      );
+      expect(raw.endlessBest).toBeUndefined();
+    }
+  });
+
   test('respects the total level count', () => {
     const raw = JSON.stringify({
       version: PROGRESS_VERSION,

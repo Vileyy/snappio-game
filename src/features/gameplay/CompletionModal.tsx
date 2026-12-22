@@ -23,6 +23,8 @@ export interface CompletionModalProps {
   challenge?: boolean;
   /** Achievements newly unlocked by this completion (ids). */
   newAchievements?: string[];
+  /** True when this Endless tray beat the saved personal best. */
+  newBest?: boolean;
   /** Optional speed medal earned for this run's time. */
   medal?: MedalId | null;
   hasNext: boolean;
@@ -50,6 +52,7 @@ export function CompletionModal({
   themeName,
   challenge = false,
   newAchievements = [],
+  newBest = false,
   medal = null,
   hasNext,
   titleOverride,
@@ -201,6 +204,18 @@ export function CompletionModal({
           <Stat label={t('game.time')} value={formatTime(result.timeMs)} />
           <Stat label={t('game.hints')} value={String(result.hintsUsed)} />
         </View>
+
+        {newBest && (
+          <View
+            accessible
+            accessibilityLabel={t('endless.newBest')}
+            style={styles.newBestPill}
+          >
+            <AppText variant="tiny" color={Palette.success}>
+              {t('endless.newBest')}
+            </AppText>
+          </View>
+        )}
 
         <View
           accessible
@@ -406,6 +421,14 @@ const styles = StyleSheet.create({
     backgroundColor: Palette.cream,
     borderRadius: 18,
     paddingVertical: 12,
+  },
+  newBestPill: {
+    marginTop: 2,
+    marginBottom: 2,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 999,
+    backgroundColor: Palette.mintSoft,
   },
   tipBox: {
     marginTop: 4,

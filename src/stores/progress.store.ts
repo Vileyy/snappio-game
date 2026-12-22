@@ -10,6 +10,7 @@ import { clearProgress, saveProgress } from '@/services/persistence/storage';
 import { selectPalette, selectSticker } from '@/game/unlockables';
 import { recordAchievementUnlocks } from '@/game/achievements';
 import { recordWeeklyCompletion } from '@/game/weekly';
+import { mergeEndlessBest, type EndlessRun } from '@/game/endless';
 import {
   ensureDailyGoals,
   recordDailyGoalLevel,
@@ -31,6 +32,7 @@ interface ProgressState {
   completeWeekly: (weekKey: string, tray: number) => ProgressData;
   recordDailyTidy: (dateKey: string) => ProgressData;
   syncDailyGoals: (dateKey: string, dailyDone: boolean) => ProgressData;
+  recordEndlessBest: (run: EndlessRun) => boolean;
   markTutorialSeen: () => void;
   setPalette: (id: string) => void;
   setSticker: (id: string) => void;
@@ -127,6 +129,22 @@ export const useProgressStore = create<ProgressState>((set, get) => ({
     if (next === current) return;
     set({ progress: next });
     void saveProgress(next);
+  },
+
+  recordEndlessBest: (run) => {
+    const prev = get().progress;
+    const before = prev.endlessBest;
+    const best = mergeEndlessBest(before, run);
+    const improved =
+      !before ||
+      best.traysCleared > before.traysCleared ||
+      best.totalScore > before.totalScore ||
+      best.totalStars > before.totalStars;
+    if (!improved) return false;
+    const next: ProgressData = { ...prev, endlessBest: best };
+    set({ progress: next });
+    void saveProgress(next);
+    return true;
   },
 
   replaceProgress: (progress) => {

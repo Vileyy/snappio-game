@@ -82,6 +82,7 @@ export default function HomeScreen() {
   const weeklyComplete = weeklyDone >= WEEKLY_TRAY_COUNT;
   const weeklyHasBadge = hasWeeklyBadge(progress, weekKey);
   const weeklyBadges = weeklyBadgeCount(progress);
+  const endlessBest = progress.endlessBest;
 
   useEffect(() => {
     audioManager.setMusicTrack('calm');
@@ -330,6 +331,29 @@ export default function HomeScreen() {
                   numberOfLines={2}
                 >
                   {t('endless.subtitle')}
+                </AppText>
+                <AppText
+                  variant="caption"
+                  color={endlessBest ? Palette.success : Palette.inkFaint}
+                  style={styles.modeSubtitle}
+                  numberOfLines={2}
+                  accessibilityLabel={
+                    endlessBest
+                      ? t('endless.bestA11y', {
+                          trays: endlessBest.traysCleared,
+                          score: endlessBest.totalScore,
+                          stars: endlessBest.totalStars,
+                        })
+                      : t('endless.noBest')
+                  }
+                >
+                  {endlessBest
+                    ? t('endless.best', {
+                        trays: endlessBest.traysCleared,
+                        score: endlessBest.totalScore,
+                        stars: endlessBest.totalStars,
+                      })
+                    : t('endless.noBest')}
                 </AppText>
               </View>
               <PrimaryButton

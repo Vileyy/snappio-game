@@ -39,7 +39,8 @@
    app auto-pauses, stops rendering and pauses music, and freezes the countdown.
 9. Home → **Tidy Album** opens the 23-room stamp collection (see below).
 10. Home → **Zen Endless** starts a no-timer run of procedurally generated trays
-    (see below); leaving the run discards it and never touches story progress.
+    (see below); leaving the run discards the current run but keeps the personal
+    best and never touches story progress.
 
 ## Controls
 
@@ -173,7 +174,7 @@ modal shows a Challenge badge/note.
 ### Zen Endless
 
 - Home's secondary modes card has a compact **Zen Endless** row (Play, "Start a calm
-  run") that opens `/game/endless`.
+  run") that opens `/game/endless` and shows your personal best or "No runs yet".
   Each run gets a random seed held in memory; pure `generateEndlessTray(seed, tray)`
   in `src/game/endless.ts` builds deterministic trays from the existing 23 themes,
   item pool and layout generator. Tray size ramps 5 → 6 → 7 → 8 items and stays at 8;
@@ -186,11 +187,16 @@ modal shows a Challenge badge/note.
   hints, mistakes, scoring, audio/haptics and Reduce Motion behave exactly like
   normal levels. The HUD title shows `Zen Endless · Tray N`.
 - Completing a tray shows a calm run summary ("Tray N Complete · theme · Run: X trays ·
-  Y pts") with **Next Tray** / Replay / Home. The run tracks `tray`, `traysCleared`,
-  `totalScore` and `totalStars` in memory only; **Next Tray** advances the same run.
-  Pause / Restart act on the current tray; backgrounding auto-pauses; Home or leaving
-  the screen discards the run.
-- Endless never writes story progress or Daily Tidy state, and adds no storage schema.
+  Y pts") with **Next Tray** / Replay / Home, plus a "New personal best!" cue only when
+  the saved best is beaten. The current run tracks `tray`, `traysCleared`,
+  `totalScore` and `totalStars` in memory; **Next Tray** advances the same run. Pause /
+  Restart act on the current tray; backgrounding auto-pauses; Home or leaving the screen
+  discards the current run.
+- The additive optional `endlessBest` field in `ProgressData` stores the best
+  `traysCleared`, `totalScore` and `totalStars` defensively (missing/corrupt data loads
+  as no best, legacy saves load unchanged, backup export/import round-trips it, Reset
+  Progress clears it). Endless never writes story progress or Daily Tidy state; no other
+  storage schema changes.
 
 ### Today's goals
 

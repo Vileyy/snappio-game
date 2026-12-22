@@ -31,6 +31,7 @@ function result(
 describe('unlocking and totals', () => {
   test('level 1 starts unlocked and levels unlock sequentially', () => {
     let progress = createDefaultProgress();
+    expect(progress.endlessBest).toBeUndefined();
     expect(isLevelUnlocked(progress, 1)).toBe(true);
     expect(isLevelUnlocked(progress, 2)).toBe(false);
     progress = recordLevelResult(progress, result(1));

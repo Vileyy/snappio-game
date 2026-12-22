@@ -313,6 +313,7 @@ function GameLevel({
   const [hintLabel, setHintLabel] = useState<string | null>(null);
   const [hintObjectId, setHintObjectId] = useState<string | null>(null);
   const [newAchievements, setNewAchievements] = useState<string[]>([]);
+  const [endlessNewBest, setEndlessNewBest] = useState(false);
 
   const [replayCount, setReplayCount] = useState(0);
 
@@ -347,8 +348,12 @@ function GameLevel({
     completionShownRef.current = true;
     const res = computeResult(sessionRef.current, effectiveLevel, Date.now());
     let unlocked: string[] = [];
-    if (isEndless) {
-      // Endless is run-only: never touch story or daily progress.
+    if (isEndless && endless) {
+      // Endless never touches story or daily progress, only its personal best.
+      const candidate = advanceEndlessRun(endless.run, res);
+      setEndlessNewBest(
+        useProgressStore.getState().recordEndlessBest(candidate),
+      );
     } else if (weekly)
       useProgressStore.getState().completeWeekly(weekly.weekKey, weekly.tray);
     else if (dailyKey) {
@@ -366,7 +371,7 @@ function GameLevel({
     setCompletionVisible(true);
     audioManager.playSfx('complete');
     haptics.success();
-  }, [effectiveLevel, dailyKey, isEndless, weekly, challengeMode]);
+  }, [effectiveLevel, dailyKey, isEndless, endless, weekly, challengeMode]);
 
   const openPause = useCallback(() => {
     if (pausedRef.current || completionShownRef.current || failedRef.current)
@@ -399,6 +404,7 @@ function GameLevel({
     setHintLabel(null);
     setHintObjectId(null);
     setNewAchievements([]);
+    setEndlessNewBest(false);
     setPlaced({});
     setHud({ placed: 0, total: level.items.length });
     pausedRef.current = false;
@@ -834,6 +840,7 @@ function GameLevel({
         level={level}
         challenge={challengeMode}
         newAchievements={newAchievements}
+        newBest={isEndless && endlessNewBest}
         medal={result ? speedMedal(result.timeMs, limitMs) : null}
         themeName={localizedThemeName}
         hasNext={

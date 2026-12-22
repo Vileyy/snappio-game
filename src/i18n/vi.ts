@@ -244,6 +244,10 @@ export const vi: TranslationDictionary = {
   'endless.title': 'Zen Endless',
   'endless.subtitle': 'Không đồng hồ · mỗi lượt một khay mới, 5–8 món',
   'endless.play': 'Bắt đầu lượt thư giãn',
+  'endless.best': 'Tốt nhất · {trays} khay · {score} điểm · ★ {stars}',
+  'endless.bestA11y': 'Kỷ lục cá nhân: {trays} khay, {score} điểm, {stars} sao',
+  'endless.noBest': 'Chưa có lượt chơi nào',
+  'endless.newBest': 'Kỷ lục cá nhân mới!',
   'endless.trayTitle': 'Zen Endless · Mâm {tray}',
   'endless.completeTitle': 'Hoàn thành mâm {tray}',
   'endless.completeSubtitle':

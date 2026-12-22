@@ -17,6 +17,7 @@ import {
   isStickerUnlocked,
 } from '@/game/unlockables';
 import type {
+  EndlessBest,
   LanguagePreference,
   MusicTrackPreference,
   LevelProgress,
@@ -73,6 +74,29 @@ function parseLevelProgress(raw: unknown): LevelProgress | null {
   };
   if (raw.noHintClear === true) parsed.noHintClear = true;
   return parsed;
+}
+
+function parseEndlessBest(raw: unknown): EndlessBest | undefined {
+  if (!isRecord(raw)) return undefined;
+  const { traysCleared, totalScore, totalStars } = raw;
+  if (
+    typeof traysCleared !== 'number' ||
+    !Number.isFinite(traysCleared) ||
+    traysCleared < 1 ||
+    typeof totalScore !== 'number' ||
+    !Number.isFinite(totalScore) ||
+    totalScore < 0 ||
+    typeof totalStars !== 'number' ||
+    !Number.isFinite(totalStars) ||
+    totalStars < 0
+  ) {
+    return undefined;
+  }
+  return {
+    traysCleared: Math.floor(traysCleared),
+    totalScore: Math.round(totalScore),
+    totalStars: Math.round(totalStars),
+  };
 }
 
 /**
@@ -172,6 +196,8 @@ export function parseProgress(
   if (weekly) parsedProgress.weekly = weekly;
   const dailyGoals = parseDailyGoalState(parsed.dailyGoals);
   if (dailyGoals) parsedProgress.dailyGoals = dailyGoals;
+  const endlessBest = parseEndlessBest(parsed.endlessBest);
+  if (endlessBest) parsedProgress.endlessBest = endlessBest;
   // Challenge records are optional/additive; keep only valid entries on unlocked
   // story levels so corrupted data cannot leak or corrupt Normal progress.
   const challengeRaw = parsed.challengeLevels;
