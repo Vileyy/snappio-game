@@ -1,12 +1,12 @@
 +++
 id = "TODO-040"
 title = "Add optional Gentle Snap tolerance assist setting"
-status = "wip"
+status = "done"
 prio = "P4"
 bucket = "Architecture"
 area = "Accessibility"
 agent = "Vileyy"
-commit = "WIP"
+commit = "4e5869c"
 created = "2026-12-20"
 updated = "2026-12-22"
 +++
@@ -24,22 +24,22 @@ or timer rules.
 
 ## Acceptance criteria
 
-- [ ] **AC-1 —** Add an additive `SettingsData` flag (e.g. `gentleSnap?: boolean`,
+- [x] **AC-1 —** Add an additive `SettingsData` flag (e.g. `gentleSnap?: boolean`,
       default `false`) parsed defensively in `codec.ts` so existing settings load
       unchanged; Settings → Play gets a toggle using the existing `ToggleSwitch`
       with EN + VI labels, helper text and accessibility label.
-- [ ] **AC-2 —** A pure helper derives effective tolerance from level tolerance
+- [x] **AC-2 —** A pure helper derives effective tolerance from level tolerance
       + assist (e.g. ×1.25, clamped to a safe cap) and is used consistently by
       engine drop validation (`evaluateDrop`/`applyDrop`) and FlatBoard drag
       proximity/tolerance (`dragProximity`, passed tolerance); accuracy stays
       computed against the effective tolerance. Assist applies only to story
       Normal/Relaxed play; Challenge, Daily, Weekly and Endless ignore it
       (documented and tested).
-- [ ] **AC-3 —** Unit tests cover effective tolerance (assist off unchanged,
+- [x] **AC-3 —** Unit tests cover effective tolerance (assist off unchanged,
       multiplier/cap, invalid values), accept/reject boundary drops with and
       without assist, FlatBoard proximity parity, settings codec back-compat,
       and mode exclusions (no assist in Challenge/Daily/Weekly/Endless).
-- [ ] **AC-4 —** `GAME_DESIGN.md` + `README.md` settings docs describe the
+- [x] **AC-4 —** `GAME_DESIGN.md` + `README.md` settings docs describe the
       assist and exclusions; gates pass (`format:check`, `typecheck`, `lint`,
       `test` with coverage on changed modules, `test:roadmap`, `test:workflow`,
       `todo check`); device QA toggles it and plays one late tight-tolerance

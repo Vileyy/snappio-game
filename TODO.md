@@ -2,15 +2,9 @@
 
 # Snappio roadmap
 
-_Generated 2026-12-22 · 41 tasks: 1 in progress · 0 open · 40 done_
+_Generated 2026-12-22 · 41 tasks: 0 open · 41 done_
 
-## In progress (1)
-
-| ID       | Prio | Bucket       | Title                                             | Agent  | Since      |
-| -------- | ---- | ------------ | ------------------------------------------------- | ------ | ---------- |
-| TODO-040 | P4   | Architecture | Add optional Gentle Snap tolerance assist setting | Vileyy | 2026-12-22 |
-
-## Done (40)
+## Done (41)
 
 | ID       | Prio | Bucket       | Title                                                                               | Commit  |
 | -------- | ---- | ------------ | ----------------------------------------------------------------------------------- | ------- |
@@ -51,6 +45,7 @@ _Generated 2026-12-22 · 41 tasks: 1 in progress · 0 open · 40 done_
 | TODO-034 | P4   | Architecture | Add a weekly seeded challenge with a short-term goal and badge                      | 8822cbc |
 | TODO-035 | P4   | Architecture | Add daily goals derived from Daily Tidy and Album progress                          | cdfe04b |
 | TODO-039 | P4   | Architecture | Persist Zen Endless personal best and show it on Home                               | adc40b6 |
+| TODO-040 | P4   | Architecture | Add optional Gentle Snap tolerance assist setting                                   | 4e5869c |
 | TODO-014 | P3   | Architecture | Expand with new themed level packs beyond 60                                        | df36fe6 |
 | TODO-024 | P3   | Architecture | Add achievements and play-stats derived from progress                               | 44e96f0 |
 | TODO-030 | P3   | Architecture | Add time-attack speed medals and escalating Daily/Endless difficulty                | 35d79e3 |
