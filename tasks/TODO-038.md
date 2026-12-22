@@ -1,12 +1,12 @@
 +++
 id = "TODO-038"
 title = "Explain next-star goals on the completion modal"
-status = "wip"
+status = "done"
 prio = "P5"
 bucket = "Architecture"
 area = "Gameplay"
 agent = "Vileyy"
-commit = "WIP"
+commit = "534ccb7"
 created = "2026-12-20"
 updated = "2026-12-22"
 +++
@@ -24,22 +24,22 @@ modal closes that loop for every mode that uses it.
 
 ## Acceptance criteria
 
-- [ ] **AC-1 —** Add a pure helper (e.g. `starTip`/`nextStarHint` in
+- [x] **AC-1 —** Add a pure helper (e.g. `starTip`/`nextStarHint` in
       `src/game/engine/session.ts`) returning a structured tip for any result:
       3★ = keep-perfect tone, 2★ = name the single issue (avoid hints or avoid
       mistakes), 1★ = both issues. Sanitize negative/non-finite inputs and cover
       every branch + all star bands in unit tests; the tip must always agree
       with `starsForRun`.
-- [ ] **AC-2 —** `CompletionModal` renders the tip for story, Daily, Weekly,
+- [x] **AC-2 —** `CompletionModal` renders the tip for story, Daily, Weekly,
       Endless and Challenge completions with existing design tokens and
       typography, a calm (non-warning) tone on 3★, an accessibility label, no
       extra animation requirement (Reduce Motion safe), and EN + VI strings
       with matching keys.
-- [ ] **AC-3 —** The tip never contradicts scoring/stars: a table-driven test
+- [x] **AC-3 —** The tip never contradicts scoring/stars: a table-driven test
       enumerates hints 0–3 × mistakes 0–3 and checks that following the tip
       reaches a higher star band where one is reachable (except 3★);
       `GAME_DESIGN.md` star section mentions the in-modal goal.
-- [ ] **AC-4 —** Gates pass (`bun run format:check`, `typecheck`, `lint`, `test`
+- [x] **AC-4 —** Gates pass (`bun run format:check`, `typecheck`, `lint`, `test`
       with coverage on changed pure modules, `test:roadmap`, `test:workflow`,
       `todo check`); device QA checks 1★, 2★ and 3★ completion modals in EN and
       VI without text overflow.
