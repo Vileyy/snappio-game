@@ -8,6 +8,7 @@ import { PrimaryButton } from '@/components/common/PrimaryButton';
 import { Palette, Spacing } from '@/constants/theme';
 import { achievementTitleKey } from '@/i18n/achievements';
 import type { MedalId } from '@/game/medals';
+import { starTip } from '@/game/engine/session';
 import { useT } from '@/i18n/useTranslation';
 import { audioManager } from '@/services/audio/audio-manager';
 import { useMotionPlan } from '@/services/motion';
@@ -122,6 +123,7 @@ export function CompletionModal({
   }
 
   const perfect = result.stars === 3;
+  const tip = starTip(result.hintsUsed, result.mistakes);
 
   return (
     <ModalCard
@@ -198,6 +200,20 @@ export function CompletionModal({
           <Stat label={t('game.moves')} value={String(result.moves)} />
           <Stat label={t('game.time')} value={formatTime(result.timeMs)} />
           <Stat label={t('game.hints')} value={String(result.hintsUsed)} />
+        </View>
+
+        <View
+          accessible
+          accessibilityLabel={t(tip.key)}
+          style={[styles.tipBox, perfect && styles.tipBoxPerfect]}
+        >
+          <AppText
+            variant="caption"
+            color={perfect ? Palette.success : Palette.inkSoft}
+            style={styles.tipText}
+          >
+            {t(tip.key)}
+          </AppText>
         </View>
 
         {medal && (
@@ -386,11 +402,22 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     width: '100%',
     marginTop: Spacing.lg,
-    marginBottom: Spacing.lg,
+    marginBottom: Spacing.sm,
     backgroundColor: Palette.cream,
     borderRadius: 18,
     paddingVertical: 12,
   },
+  tipBox: {
+    marginTop: 4,
+    marginBottom: Spacing.sm,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 12,
+    backgroundColor: Palette.cream,
+    maxWidth: '100%',
+  },
+  tipBoxPerfect: { backgroundColor: Palette.mintSoft },
+  tipText: { textAlign: 'center', fontWeight: '600', lineHeight: 17 },
   stat: { flex: 1, alignItems: 'center' },
   full: { width: '100%' },
   finishedBox: { paddingVertical: 10, paddingHorizontal: 6 },

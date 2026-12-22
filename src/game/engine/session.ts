@@ -383,6 +383,59 @@ export function starsForRun(hintsUsed: number, mistakes: number): number {
   return 1;
 }
 
+export type StarTipKey =
+  | 'game.starTip.perfect'
+  | 'game.starTip.avoidHints'
+  | 'game.starTip.avoidMistakes'
+  | 'game.starTip.avoidBoth';
+
+export interface StarTip {
+  stars: number;
+  key: StarTipKey;
+  avoidHints: boolean;
+  avoidMistakes: boolean;
+}
+
+function sanitizeCount(value: number): number {
+  return Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
+}
+
+/** One actionable next-star goal derived from the same thresholds as starsForRun. */
+export function starTip(hintsUsed: number, mistakes: number): StarTip {
+  const hints = sanitizeCount(hintsUsed);
+  const errors = sanitizeCount(mistakes);
+  const stars = starsForRun(hints, errors);
+  if (stars === 3) {
+    return {
+      stars,
+      key: 'game.starTip.perfect',
+      avoidHints: false,
+      avoidMistakes: false,
+    };
+  }
+  if (stars === 2) {
+    return hints === 0
+      ? {
+          stars,
+          key: 'game.starTip.avoidMistakes',
+          avoidHints: false,
+          avoidMistakes: true,
+        }
+      : {
+          stars,
+          key: 'game.starTip.avoidHints',
+          avoidHints: true,
+          avoidMistakes: false,
+        };
+  }
+  return {
+    stars,
+    key: 'game.starTip.avoidBoth',
+    avoidHints: true,
+    avoidMistakes: true,
+  };
+}
+
 /** Final 1–3 star scoring (completion only; timed-out sessions never score). */
 export function computeResult(
   state: GameSessionState,
