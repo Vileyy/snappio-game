@@ -74,7 +74,7 @@ export function PrimaryButton({
     }).start();
   };
 
-  const height = size === 'lg' ? 62 : size === 'md' ? 52 : 42;
+  const height = size === 'lg' ? 62 : size === 'md' ? 52 : 44;
   const paddingH = size === 'lg' ? 24 : size === 'md' ? 14 : 14;
   const fontSizeStyle =
     size === 'lg'

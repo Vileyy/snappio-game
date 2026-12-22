@@ -82,6 +82,34 @@ describe('i18n dictionary', () => {
     ).toContain('3/6');
   });
 
+  test('Home keeps its mode, goal and nav copy in EN and VI', () => {
+    const keys = [
+      'home.progressTitle',
+      'home.playLevel',
+      'home.playAgain',
+      'daily.title',
+      'daily.play',
+      'daily.replay',
+      'daily.hardToggle',
+      'daily.hardA11y',
+      'weekly.title',
+      'weekly.play',
+      'weekly.replay',
+      'endless.title',
+      'endless.play',
+      'goals.title',
+      'goals.a11y',
+      'home.navLevels',
+      'home.navAlbum',
+      'home.navAchievements',
+      'home.settings',
+    ] as const;
+    for (const key of keys) {
+      expect(en[key].trim().length).toBeGreaterThan(0);
+      expect(vi[key].trim().length).toBeGreaterThan(0);
+    }
+  });
+
   test('every level item label has a Vietnamese translation', () => {
     const labels = new Set(
       LEVELS.flatMap((level) => [
