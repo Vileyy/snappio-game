@@ -1,14 +1,14 @@
 +++
 id = "TODO-038"
 title = "Explain next-star goals on the completion modal"
-status = "open"
+status = "wip"
 prio = "P5"
 bucket = "Architecture"
 area = "Gameplay"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-20"
-updated = "2026-12-20"
+updated = "2026-12-22"
 +++
 # TODO-038 · Explain next-star goals on the completion modal
 
