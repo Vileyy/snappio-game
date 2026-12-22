@@ -35,6 +35,7 @@ const settings = {
   musicEnabled: false,
   musicVolume: 0.35,
   relaxedMode: true,
+  gentleSnap: true,
   language: 'vi' as const,
 };
 
@@ -126,6 +127,7 @@ describe('progress backup', () => {
     expect(result.snapshot.settings.musicVolume).toBe(1);
     expect(result.snapshot.settings.sfxVolume).toBe(0);
     expect(result.snapshot.settings.relaxedMode).toBe(false);
+    expect(result.snapshot.settings.gentleSnap).toBe(false);
     expect(result.snapshot.settings.relaxedNudgeSeen).toBe(false);
     expect(result.snapshot.settings.language).toBe('system');
   });

@@ -20,6 +20,7 @@ interface SettingsState extends SettingsData {
   setHapticsEnabled: (value: boolean) => void;
   setRelaxedMode: (value: boolean) => void;
   setChallengeMode: (value: boolean) => void;
+  setGentleSnap: (value: boolean) => void;
   setRelaxedNudgeSeen: (value: boolean) => void;
   setLanguage: (value: LanguagePreference) => void;
   resetSettings: () => void;
@@ -41,6 +42,7 @@ function pickData(state: SettingsState): SettingsData {
     hapticsEnabled: state.hapticsEnabled,
     relaxedMode: state.relaxedMode,
     challengeMode: state.challengeMode,
+    gentleSnap: state.gentleSnap === true,
     relaxedNudgeSeen: state.relaxedNudgeSeen,
     language: state.language,
   };
@@ -81,6 +83,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
       challengeMode: value,
       ...(value ? { relaxedMode: false } : null),
     }),
+  setGentleSnap: (value) => commit(set, get, { gentleSnap: value }),
   setRelaxedNudgeSeen: (value) => commit(set, get, { relaxedNudgeSeen: value }),
   setLanguage: (value) => {
     set({ language: value });

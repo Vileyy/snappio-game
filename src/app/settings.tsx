@@ -113,6 +113,7 @@ export default function SettingsScreen() {
     hapticsEnabled: settings.hapticsEnabled,
     relaxedMode: settings.relaxedMode,
     challengeMode: settings.challengeMode,
+    gentleSnap: settings.gentleSnap === true,
     relaxedNudgeSeen: settings.relaxedNudgeSeen,
     language: settings.language,
   });
@@ -246,6 +247,21 @@ export default function SettingsScreen() {
                 onValueChange={settings.setChallengeMode}
                 accent={Palette.coral}
                 accessibilityLabel={t('settings.challengeA11y')}
+              />
+            </SettingRow>
+            <View style={styles.divider} />
+            <SettingRow
+              glyph="◎"
+              glyphColor={Palette.lavender}
+              glyphBg={Palette.lavenderSoft}
+              title={t('settings.gentleSnapTitle')}
+              subtitle={t('settings.gentleSnapSubtitle')}
+            >
+              <ToggleSwitch
+                value={settings.gentleSnap === true}
+                onValueChange={settings.setGentleSnap}
+                accent={Palette.lavender}
+                accessibilityLabel={t('settings.gentleSnapA11y')}
               />
             </SettingRow>
           </View>

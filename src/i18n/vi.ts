@@ -105,6 +105,10 @@ export const vi: TranslationDictionary = {
   'settings.challengeSubtitle':
     'Snap chặt hơn, đồng hồ ngắn hơn 25% và 2 gợi ý mỗi màn — tự tắt Chế độ thư giãn',
   'settings.challengeA11y': 'Chế độ thử thách',
+  'settings.gentleSnapTitle': 'Snap nhẹ nhàng',
+  'settings.gentleSnapSubtitle':
+    'Nới biên độ thả ở chế độ thường và Thư giãn của cốt truyện · không áp dụng cho Thử thách, Dọn mỗi ngày, Thử thách tuần hoặc Zen Endless',
+  'settings.gentleSnapA11y': 'Snap nhẹ nhàng, nới biên độ thả',
   'game.challengeBadge': 'THỬ THÁCH',
   'game.challengeEndNote':
     'Lượt Thử thách được lưu riêng. Tiến độ Thường không đổi — chơi lại hoặc hoàn thành màn ở chế độ Thường để mở thêm.',

@@ -42,6 +42,17 @@
     (see below); leaving the run discards the current run but keeps the personal
     best and never touches story progress.
 
+### Gentle Snap (accessibility assist)
+
+Settings → Play has an opt-in **Gentle Snap** toggle (off by default, persisted as
+`gentleSnap`; pending saves migrate with it off). While on, story play in Normal or
+Relaxed mode widens the effective drop tolerance by ×1.25, rounded to 2 decimals and
+capped at 0.78 (`effectiveTolerance`/`withToleranceForRun` in `src/game/tolerance.ts`).
+The effective tolerance is shared by engine drop validation and `FlatBoard` proximity
+feedback, and snap accuracy is computed against it. Scoring, stars, hints, countdown and
+level curves are unchanged. Challenge mode, Daily Tidy, Weekly Challenge and Zen Endless
+ignore the assist entirely; turning it off restores the exact existing tolerances.
+
 ## Controls
 
 - One-finger drag; multi-touch cancels the drag safely.
@@ -425,7 +436,8 @@ auto-complete objects.
 - Saved: per-level completed, stars, best score, best moves, best time, times played;
   total stars shown on Home, Levels and Settings.
 - Settings: music on/off + volume, SFX on/off + volume, haptics on/off, Relaxed Mode,
-  Relaxed nudge seen flag, language (`system` / `en` / `vi`) — v3 payload. v1 saves
+  Challenge mode, Gentle Snap, Relaxed nudge seen flag, language (`system` / `en` / `vi`).
+  `gentleSnap` is additive and defaults off for legacy saves. v1 saves
   migrate with `relaxedMode: false`, language `system` and the nudge unshown; v2 saves
   gain `relaxedNudgeSeen: false`. Reset Progress requires confirmation and keeps
   settings.

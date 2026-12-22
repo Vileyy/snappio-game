@@ -164,6 +164,8 @@ export interface SettingsData {
   relaxedMode: boolean;
   /** Opt-in Challenge mode; mutually exclusive with Relaxed Mode. */
   challengeMode: boolean;
+  /** Opt-in Gentle Snap tolerance assist for story Normal/Relaxed play. */
+  gentleSnap?: boolean;
   /** True once the one-time post-Time's-Up Relaxed Mode nudge has been shown. */
   relaxedNudgeSeen: boolean;
   language: LanguagePreference;

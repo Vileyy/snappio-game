@@ -43,6 +43,7 @@ export const DEFAULT_SETTINGS: SettingsData = {
   hapticsEnabled: true,
   relaxedMode: false,
   challengeMode: false,
+  gentleSnap: false,
   relaxedNudgeSeen: false,
   language: 'system',
 };
@@ -280,6 +281,10 @@ export function parseSettings(raw: string | null | undefined): SettingsData {
         : DEFAULT_SETTINGS.hapticsEnabled,
     relaxedMode: challengeMode ? false : relaxedMode,
     challengeMode,
+    gentleSnap:
+      typeof parsed.gentleSnap === 'boolean'
+        ? parsed.gentleSnap
+        : (DEFAULT_SETTINGS.gentleSnap ?? false),
     relaxedNudgeSeen:
       typeof parsed.relaxedNudgeSeen === 'boolean'
         ? parsed.relaxedNudgeSeen

@@ -61,6 +61,7 @@ import {
   levelForMode,
 } from '@/game/challenge';
 import { resolveTrayPalette } from '@/game/unlockables';
+import { withToleranceForRun, type RunMode } from '@/game/tolerance';
 import { getThemeAudio } from '@/game/levels/themeAudio';
 import { FlatBoard } from '@/features/gameplay/FlatBoard';
 import { CompletionModal } from '@/features/gameplay/CompletionModal';
@@ -261,6 +262,7 @@ function GameLevel({
   const tutorialSeen = progress.tutorialSeen === true;
   const relaxedMode = useSettingsStore((s) => s.relaxedMode);
   const challengeMode = useSettingsStore((s) => s.challengeMode);
+  const gentleSnap = useSettingsStore((s) => s.gentleSnap === true);
   const relaxedNudgeSeen = useSettingsStore((s) => s.relaxedNudgeSeen);
   const setRelaxedMode = useSettingsStore((s) => s.setRelaxedMode);
   const setRelaxedNudgeSeen = useSettingsStore((s) => s.setRelaxedNudgeSeen);
@@ -272,9 +274,23 @@ function GameLevel({
   const ordered = isOrderTwist(level);
   const reverse = isReverseTwist(level);
   const themeAudio = getThemeAudio(level.theme);
+  const runMode: RunMode = isEndless
+    ? 'endless'
+    : isDaily
+      ? 'daily'
+      : isWeekly
+        ? 'weekly'
+        : challengeMode
+          ? 'challenge'
+          : 'story';
   const effectiveLevel = useMemo(
-    () => levelForMode(level, challengeMode),
-    [level, challengeMode],
+    () =>
+      withToleranceForRun(
+        levelForMode(level, challengeMode),
+        runMode,
+        gentleSnap,
+      ),
+    [level, challengeMode, runMode, gentleSnap],
   );
   const layout = useMemo(
     () => generateLevelLayout(effectiveLevel),
