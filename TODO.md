@@ -2,7 +2,14 @@
 
 # Snappio roadmap
 
-_Generated 2026-12-22 · 41 tasks: 0 open · 41 done_
+_Generated 2026-12-22 · 43 tasks: 2 open · 41 done_
+
+## Open (2)
+
+| ID       | Prio | Bucket      | Area       | Title                                                        |
+| -------- | ---- | ----------- | ---------- | ------------------------------------------------------------ |
+| TODO-042 | P5   | Performance | Device/UI  | Profile and reduce UI lag on Android devices                 |
+| TODO-043 | P4   | Docs        | TESTING.md | Sync TESTING.md test inventory and counts with current suite |
 
 ## Done (41)
 
