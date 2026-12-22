@@ -1,12 +1,12 @@
 +++
 id = "TODO-039"
 title = "Persist Zen Endless personal best and show it on Home"
-status = "wip"
+status = "done"
 prio = "P4"
 bucket = "Architecture"
 area = "Gameplay"
 agent = "Vileyy"
-commit = "WIP"
+commit = "adc40b6"
 created = "2026-12-20"
 updated = "2026-12-22"
 +++
@@ -23,20 +23,20 @@ Home Endless row and completion summary gives the mode a long-term goal.
 
 ## Acceptance criteria
 
-- [ ] **AC-1 —** Add a pure record helper (e.g. `mergeEndlessBest(best, run)`)
+- [x] **AC-1 —** Add a pure record helper (e.g. `mergeEndlessBest(best, run)`)
       that computes personal bests (trays cleared, score, stars) monotonically:
       first run, improvement, worse run and ties keep the best; non-finite or
       negative inputs are sanitized. Unit tests cover every branch.
-- [ ] **AC-2 —** Persist the best as an optional additive `ProgressData` field
+- [x] **AC-2 —** Persist the best as an optional additive `ProgressData` field
       (e.g. `endlessBest`) decoded defensively in
       `src/services/persistence/codec.ts`: missing/corrupt data yields no best,
       legacy saves load unchanged, Reset Progress clears it, and backup
       export/import round-trips it. Update the related codec/backup tests.
-- [ ] **AC-3 —** Home's Endless row shows the best (or a clear "no runs yet"
+- [x] **AC-3 —** Home's Endless row shows the best (or a clear "no runs yet"
       state) and the Endless completion summary shows a "new best" cue only
       when the best was beaten, with EN + VI strings and accessibility labels;
       tray generation, scoring, stars and run flow stay unchanged.
-- [ ] **AC-4 —** Docs follow (`GAME_DESIGN.md` Zen Endless section and any
+- [x] **AC-4 —** Docs follow (`GAME_DESIGN.md` Zen Endless section and any
       README line saying Endless is memory-only); gates pass (`format:check`,
       `typecheck`, `lint`, `test` with coverage on changed modules,
       `test:roadmap`, `test:workflow`, `todo check`); device QA plays a few
