@@ -117,6 +117,14 @@ export interface ProgressData {
   weekly?: WeeklyProgress;
   /** Additive per-day goal counters (reset when dateKey changes). */
   dailyGoals?: DailyGoalState;
+  /** Additive Zen Endless personal best; absent on legacy saves. */
+  endlessBest?: EndlessBest;
+}
+
+export interface EndlessBest {
+  traysCleared: number;
+  totalScore: number;
+  totalStars: number;
 }
 
 export interface DailyGoalCounters {

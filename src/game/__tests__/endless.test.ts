@@ -10,6 +10,7 @@ import {
   createEndlessRun,
   endlessDistractorCount,
   generateEndlessTray,
+  mergeEndlessBest,
   trayItemCount,
   trayTolerance,
 } from '@/game/endless';
@@ -226,5 +227,67 @@ describe('zen endless run state', () => {
     });
     expect(nan.totalScore).toBe(0);
     expect(nan.totalStars).toBe(0);
+  });
+});
+
+describe('zen endless personal best', () => {
+  test('first run seeds the best from the completed run', () => {
+    expect(mergeEndlessBest(undefined, createEndlessRun(1))).toEqual({
+      traysCleared: 0,
+      totalScore: 0,
+      totalStars: 0,
+    });
+    const run = {
+      traysCleared: 2,
+      totalScore: 910,
+      totalStars: 5,
+    };
+    expect(mergeEndlessBest(null, run)).toEqual(run);
+  });
+
+  test('improvements update each metric, worse runs and ties keep the best', () => {
+    const best = { traysCleared: 3, totalScore: 900, totalStars: 7 };
+    expect(
+      mergeEndlessBest(best, {
+        traysCleared: 4,
+        totalScore: 1200,
+        totalStars: 9,
+      }),
+    ).toEqual({ traysCleared: 4, totalScore: 1200, totalStars: 9 });
+    expect(
+      mergeEndlessBest(best, {
+        traysCleared: 1,
+        totalScore: 300,
+        totalStars: 1,
+      }),
+    ).toEqual(best);
+    expect(mergeEndlessBest(best, { ...best })).toEqual(best);
+    expect(
+      mergeEndlessBest(best, {
+        traysCleared: 2,
+        totalScore: 1000,
+        totalStars: 6,
+      }),
+    ).toEqual({ traysCleared: 3, totalScore: 1000, totalStars: 7 });
+    expect(best).toEqual({ traysCleared: 3, totalScore: 900, totalStars: 7 });
+  });
+
+  test('sanitizes negative, fractional and non-finite inputs', () => {
+    expect(
+      mergeEndlessBest(
+        { traysCleared: -2, totalScore: Number.NaN, totalStars: Infinity },
+        {
+          traysCleared: -4,
+          totalScore: -50,
+          totalStars: Number.NEGATIVE_INFINITY,
+        },
+      ),
+    ).toEqual({ traysCleared: 0, totalScore: 0, totalStars: 0 });
+    expect(
+      mergeEndlessBest(
+        { traysCleared: 2.4, totalScore: 500.4, totalStars: 3.6 },
+        { traysCleared: 1.6, totalScore: 500.6, totalStars: 2.2 },
+      ),
+    ).toEqual({ traysCleared: 2, totalScore: 501, totalStars: 4 });
   });
 });

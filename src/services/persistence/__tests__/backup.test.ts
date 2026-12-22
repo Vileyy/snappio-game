@@ -65,6 +65,21 @@ describe('progress backup', () => {
     });
   });
 
+  test('round-trips endlessBest through export and import', () => {
+    const withBest = {
+      ...progress,
+      endlessBest: { traysCleared: 4, totalScore: 1880, totalStars: 10 },
+    };
+    const raw = createBackup(withBest, settings, {
+      appVersion: '1.0.6',
+      exportedAt: '2026-12-22T00:00:00.000Z',
+    });
+    const result = parseBackup(raw);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.snapshot.progress.endlessBest).toEqual(withBest.endlessBest);
+  });
+
   test('sanitizes progress ranges and unlock gaps during import', () => {
     const raw = JSON.stringify({
       format: BACKUP_FORMAT,

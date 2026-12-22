@@ -243,6 +243,11 @@ export const en = {
   'endless.title': 'Zen Endless',
   'endless.subtitle': 'No timer · a fresh tray every time, 5 to 8 items',
   'endless.play': 'Start a calm run',
+  'endless.best': 'Best · {trays} trays · {score} pts · ★ {stars}',
+  'endless.bestA11y':
+    'Personal best: {trays} trays, {score} points, {stars} stars',
+  'endless.noBest': 'No runs yet',
+  'endless.newBest': 'New personal best!',
   'endless.trayTitle': 'Zen Endless · Tray {tray}',
   'endless.completeTitle': 'Tray {tray} Complete',
   'endless.completeSubtitle': '{theme} · Run: {cleared} trays · {score} pts',

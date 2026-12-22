@@ -4,6 +4,7 @@ import { LEVELS } from '@/game/levels/levels';
 import { THEMES } from '@/game/levels/themes';
 import { ITEM_IDS } from '@/game/objects/item-ids';
 import type {
+  EndlessBest,
   LevelDef,
   LevelItemDef,
   LevelResult,
@@ -19,7 +20,7 @@ export const ENDLESS_TOLERANCE_FLOOR = 0.42;
 export const ENDLESS_DISTRACTOR_START_TRAY = 3;
 export const ENDLESS_MAX_DISTRACTORS = 2;
 
-/** In-memory run state for a Zen Endless session; never persisted. */
+/** In-memory run state for a Zen Endless session; only the best summary persists. */
 export interface EndlessRun {
   seed: number;
   /** 0-based current tray index. */
@@ -128,6 +129,34 @@ export function createEndlessRun(seed: number): EndlessRun {
     traysCleared: 0,
     totalScore: 0,
     totalStars: 0,
+  };
+}
+
+function sanitizeCount(value: number): number {
+  return Number.isFinite(value) && value > 0 ? Math.round(value) : 0;
+}
+
+/**
+ * Merges a run into the personal best component-wise, strictly monotonically.
+ * Missing best starts from the sanitized run; worse runs and ties keep the best.
+ */
+export function mergeEndlessBest(
+  best: EndlessBest | null | undefined,
+  run: Pick<EndlessRun, 'traysCleared' | 'totalScore' | 'totalStars'>,
+): EndlessBest {
+  const safeRun: EndlessBest = {
+    traysCleared: sanitizeCount(run.traysCleared),
+    totalScore: sanitizeCount(run.totalScore),
+    totalStars: sanitizeCount(run.totalStars),
+  };
+  if (!best) return safeRun;
+  return {
+    traysCleared: Math.max(
+      sanitizeCount(best.traysCleared),
+      safeRun.traysCleared,
+    ),
+    totalScore: Math.max(sanitizeCount(best.totalScore), safeRun.totalScore),
+    totalStars: Math.max(sanitizeCount(best.totalStars), safeRun.totalStars),
   };
 }
 
