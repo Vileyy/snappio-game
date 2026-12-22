@@ -2,13 +2,13 @@
 
 # Snappio roadmap
 
-_Generated 2026-12-22 · 41 tasks: 1 open · 40 done_
+_Generated 2026-12-22 · 41 tasks: 1 in progress · 0 open · 40 done_
 
-## Open (1)
+## In progress (1)
 
-| ID       | Prio | Bucket       | Area          | Title                                             |
-| -------- | ---- | ------------ | ------------- | ------------------------------------------------- |
-| TODO-040 | P4   | Architecture | Accessibility | Add optional Gentle Snap tolerance assist setting |
+| ID       | Prio | Bucket       | Title                                             | Agent  | Since      |
+| -------- | ---- | ------------ | ------------------------------------------------- | ------ | ---------- |
+| TODO-040 | P4   | Architecture | Add optional Gentle Snap tolerance assist setting | Vileyy | 2026-12-22 |
 
 ## Done (40)
 

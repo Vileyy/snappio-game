@@ -1,14 +1,14 @@
 +++
 id = "TODO-040"
 title = "Add optional Gentle Snap tolerance assist setting"
-status = "open"
+status = "wip"
 prio = "P4"
 bucket = "Architecture"
 area = "Accessibility"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-20"
-updated = "2026-12-20"
+updated = "2026-12-22"
 +++
 # TODO-040 · Add optional Gentle Snap tolerance assist setting
 
