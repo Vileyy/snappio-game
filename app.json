@@ -14,7 +14,7 @@
     },
     "android": {
       "package": "com.snappio.game",
-      "versionCode": 8,
+      "versionCode": 9,
       "adaptiveIcon": {
         "backgroundColor": "#FFE4CC",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
