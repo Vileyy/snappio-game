@@ -2,13 +2,7 @@
 
 # Snappio roadmap
 
-_Generated 2026-12-23 · 43 tasks: 1 in progress · 1 open · 41 done_
-
-## In progress (1)
-
-| ID       | Prio | Bucket      | Title                                        | Agent  | Since      |
-| -------- | ---- | ----------- | -------------------------------------------- | ------ | ---------- |
-| TODO-042 | P5   | Performance | Profile and reduce UI lag on Android devices | Vileyy | 2026-12-23 |
+_Generated 2026-12-23 · 43 tasks: 1 open · 42 done_
 
 ## Open (1)
 
@@ -16,7 +10,7 @@ _Generated 2026-12-23 · 43 tasks: 1 in progress · 1 open · 41 done_
 | -------- | ---- | ------ | ---------- | ------------------------------------------------------------ |
 | TODO-043 | P4   | Docs   | TESTING.md | Sync TESTING.md test inventory and counts with current suite |
 
-## Done (41)
+## Done (42)
 
 | ID       | Prio | Bucket       | Title                                                                               | Commit  |
 | -------- | ---- | ------------ | ----------------------------------------------------------------------------------- | ------- |
@@ -46,6 +40,7 @@ _Generated 2026-12-23 · 43 tasks: 1 in progress · 1 open · 41 done_
 | TODO-037 | P5   | Architecture | Roll out distractor difficulty across late story levels and opt-in modes            | dbfda05 |
 | TODO-038 | P5   | Architecture | Explain next-star goals on the completion modal                                     | 534ccb7 |
 | TODO-041 | P5   | Architecture | Simplify Home screen around a play-first hierarchy                                  | 2b6e437 |
+| TODO-042 | P5   | Performance  | Profile and reduce UI lag on Android devices                                        | 82055be |
 | TODO-011 | P4   | Architecture | Add Daily Tidy seeded challenge with streak                                         | 52fd2a2 |
 | TODO-012 | P4   | Architecture | Add localization support and Vietnamese strings                                     | 7cc3e95 |
 | TODO-013 | P4   | Architecture | Add progress backup export and import                                               | 420c99e |
