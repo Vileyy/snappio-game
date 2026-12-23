@@ -676,13 +676,19 @@ function GameLevel({
 
   return (
     <View style={styles.root}>
-      <LinearGradient
-        colors={[theme.bgTop, theme.bgBottom]}
-        start={{ x: 0.1, y: 0 }}
-        end={{ x: 0.9, y: 1 }}
+      {/* shortcut: full-screen cached gradient costs ~10 MB GPU memory while the level is mounted. */}
+      <View
         pointerEvents="none"
+        renderToHardwareTextureAndroid
         style={StyleSheet.absoluteFill}
-      />
+      >
+        <LinearGradient
+          colors={[theme.bgTop, theme.bgBottom]}
+          start={{ x: 0.1, y: 0 }}
+          end={{ x: 0.9, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
+      </View>
       <FlatBoard
         level={effectiveLevel}
         layout={layout}
