@@ -16,15 +16,23 @@ export function ScreenBackground({
 }: ScreenBackgroundProps) {
   return (
     <View style={[styles.root, style]}>
-      <LinearGradient
-        colors={colors}
-        start={{ x: 0.1, y: 0 }}
-        end={{ x: 0.9, y: 1 }}
+      {/* Gradient + blobs never change; cache them as one hardware layer instead of re-blending 4 full-screen passes per frame. */}
+      {/* shortcut: keeps a full-screen GPU bitmap (~10 MB) while mounted, revisit if low-RAM devices show memory pressure. */}
+      <View
+        pointerEvents="none"
+        renderToHardwareTextureAndroid
         style={StyleSheet.absoluteFill}
-      />
-      <View pointerEvents="none" style={[styles.blob, styles.blobOne]} />
-      <View pointerEvents="none" style={[styles.blob, styles.blobTwo]} />
-      <View pointerEvents="none" style={[styles.blob, styles.blobThree]} />
+      >
+        <LinearGradient
+          colors={colors}
+          start={{ x: 0.1, y: 0 }}
+          end={{ x: 0.9, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
+        <View style={[styles.blob, styles.blobOne]} />
+        <View style={[styles.blob, styles.blobTwo]} />
+        <View style={[styles.blob, styles.blobThree]} />
+      </View>
       {children}
     </View>
   );
