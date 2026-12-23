@@ -1,14 +1,14 @@
 +++
 id = "TODO-042"
 title = "Profile and reduce UI lag on Android devices"
-status = "open"
+status = "wip"
 prio = "P5"
 bucket = "Performance"
 area = "Device/UI"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-22"
-updated = "2026-12-22"
+updated = "2026-12-23"
 +++
 # TODO-042 · Profile and reduce UI lag on Android devices
 
