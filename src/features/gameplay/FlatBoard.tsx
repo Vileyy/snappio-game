@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Animated,
   Easing,
@@ -117,16 +117,15 @@ export function FlatBoard({
   >([]);
   const burstId = useRef(0);
   const snapAccuracyRef = useRef<Record<string, number>>({});
-  const handleItemDrop = (
-    objectId: string,
-    x: number,
-    z: number,
-  ): DropOutcome | null | void => {
-    const outcome = onDrop(objectId, x, z);
-    if (outcome?.result === 'snap')
-      snapAccuracyRef.current[objectId] = outcome.accuracy;
-    return outcome;
-  };
+  const handleItemDrop = useCallback(
+    (objectId: string, x: number, z: number): DropOutcome | null | void => {
+      const outcome = onDrop(objectId, x, z);
+      if (outcome?.result === 'snap')
+        snapAccuracyRef.current[objectId] = outcome.accuracy;
+      return outcome;
+    },
+    [onDrop],
+  );
   const prevPlaced = useRef<Record<string, true>>({});
   useEffect(() => {
     const fresh = Object.keys(placed).filter((id) => !prevPlaced.current[id]);
@@ -478,7 +477,7 @@ interface BoardItemProps {
   onSelect: (objectId: string) => void;
 }
 
-function BoardItem({
+const BoardItem = memo(function BoardItem({
   objectId,
   index,
   asset,
@@ -518,13 +517,13 @@ function BoardItem({
     Animated.sequence([
       Animated.spring(pop, {
         toValue: snapPopScale(snapAccuracyRef.current),
-        useNativeDriver: false,
+        useNativeDriver: true,
         friction: 5,
         tension: 220,
       }),
       Animated.spring(pop, {
         toValue: 1,
-        useNativeDriver: false,
+        useNativeDriver: true,
         friction: 5,
         tension: 160,
       }),
@@ -540,7 +539,7 @@ function BoardItem({
     }
     Animated.spring(tilt, {
       toValue: goal,
-      useNativeDriver: false,
+      useNativeDriver: true,
       friction: 6,
       tension: 140,
     }).start();
@@ -557,7 +556,7 @@ function BoardItem({
     }
     Animated.spring(rest, {
       toValue: goal,
-      useNativeDriver: false,
+      useNativeDriver: true,
       speed: 18,
       bounciness: 7,
     }).start();
@@ -571,6 +570,7 @@ function BoardItem({
       PanResponder.create({
         onStartShouldSetPanResponder: () => !target,
         onMoveShouldSetPanResponder: () => !target,
+        onPanResponderTerminationRequest: () => false,
         onPanResponderGrant: () => {
           setLifted(true);
           onSelect(objectId);
@@ -585,15 +585,12 @@ function BoardItem({
             home.z + gesture.dy / scaleY,
             tolerance,
           );
-          nearOwn.setValue(proximity.zone === 'own' ? 1 : 0);
-          nearWrong.setValue(proximity.zone === 'wrong' ? 1 : 0);
-          if (
-            proximity.zone !== 'none' &&
-            proximity.zone !== lastZoneRef.current
-          ) {
-            haptics.light();
+          if (proximity.zone !== lastZoneRef.current) {
+            nearOwn.setValue(proximity.zone === 'own' ? 1 : 0);
+            nearWrong.setValue(proximity.zone === 'wrong' ? 1 : 0);
+            if (proximity.zone !== 'none') haptics.light();
+            lastZoneRef.current = proximity.zone;
           }
-          lastZoneRef.current = proximity.zone;
         },
         onPanResponderRelease: (_, gesture) => {
           setLifted(false);
@@ -603,7 +600,7 @@ function BoardItem({
           if (motion.itemSprings) {
             Animated.spring(pan, {
               toValue: { x: 0, y: 0 },
-              useNativeDriver: false,
+              useNativeDriver: true,
               speed: 20,
               bounciness: 0,
             }).start();
@@ -624,22 +621,22 @@ function BoardItem({
                 Animated.timing(shake, {
                   toValue: 1,
                   duration: 55,
-                  useNativeDriver: false,
+                  useNativeDriver: true,
                 }),
                 Animated.timing(shake, {
                   toValue: -0.8,
                   duration: 70,
-                  useNativeDriver: false,
+                  useNativeDriver: true,
                 }),
                 Animated.timing(shake, {
                   toValue: 0.45,
                   duration: 60,
-                  useNativeDriver: false,
+                  useNativeDriver: true,
                 }),
                 Animated.timing(shake, {
                   toValue: 0,
                   duration: 70,
-                  useNativeDriver: false,
+                  useNativeDriver: true,
                 }),
               ]).start();
             }
@@ -653,7 +650,7 @@ function BoardItem({
           if (motion.itemSprings) {
             Animated.spring(pan, {
               toValue: { x: 0, y: 0 },
-              useNativeDriver: false,
+              useNativeDriver: true,
             }).start();
           } else {
             pan.setValue({ x: 0, y: 0 });
@@ -741,7 +738,7 @@ function BoardItem({
       <Image source={asset} resizeMode="contain" style={styles.itemImage} />
     </Animated.View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   root: { flex: 1 },

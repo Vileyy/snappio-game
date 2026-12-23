@@ -91,6 +91,21 @@ device and release build flow after the changes below.
   same hardware-layer cache so the theme background is not re-blended per drag
   frame.
 
+### Drag-follow fix (`FlatBoard.tsx`)
+
+- `BoardItem`'s `PanResponder` was recreated on every `FlatBoard` re-render because
+  `handleItemDrop` was not memoized. Any mid-drag re-render (e.g. the 750 ms snap-burst
+  cleanup timer or hint timer) replaced the responder and reset `gestureState.dx/dy`, so
+  the dragged item jumped back toward its home spot and dropped at the wrong position.
+- `handleItemDrop` is now `useCallback`-stable, `BoardItem` is `memo`-wrapped (stable
+  props skip re-render), item animations (pan/rest/pop/tilt/shake) use the native driver,
+  proximity ring values update only when the zone changes, and the drag refuses responder
+  termination.
+- Device check on the 750 ms snap-then-drag scenario: before, the item jumped ~250 px off
+  the finger and the drop was rejected; after, it stayed under the finger and snapped.
+  Rapid 4-drag `gfxinfo`: janky **0.75 %** (3 slow UI frames, down from 1.73 % / 7);
+  no-snap drag median janky **1.06 %** (slow UI 1 vs 2).
+
 No engine, scoring, star, mode, motion/Reduce Motion, accessibility or visual
 changes; both wrappers only change rasterization.
 
@@ -137,8 +152,10 @@ changes; both wrappers only change rasterization.
 
 - Nothing while idle: the board is static Views/Images; only the pop-in splash and an
   active drag animate.
-- During a drag, one `Animated.ValueXY` (JS driver) moves a single item node; the tray,
-  slots and other items are untouched. React re-renders only on drop/hint/pause.
+- During a drag, one `Animated.ValueXY` moves a single item node; the tray,
+  slots and other items are untouched. Item animations run on the native driver
+  (JS `setValue` per touch move), and `BoardItem`/`PanResponder` stay stable across
+  parent re-renders; React re-renders only on lift/drop/hint/pause.
 - The static tray/ghost layer is rasterized once into an Android hardware texture
   (`renderToHardwareTextureAndroid`); `SnapBurst` ring/sparkles animate on the native
   driver. Snaps animate the one item node with a spring; completion shows a modal and
