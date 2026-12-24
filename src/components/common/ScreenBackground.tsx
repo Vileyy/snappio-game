@@ -2,6 +2,9 @@ import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { HolidayMotifs } from '@/components/common/HolidayMotifs';
+import { Snowfall } from '@/components/common/Snowfall';
+
 export interface ScreenBackgroundProps {
   colors: readonly [string, string, ...string[]];
   children: ReactNode;
@@ -33,7 +36,9 @@ export function ScreenBackground({
         <View style={[styles.blob, styles.blobTwo]} />
         <View style={[styles.blob, styles.blobThree]} />
       </View>
+      <HolidayMotifs />
       {children}
+      <Snowfall />
     </View>
   );
 }

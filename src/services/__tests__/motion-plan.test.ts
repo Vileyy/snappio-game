@@ -8,6 +8,7 @@ describe('motion plan (Reduce Motion)', () => {
     expect(plan).toEqual({
       reduceMotion: false,
       confetti: true,
+      snowfall: true,
       snapBurst: true,
       pulseLoops: true,
       springs: true,
@@ -22,6 +23,7 @@ describe('motion plan (Reduce Motion)', () => {
     const plan = buildMotionPlan(true);
     expect(plan.reduceMotion).toBe(true);
     expect(plan.confetti).toBe(false);
+    expect(plan.snowfall).toBe(false);
     expect(plan.snapBurst).toBe(false);
     expect(plan.pulseLoops).toBe(false);
     expect(plan.springs).toBe(false);

@@ -36,6 +36,18 @@ export const Gradients = {
   mint: ['#6FE3C4', '#33B894'] as const,
 };
 
+/** Seasonal Christmas accents (Dec 1 – Jan 6 only). */
+export const Holiday = {
+  tree: '#2F9A74',
+  treeDark: '#1F7A5A',
+  trunk: '#B07A52',
+  red: '#D32F2F',
+  redInk: '#B3261E',
+  ice: '#DCEEFF',
+  iceDeep: '#B9D9FF',
+  snow: '#FFFFFF',
+} as const;
+
 export const Fonts = {
   /** Android ships a rounded sans family; iOS/other fall back to the system font. */
   rounded: Platform.select({

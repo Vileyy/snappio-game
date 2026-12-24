@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '@/components/common/AppText';
 import { PrimaryButton } from '@/components/common/PrimaryButton';
 import { ProgressBar } from '@/components/common/ProgressBar';
+import { SantaHat } from '@/components/common/SantaHat';
 import { ScreenBackground } from '@/components/common/ScreenBackground';
 import { ToggleSwitch } from '@/components/common/ToggleSwitch';
 import { TOTAL_LEVELS } from '@/game/constants';
@@ -34,8 +35,10 @@ import {
 } from '@/game/engine/progression';
 import { getLevelById } from '@/game/levels/levels';
 import { THEMES, getTheme } from '@/game/levels/themes';
+import { isHolidaySeason } from '@/game/seasonal';
 import {
   Gradients,
+  Holiday,
   Palette,
   Radius,
   Shadows,
@@ -83,6 +86,7 @@ export default function HomeScreen() {
   const weeklyHasBadge = hasWeeklyBadge(progress, weekKey);
   const weeklyBadges = weeklyBadgeCount(progress);
   const endlessBest = progress.endlessBest;
+  const holiday = isHolidaySeason(new Date());
 
   useEffect(() => {
     audioManager.setMusicTrack('calm');
@@ -141,14 +145,28 @@ export default function HomeScreen() {
         >
           <View style={styles.topRow}>
             <View style={styles.brand}>
-              <Image source={LOGO} style={styles.logo} resizeMode="contain" />
-              <AppText
-                variant="heading"
-                color={Palette.coralDark}
-                numberOfLines={1}
-              >
-                SNAPPIO
-              </AppText>
+              <View style={styles.logoWrap}>
+                <Image source={LOGO} style={styles.logo} resizeMode="contain" />
+                {holiday && <SantaHat size={22} style={styles.logoHat} />}
+              </View>
+              <View style={styles.brandText}>
+                <AppText
+                  variant="heading"
+                  color={Palette.coralDark}
+                  numberOfLines={1}
+                >
+                  SNAPPIO
+                </AppText>
+                {holiday && (
+                  <AppText
+                    variant="tiny"
+                    color={Holiday.redInk}
+                    numberOfLines={2}
+                  >
+                    {t('home.holidayGreeting')}
+                  </AppText>
+                )}
+              </View>
             </View>
             <PrimaryButton
               title={t('home.settings')}
@@ -562,7 +580,15 @@ const styles = StyleSheet.create({
     gap: Spacing.sm,
     flexShrink: 1,
   },
+  brandText: { flexShrink: 1 },
+  logoWrap: { width: 40, height: 40 },
   logo: { width: 40, height: 40, borderRadius: 12 },
+  logoHat: {
+    position: 'absolute',
+    top: -10,
+    right: -10,
+    transform: [{ rotate: '16deg' }],
+  },
   card: {
     backgroundColor: 'rgba(255,255,255,0.92)',
     borderRadius: Radius.lg,

@@ -14,6 +14,7 @@ export const vi: TranslationDictionary = {
   'splash.loading': 'SNAPPIO đang tải',
 
   'home.settings': 'Cài đặt',
+  'home.holidayGreeting': 'Chúc mừng Giáng sinh!',
   'home.playShort': 'Chơi',
   'home.navLevels': 'Màn chơi',
   'home.navAlbum': 'Album · {stamps}/{total}',

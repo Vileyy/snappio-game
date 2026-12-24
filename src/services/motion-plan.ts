@@ -7,6 +7,8 @@ export interface MotionPlan {
   reduceMotion: boolean;
   /** Confetti celebration overlay on level completion. */
   confetti: boolean;
+  /** Falling snow overlay on Home and menu screens during the Christmas window. */
+  snowfall: boolean;
   /** Snap ring + sparkle burst on matched drops. */
   snapBurst: boolean;
   /** Repeating decorative loops (splash halo pulse, tutorial hand glide). */
@@ -28,6 +30,7 @@ export function buildMotionPlan(reduceMotion: boolean): MotionPlan {
   return {
     reduceMotion: reduced,
     confetti: !reduced,
+    snowfall: !reduced,
     snapBurst: !reduced,
     pulseLoops: !reduced,
     springs: !reduced,
