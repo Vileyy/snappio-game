@@ -2,7 +2,13 @@
 
 # Snappio roadmap
 
-_Generated 2026-12-23 · 43 tasks: 1 open · 42 done_
+_Generated 2026-12-24 · 44 tasks: 1 in progress · 1 open · 42 done_
+
+## In progress (1)
+
+| ID       | Prio | Bucket       | Title                                                                | Agent  | Since      |
+| -------- | ---- | ------------ | -------------------------------------------------------------------- | ------ | ---------- |
+| TODO-044 | P5   | Architecture | Add seasonal Christmas visuals with snowfall and snow-dusted buttons | Vileyy | 2026-12-24 |
 
 ## Open (1)
 
