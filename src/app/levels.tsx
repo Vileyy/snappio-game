@@ -216,7 +216,7 @@ function LevelCard({
       <View
         style={[
           styles.badge,
-          { backgroundColor: unlocked ? theme.accentSoft : '#EFE9F4' },
+          { backgroundColor: unlocked ? theme.accentSoft : '#EDE6F3' },
         ]}
       >
         {unlocked ? (
@@ -229,14 +229,14 @@ function LevelCard({
       </View>
       <AppText
         variant="tiny"
-        color={unlocked ? theme.accent : Palette.inkFaint}
+        color={unlocked ? theme.accent : Palette.inkSoft}
         numberOfLines={2}
       >
         {themeName(theme.id, theme.name)}
       </AppText>
       <AppText
         variant="caption"
-        color={unlocked ? Palette.ink : Palette.inkFaint}
+        color={unlocked ? Palette.ink : Palette.inkSoft}
         numberOfLines={2}
         style={styles.name}
       >
@@ -263,7 +263,7 @@ function LevelCard({
           )}
         </>
       ) : (
-        <AppText variant="tiny" color={Palette.inkFaint}>
+        <AppText variant="tiny" color={Palette.inkSoft}>
           {t('levels.locked')}
         </AppText>
       )}
@@ -341,7 +341,10 @@ const styles = StyleSheet.create({
     borderWidth: 2.5,
     gap: 3,
   },
-  cardLocked: { backgroundColor: 'rgba(255,255,255,0.55)' },
+  cardLocked: {
+    backgroundColor: '#F7F3FA',
+    borderColor: 'rgba(122, 104, 137, 0.18)',
+  },
   cardPressed: { opacity: 0.82, transform: [{ scale: 0.97 }] },
   badge: {
     width: 40,
