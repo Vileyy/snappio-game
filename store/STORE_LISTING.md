@@ -1,6 +1,6 @@
 # SNAPPIO — Google Play listing copy
 
-Package: `com.snappio.game` · Version: 1.0.7 (9) · Category: Puzzle
+Package: `com.snappio.game` · Version: 1.0.8 (10) · Category: Puzzle
 
 ## Title (30 chars max)
 
@@ -36,6 +36,25 @@ satisfying bounce, sparkles and a gentle chime.
 • No ads, no accounts, no tracking, no purchases
 
 Tidy up. Snap. Relax.
+```
+
+## Release notes — v1.0.8
+
+```
+<en-US>
+What's new in 1.0.8 (69 levels · 23 rooms):
+• Christmas is here: gentle snowfall, snow caps and red Santa hats on buttons
+• Original Christmas tree, Santa and snowflake art on Home and menu screens
+• Festive "Merry Christmas!" greeting on Home through Jan 6 (Reduce Motion respected)
+• Cleaner, easier-to-read locked level cards
+</en-US>
+<vi-VN>
+Có gì mới trong 1.0.8 (69 màn · 23 phòng):
+• Giáng sinh đã về: tuyết rơi nhẹ, nút phủ tuyết và mũ Noel đỏ
+• Cây thông, ông già Noel và bông tuyết vẽ riêng trên Home và các màn menu
+• Lời chúc Giáng sinh trên Home đến hết ngày 6/1 (tôn trọng Giảm chuyển động)
+• Thẻ màn bị khoá gọn gàng, dễ đọc hơn
+</vi-VN>
 ```
 
 ## Release notes — v1.0.7
