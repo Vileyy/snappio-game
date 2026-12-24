@@ -1,14 +1,14 @@
 +++
 id = "TODO-043"
 title = "Sync TESTING.md test inventory and counts with current suite"
-status = "open"
+status = "wip"
 prio = "P4"
 bucket = "Docs"
 area = "TESTING.md"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-22"
-updated = "2026-12-22"
+updated = "2026-12-24"
 +++
 # TODO-043 · Sync TESTING.md test inventory and counts with current suite
 

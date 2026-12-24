@@ -2,13 +2,13 @@
 
 # Snappio roadmap
 
-_Generated 2026-12-24 · 44 tasks: 1 open · 43 done_
+_Generated 2026-12-24 · 44 tasks: 1 in progress · 0 open · 43 done_
 
-## Open (1)
+## In progress (1)
 
-| ID       | Prio | Bucket | Area       | Title                                                        |
-| -------- | ---- | ------ | ---------- | ------------------------------------------------------------ |
-| TODO-043 | P4   | Docs   | TESTING.md | Sync TESTING.md test inventory and counts with current suite |
+| ID       | Prio | Bucket | Title                                                        | Agent  | Since      |
+| -------- | ---- | ------ | ------------------------------------------------------------ | ------ | ---------- |
+| TODO-043 | P4   | Docs   | Sync TESTING.md test inventory and counts with current suite | Vileyy | 2026-12-24 |
 
 ## Done (43)
 
