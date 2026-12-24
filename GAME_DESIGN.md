@@ -53,6 +53,16 @@ feedback, and snap accuracy is computed against it. Scoring, stars, hints, count
 level curves are unchanged. Challenge mode, Daily Tidy, Weekly Challenge and Zen Endless
 ignore the assist entirely; turning it off restores the exact existing tolerances.
 
+### Seasonal Christmas visuals
+
+From Dec 1 to Jan 6 (local device time) Home and menu screens show a lightweight
+festive layer: original illustrated background motifs (Christmas tree, Santa,
+snowflakes, ornaments), gentle falling snow, snow caps and red Santa hats on
+primary/round buttons and a localized "Merry Christmas!" greeting on Home.
+Outside the window nothing extra renders. Reduce Motion stops the falling snow
+while static accents stay; gameplay, scoring, progression and settings are
+untouched (no persisted toggle).
+
 ## Controls
 
 - One-finger drag; multi-touch cancels the drag safely.

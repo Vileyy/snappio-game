@@ -12,6 +12,7 @@ export const en = {
   'splash.loading': 'SNAPPIO is loading',
 
   'home.settings': 'Settings',
+  'home.holidayGreeting': 'Merry Christmas!',
   'home.playShort': 'Play',
   'home.navLevels': 'Levels',
   'home.navAlbum': 'Album · {stamps}/{total}',

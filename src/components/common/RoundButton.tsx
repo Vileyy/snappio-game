@@ -1,12 +1,15 @@
 import {
   Pressable,
   StyleSheet,
+  View,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
 
 import { AppText } from '@/components/common/AppText';
-import { Palette, Shadows } from '@/constants/theme';
+import { SantaHat } from '@/components/common/SantaHat';
+import { Holiday, Palette, Shadows } from '@/constants/theme';
+import { isHolidaySeason } from '@/game/seasonal';
 
 export interface RoundButtonProps {
   glyph: string;
@@ -24,6 +27,10 @@ export function RoundButton({
   size = 46,
   style,
 }: RoundButtonProps) {
+  const holiday = isHolidaySeason(new Date());
+  const capWidth = Math.round(size * 0.56);
+  const hatSize = Math.round(size * 0.52);
+
   return (
     <Pressable
       onPress={onPress}
@@ -38,6 +45,34 @@ export function RoundButton({
         style,
       ]}
     >
+      {holiday && (
+        <View
+          pointerEvents="none"
+          style={[
+            styles.snowCap,
+            {
+              width: capWidth,
+              height: Math.max(8, Math.round(size * 0.18)),
+              left: Math.round((size - capWidth) / 2),
+              borderRadius: size,
+            },
+          ]}
+          importantForAccessibility="no-hide-descendants"
+          accessibilityElementsHidden
+        />
+      )}
+      {holiday && (
+        <SantaHat
+          size={hatSize}
+          style={[
+            styles.hat,
+            {
+              top: -Math.round(hatSize * 0.42),
+              right: -Math.round(size * 0.12),
+            },
+          ]}
+        />
+      )}
       <AppText
         allowFontScaling={false}
         style={{
@@ -61,4 +96,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   pressed: { opacity: 0.75 },
+  snowCap: {
+    position: 'absolute',
+    top: -3,
+    backgroundColor: Holiday.snow,
+    borderWidth: 1,
+    borderColor: Holiday.iceDeep,
+  },
+  hat: {
+    position: 'absolute',
+    transform: [{ rotate: '14deg' }],
+  },
 });
