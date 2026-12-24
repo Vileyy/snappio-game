@@ -3,54 +3,89 @@
 ## 1. Quality gates
 
 ```bash
-bun run typecheck   # tsc --noEmit, strict
-bun run lint        # eslint-config-expo flat config
-bun test            # bun:test unit/integration tests (pure + procedural models)
+bun run format:check  # prettier --check .
+bun run typecheck     # tsc --noEmit, strict
+bun run lint          # eslint-config-expo flat config
+bun test              # bun:test unit/integration tests (pure + procedural models)
+bun run test:roadmap  # node --test scripts/roadmap.test.mjs
+bun run test:workflow # node --test scripts/check-secrets.test.mjs
+bun run todo check    # TODO.md fresh + valid task frontmatter
+bun audit --audit-level=high
 ```
 
-All three pass in the current tree. ESLint must remain on v9 (v10 is incompatible with
-`eslint-config-expo@58`'s plugin stack). Roadmap tooling also runs via `bun run todo check`
-and `bun run test:roadmap`.
+All gates pass in the current tree. `bun test --coverage` runs the same suite with
+per-module coverage and passes; `bun run format` applies Prettier. ESLint must remain on
+v9 (v10 is incompatible with `eslint-config-expo@58`'s plugin stack).
 
-GitHub Actions CI (`.github/workflows/ci.yml`) runs on `push`/`pull_request` to `main`:
-Bun 1.4.0, cached `bun install --frozen-lockfile`, then `typecheck`, `lint`, `bun test`
-(unit + plugin + roadmap tests) and `todo check`. It needs no Android SDK, device or
-secrets, and stays fast because it only runs pure tests. The workflow YAML is validated
-by a YAML parser; run `actionlint` locally if available.
+GitHub Actions CI (`.github/workflows/ci.yml`) runs on `push` to `main` / `feature/**`
+and `pull_request` to `main`: Bun 1.4.0, cached `bun install --frozen-lockfile`, then
+`format:check`, `typecheck`, `lint`, `bun test` (unit + plugin + roadmap + workflow test
+files), `test:roadmap`, `test:workflow`, `todo check` and `node
+scripts/check-secrets.mjs --all` in the `quality` job, plus `bun audit --audit-level=high`
+in the `audit` job. It needs no Android SDK, device or secrets, and stays fast because it
+only runs pure tests. The workflow YAML is validated by a YAML parser; run `actionlint`
+locally if available.
 
-## 2. Unit tests (bun:test, 132 tests across 17 files)
+## 2. Unit tests (bun:test, 270 tests across 30 files)
 
-| File                                                    | Coverage                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/game/engine/__tests__/session.test.ts` (28)        | Own-target snapping, tolerance boundary, wrong-target + empty-table mistake flag, out-of-range release, already-placed/unknown ids ignored, exactly-once state transitions, completion once, moves/mistakes accounting, hint preference/counting, tightened 1–3 star boundaries + score floor, countdown budget (35 s floor from level 56), late tolerance curve + level 60 snap/scoring sanity, duplicate/lookalike distinct targets + hint mapping, Relaxed Mode expiry no-op + unchanged scoring, order twist rejection/sequence/hints + valid twist content |
-| `src/game/engine/__tests__/progression.test.ts` (5)     | Sequential unlocking, continue/next logic, totals, best-record merging, 69-level completion                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `src/game/levels/__tests__/layout.test.ts` (13)         | 69 unique levels, 23 theme counts (3/theme, ramping to 8 objects), tighter tolerance for late levels (0.32 floor), lookalike/duplicate levels (numbered labels, 5 modified rooms), every level item has an art asset on disk, deterministic layout, in-bounds poses, target separation, scatter non-overlap, modified-level clearance, odd-count centering, seeded PRNG                                                                                                                                                                                         |
-| `src/game/__tests__/endless.test.ts` (6)                | Deterministic Zen Endless trays per run seed + tray, varying seeds/indexes, 5 → 8 item ramp with unique valid translated items, 150 consecutive trays with target/scatter clearance, immutable run counter/score/star progression, bad-input normalization                                                                                                                                                                                                                                                                                                      |
-| `src/game/levels/__tests__/chapters.test.ts` (6)        | 23 chapters in theme order, all 69 level ids, per-room completion/stars/9 max, chapter unlock boundaries, star clamping, custom level sets                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| `src/game/levels/__tests__/themeAudio.test.ts` (4)      | 23 themes ↔ profile map sync with `THEMES`, distinct snap/correct variants per profile, haptic style validity, asset files present on disk, unknown-theme fallback                                                                                                                                                                                                                                                                                                                                                                                              |
-| `src/game/__tests__/album.test.ts` (6)                  | 23 album entries from progress, empty/partial/complete states, stamp requires 3/3 completed with ≥1 star, next-goal summary, corrupt progress fallback, star clamping                                                                                                                                                                                                                                                                                                                                                                                           |
-| `src/services/persistence/__tests__/codec.test.ts` (15) | Progress round-trip, corrupt JSON/versions/arrays fallback, star/score clamping, impossible unlock gaps dropped, level cap, `tutorialSeen` legacy/default/corrupt handling; settings round-trip/clamping, `relaxedMode` + `relaxedNudgeSeen` v3 round-trip, v1/v2 → v3 migration, one-time nudge eligibility, language validation, corrupt field defaults                                                                                                                                                                                                       |
-| `src/i18n/__tests__/i18n.test.ts` (6)                   | en/vi key parity, interpolation, English fallback, device-locale detection and preference resolution, full item-label/theme/level Vietnamese coverage                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `src/services/__tests__/motion-plan.test.ts` (2)        | Reduce Motion plan keeps all animations when off; disables confetti/snap burst/loops/springs/star reveal/splash/toggle motion when on                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `src/game/__tests__/daily.test.ts` (9)                  | Local date keys, month/year/leap-day shifts, deterministic per-date daily levels with unique reserved ids, 7 unique theme items/tolerance, 60-day scatter clearance, idempotent same-day completion, consecutive/gap streaks + best streak, corrupt/version-mismatch daily codec fallback                                                                                                                                                                                                                                                                       |
-| `src/game/__tests__/content-consistency.test.ts` (4)    | Store listing copy blocks quote real level/theme counts (EN + VI), release checklist points to the single source, `GAME_DESIGN` theme table matches `LEVELS`/`THEMES` names, store feature-graphic script uses `TOTAL_LEVELS`                                                                                                                                                                                                                                                                                                                                   |
-| `src/services/persistence/__tests__/backup.test.ts` (6) | Backup snapshot export format/version/date, round-trip and summary counts, sanitizing stars/unlock gaps/volumes, v1/v2 settings migration, rejecting corrupt/wrong-format/future/incomplete backups, source immutability                                                                                                                                                                                                                                                                                                                                        |
-| `scripts/e2e-lib.test.ts` (5)                           | `wm size`/`wm density` override + physical parsing, system-bar inset parsing from `dumpsys window` frames, FlatBoard WORLD/inset projection, HUD button positions scale with device geometry                                                                                                                                                                                                                                                                                                                                                                    |
-| `scripts/roadmap.test.mjs` (14)                         | Roadmap parser/renderer/claim/check tests (`bun run test:roadmap`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `plugins/__tests__/releaseSigningGradle.test.mjs` (3)   | Release signing Gradle injector: env-driven signing config + release guard injected, idempotent prebuild reruns, loud failure on missing template blocks                                                                                                                                                                                                                                                                                                                                                                                                        |
+Counts below match the latest `bun test` run. `item-assets.test.ts` is an empty
+placeholder (0 tests) and is the 30th file bun counts; the other 29 files hold the 270
+tests. The `.test.mjs` files (roadmap, secret-guard, plugin) are discovered by `bun test`
+and also run through `bun run test:roadmap` / `bun run test:workflow`.
+
+| File | Coverage |
+| --- | --- |
+| `src/game/engine/__tests__/session.test.ts` (36) | own-target snapping, inclusive tolerance boundary, wrong-target + empty-table mistakes, unknown/already-placed ids ignored, moves/accuracy + exactly-once completion, hints preference/counting, duplicate/lookalike distinct targets, 1–3 star table + star tip + score floor, countdown curve (35 s floor from level 56), tolerance curve (0.32 floor from level 56), level 60 snap/scoring, `expireSession`, Relaxed parity, order/reverse/hidden twists + deterministic twist layouts |
+| `src/game/engine/__tests__/progression.test.ts` (5) | sequential unlocking, continue/next logic, totals, best-record merging, 69-level completion |
+| `src/game/engine/__tests__/distractors.test.ts` (11) | spare tray items are required-only for completion, distractor drops reject as mistakes (table drops ignored), hints skip spares, duplicate labels stay distinct, order/limited/hidden twist interplay, unchanged progress shape, mode trays score and complete on required items only |
+| `src/game/engine/__tests__/limited.test.ts` (8) | limited-tray capacity sanitization, open-batch window accepts any order, locked slot rejects as a mistake, capacity 1, hints only in open batch, scoring/stars parity, non-limited levels unchanged, Challenge/Daily/Endless limited-tray layout clearance |
+| `src/game/levels/__tests__/layout.test.ts` (18) | 69 unique levels, 23 themes × 3 with ramping sizes, tolerance floor, lookalike/duplicate labels + 5 modified rooms, every item has an art asset on disk, deterministic layout, target/scatter clearance, duplicate/twist clearance, odd-count centering, seeded PRNG, spare rollout curve + tray cap, 4-column scatter for 9–12 items, legacy layouts unchanged, hidden levels ignore spares |
+| `src/game/levels/__tests__/chapters.test.ts` (6) | 23 chapters in theme order, all 69 level ids, per-room completion/stars/9 max, chapter unlock boundaries, star clamping, custom level sets |
+| `src/game/levels/__tests__/themeAudio.test.ts` (4) | 23 themes ↔ profile map sync with `THEMES`, distinct snap/correct variants + haptic style per profile, asset files present on disk, unknown-theme fallback |
+| `src/game/__tests__/album.test.ts` (6) | 23 album entries from progress, empty/partial/complete states, stamp requires 3/3 completed with ≥1 star, next-goal summary, corrupt progress fallback, star clamping |
+| `src/game/__tests__/achievements.test.ts` (14) | 8–12 unique achievements, first-run/3-star/milestone unlocks (10/30/60 levels), perfect and no-hint rooms, all stamps, 100 snaps, time-beat records, stat accumulation, sticky `noHintClear`, first-unlock dates/notifications, defensive codec + legacy saves |
+| `src/game/__tests__/audio-plan.test.ts` (6) | deterministic track selector with catalog bounds, Relaxed/Endless calm, Challenge/Weekly bright, Daily cozy, story rotation/replay, invalid replay sanitization, three m4a assets exist |
+| `src/game/__tests__/challenge.test.ts` (10) | 0.7 tolerance floor, 0.75 timer floor, `levelForMode`, limited-tray cadence, 2-hint cap, late-distractor +1 capped at tray 11, clearance/scoring on required items, Normal vs Challenge drop parity, identical star/scoring math, third hint rejected without counting |
+| `src/game/__tests__/content-consistency.test.ts` (5) | store listing copy quotes real level/theme counts (EN + VI), release checklist points to the single source, `GAME_DESIGN` theme table matches `LEVELS`/`THEMES`, store feature-graphic script uses `TOTAL_LEVELS`, spare tray rollout documented |
+| `src/game/__tests__/daily.test.ts` (11) | local date keys, month/year/leap-day shifts + invalid keys, deterministic per-date daily levels with unique reserved ids, difficulty/item/tolerance contract, spare curve, weekday/streak/hard escalation, scatter clearance under harder rules, idempotent same-day completion, streaks/best streak, corrupt/version-mismatch codec fallback |
+| `src/game/__tests__/daily-goals.test.ts` (9) | three deterministic distinct goals per date from the pool, empty progress, counter-driven completion, accumulation/stamps/idempotent Daily Tidy, date rollover reset, invalid keys ignored, additive codec round-trip, legacy saves, corrupt payloads |
+| `src/game/__tests__/endless.test.ts` (12) | deterministic trays per seed + tray index, variation across seeds/indexes, 0.42 tolerance floor at tray 10, limited-tray at tray 6 cap 2, 5→8 ramp with unique translated items, spares from tray 3 cap 2, 150-tray clearance, immutable run state, bad-input normalization, personal-best seeding/improvement/ties/sanitization |
+| `src/game/__tests__/feedback.test.ts` (6) | drag proximity own/wrong/none zones, spare items only report wrong zones, invalid input safety, snap juice scaling with accuracy clamp |
+| `src/game/__tests__/medals.test.ts` (4) | inclusive gold/silver/bronze ratio thresholds, untimed/invalid inputs award none, adapts to Daily/Challenge limits without changing stars, codec round-trip + old saves |
+| `src/game/__tests__/seasonal.test.ts` (5) | Dec 1–31 and Jan 1–6 window, Nov 30 / Jan 7 boundaries, Dec→Jan rollover, out-of-window months, invalid date |
+| `src/game/__tests__/tolerance.test.ts` (8) | Gentle Snap off unchanged / on ×1.25 rounded + capped, invalid base sanitization, applies only to story Normal/Relaxed, per-mode effective tolerance, boundary drop parity, `applyDrop` accuracy, rejection past effective tolerance, FlatBoard proximity parity |
+| `src/game/__tests__/unlockables.test.ts` (10) | 4–6 unlockables with unique ids/defaults, derives stars/stamps from progress, documented unlock thresholds, stamps unlock stickers + lavender palette, locked selection rejection, palette resolution fallback, codec round-trip, legacy saves, corrupt/no-longer-unlocked fallback, reset clears cosmetics |
+| `src/game/__tests__/weekly.test.ts` (10) | week keys normalise to Monday, deterministic 3 trays/week, escalation + clearance, deterministic weekly spares, idempotent completion + badge after 3, invalid writes ignored, calendar key match, codec round-trip, legacy saves, corrupt payloads, tray count 3 |
+| `src/game/__tests__/item-assets.test.ts` (0) | empty placeholder file (0 tests) — bun still counts it in the 30 files; kept unchanged in this docs-only sync |
+| `src/i18n/__tests__/i18n.test.ts` (8) | en/vi key parity + non-empty, interpolation, English fallback, device-locale detection/preference, distractor copy, Home mode/goal/nav copy, Vietnamese item-label coverage, Vietnamese theme/level names + taglines |
+| `src/services/__tests__/motion-plan.test.ts` (2) | Reduce Motion off keeps all animations; on disables confetti/snowfall/snap burst/loops/springs/star reveal/splash/toggle motion |
+| `src/services/persistence/__tests__/codec.test.ts` (24) | progress round-trip/fallback/clamping/unlock gaps/endlessBest/level cap; settings round-trip/clamping, `relaxedMode` + nudge v3, v1/v2/v3 migrations, `gentleSnap` legacy/default, language validation, one-time nudge; tutorial flag; Challenge records; music track preference/fallback |
+| `src/services/persistence/__tests__/backup.test.ts` (7) | versioned snapshot export + round-trip, endlessBest round-trip, star/unlock-gap/volume sanitization, v1/v2 settings migration, rejecting corrupt/wrong-format/future/incomplete backups, source immutability |
+| `scripts/e2e-lib.test.ts` (5) | `wm size`/`wm density` override + physical parsing, visible system-bar insets from `dumpsys window`, no-insets case, FlatBoard WORLD/inset projection, HUD button positions scale with geometry |
+| `scripts/roadmap.test.mjs` (14) | roadmap parser/renderer/idempotence/new/claim/check/stale-dashboard tests (`bun run test:roadmap`; also discovered by `bun test`) |
+| `scripts/check-secrets.test.mjs` (3) | secret-like paths blocked/examples allowed, credential patterns detected/placeholders ignored, `--all` scans tracked files (`bun run test:workflow`; also discovered by `bun test`) |
+| `plugins/__tests__/releaseSigningGradle.test.mjs` (3) | release signing Gradle injector: env-driven signing config + release guard injected, idempotent prebuild reruns, loud failure on missing template blocks |
 
 Current result:
 
 ```
-132 pass
+270 pass
 0 fail
-32626 expect() calls
-Ran 132 tests across 17 files.
+50707 expect() calls
+Ran 270 tests across 30 files.
 ```
 
 Run a single file with `bun test src/game/engine/__tests__/session.test.ts`.
+`bun run test:roadmap` and `bun run test:workflow` exercise the Node test-runner versions
+of the roadmap and secret-guard tests; `bun test` also discovers those `.test.mjs` files
+and counts them in the totals above. Keep the header, per-file rows and quoted result
+block in sync by hand whenever the test suite changes.
 
 ## 3. Device / integration testing (adb-driven, real APK)
+
+The per-build QA notes in this section are historical snapshots from the build named
+in each heading; older headings refer to 60-level / 20-room builds, while current content
+is 69 levels / 23 themes. Non-dated paragraphs describe current tooling.
 
 `scripts/e2e-smoke.ts` + `scripts/e2e-lib.ts` drive the **installed app** with real
 `adb input` taps/swipes, computing exact board coordinates from the same 2D projection as
@@ -87,7 +122,7 @@ zero `FATAL EXCEPTION` or `ReactNativeJS` error lines in logcat. After the TODO-
 script update, `e2e-coords.ts 1`, `e2e-smoke.ts 1` and `stress-fast.ts 2` all passed on
 the same emulator using device-derived geometry (top inset 142 px, bottom 63 px).
 
-### Redmi 12 physical-device QA (2026-12-17, Android 15, 1080×2460, release QA APK — 60-level build)
+### Redmi 12 physical-device QA (historical — 2026-12-17, Android 15, 1080×2460, release QA APK, 60-level build)
 
 Tested with a debug-signed release APK (`app-release.apk`). Real device storage
 (`/tmp/snappio-realbak/RKStorage`) was backed up before QA and restored afterwards
@@ -214,7 +249,9 @@ correct constructor for class by2` after R8 minification. Fixed with consumer ke
 
 ## 4. Stress plan / status
 
-Executed on the final release APK with `bun scripts/stress-fast.ts 10`
+Historical stress baseline (3D-era QA build; kept as a record — current performance
+numbers live in `PERFORMANCE.md`). Executed on the final release APK with
+`bun scripts/stress-fast.ts 10`
 (`scripts/stress.ts` is the slower uiautomator variant; `stress-fast.ts` uses
 `hudPoints()` device-derived coordinates for the HUD and accessibility text for modal
 buttons because uiautomator dumps are unreliable while the countdown runs):
@@ -259,6 +296,8 @@ buttons because uiautomator dumps are unreliable while the countdown runs):
 - [x] 720×1280 and 1440×3200 window sizes (`adb shell wm size`, per stress results table).
 - [x] Android back on Home exits, in gameplay opens pause, in modal closes modal.
 - [x] Airplane mode / no network (game is fully offline).
+- [x] Seasonal Christmas layer (Redmi 12 QA, 2026-12-24): snowfall, snow caps/Santa
+      hats, tree/Santa art; Reduce Motion hides flakes; off-window build shows none.
 - [ ] 20+ stress loops with memory dumps.
 
 ### Daily Tidy QA (Pixel 9 emulator, QA release APK, Android 16, 2026-12-17)
@@ -280,7 +319,7 @@ buttons because uiautomator dumps are unreliable while the countdown runs):
 - Unit tests cover valid snapshot round-trip, clamping/unlock-gap sanitization, v1
   settings migration, corrupt/future/incomplete backups and source immutability.
 
-### Localization + first-run tutorial QA (Redmi 12, debug build, Android 15 — 60-level build)
+### Localization + first-run tutorial QA (historical — Redmi 12, debug build, Android 15, 60-level build)
 
 - Device locale `vi-VN` defaults to Vietnamese; explicit English in Settings applies
   immediately, survives relaunch even with a Vietnamese device locale, and switching
@@ -296,7 +335,7 @@ buttons because uiautomator dumps are unreliable while the countdown runs):
 - Reduce Motion is read via `AccessibilityInfo` for the coach hand; the static cue stays
   visible when motion is reduced.
 
-### Accessibility QA (TODO-009 — Redmi 12, debug build — 60-level build)
+### Accessibility QA (historical — TODO-009, Redmi 12, debug build, 60-level build)
 
 - Reduce Motion driven by Android `transition_animation_scale = 0` (RN
   `AccessibilityInfo.isReduceMotionEnabled`): confetti, snap sparkle bursts, splash
@@ -313,7 +352,7 @@ buttons because uiautomator dumps are unreliable while the countdown runs):
   settings 70%/20%, Vietnamese system language; screen font_scale 1.0 and animation
   scales 0.5 restored).
 
-### Lag check (Redmi 12, 60 Hz, `dumpsys gfxinfo` — 60-level build)
+### Lag check (historical — Redmi 12, 60 Hz, `dumpsys gfxinfo`, 60-level build)
 
 - Metro/debug dev build: median ~25–27 ms/frame (~40 fps), 7.7% janky frames on Home
   scroll and gameplay drags — Expo dev-mode JS overhead, amplified on this budget phone.
@@ -451,11 +490,34 @@ pts`). Tray 4 Picnic Setup capped at `0/8` (`8 to go`). Pause/Resume showed
   a fresh Tray 1 (`0/5`). Endless reuses the same FlatBoard/audio/haptics/Reduce Motion
   path as story levels (`motion-plan.test.ts` + shared screen code).
 
+### Seasonal Christmas visuals QA (TODO-044 — Redmi 12, 2026-12-24, QA release APK)
+
+- QA release APK (debug-signed, versionName 1.0.7 / versionCode 9) installed over the
+  existing debug-signed build with `adb install -r`; app data preserved.
+- Clock inside window (device date Dec 24): Home, Levels and Settings showed the
+  26-flake native-driven snowfall, snow caps + red Santa hats on `PrimaryButton` /
+  `RoundButton`, the Home holiday greeting ("CHÚC MỪNG GIÁNG SINH!"), and the original
+  tree/Santa/snowflake artwork; the gameplay board had no overlay or motifs and stayed
+  playable; locked level cards rendered opaque with readable labels.
+- Reduce Motion (`transition/window/animator_duration_scale = 0`): snowfall hidden,
+  static tree/Santa/hats/snow caps/greeting stayed; scales restored to 0.5 afterwards.
+- Smoothness: `dumpsys gfxinfo com.snappio.game` on Home over 5 s showed 310 frames,
+  0 janky frames (0.00%) and 0 missed vsync; logcat had 0 `FATAL EXCEPTION` / RN JS
+  error lines.
+- Out-of-window: `adb shell date` is blocked on the non-rooted Redmi 12, so the
+  off-season rendering path was checked with a temporary local build forcing
+  `isHolidaySeason` to false (not committed; the final build was reinstalled afterwards):
+  Home/Levels showed no snow, hats, caps, motifs or greeting. Unit tests cover the
+  Dec 1 – Jan 6 boundaries.
+
 ## 6. Known limitations
 
 - **Single physical device tested**: Redmi 12 (Android 15, 1080×2460); thermal/battery,
   other screen sizes and low-end GPU behavior remain unverified. Audio/haptics were
   verified through Media3 logs, assets and unit tests — not recorded or listened to by ear.
+- **Seasonal clock**: the Redmi 12 clock cannot be changed over adb without root, so
+  out-of-window rendering was verified with a temporary forced-false helper build plus
+  unit tests (see the seasonal QA note).
 - **No automated E2E in CI** (requires an Android device/emulator + Metro; Maestro was not
   installed/verified, so the project uses a transparent adb flow instead).
 - Drag tolerance is covered by pure engine tests plus device drags on Redmi 12;
