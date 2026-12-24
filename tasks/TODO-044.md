@@ -1,12 +1,12 @@
 +++
 id = "TODO-044"
 title = "Add seasonal Christmas visuals with snowfall and snow-dusted buttons"
-status = "wip"
+status = "done"
 prio = "P5"
 bucket = "Architecture"
 area = "UI / seasonal"
 agent = "Vileyy"
-commit = "WIP"
+commit = "428c5f8"
 created = "2026-12-24"
 updated = "2026-12-24"
 +++
@@ -39,23 +39,23 @@ while keeping static snow caps.
 
 ## Acceptance criteria
 
-- [ ] **AC-1 —** A pure helper (e.g. `isHolidaySeason(date)` in
+- [x] **AC-1 —** A pure helper (e.g. `isHolidaySeason(date)` in
       `src/game/seasonal.ts` or `src/services/seasonal.ts`) returns true only for
       Dec 1 through Jan 6 in local time; unit tests cover first/last day,
       Nov 30 / Jan 7 boundaries, the Dec→Jan year rollover and an out-of-window
       month.
-- [ ] **AC-2 —** Inside the window, Home and menu screens show a `Snowfall`
+- [x] **AC-2 —** Inside the window, Home and menu screens show a `Snowfall`
       overlay (native-driver `Animated` loops like `Confetti`, `pointerEvents="none"`,
       hidden from accessibility, memoized) and `PrimaryButton` / `RoundButton`
       get snow caps or winter accents, plus a few festive motifs (Christmas
       tree, Santa/Noel, ornaments/snowflakes) drawn with plain Views / tiny PNGs
       or emoji; outside the window nothing extra renders. Text contrast stays
       ≥ 4.5:1 and the gameplay board stays unobstructed.
-- [ ] **AC-3 —** `buildMotionPlan` exposes a `snowfall` flag that is false under
+- [x] **AC-3 —** `buildMotionPlan` exposes a `snowfall` flag that is false under
       Reduce Motion (flakes stop/hide, static snow caps remain), with tests for
       both plans; any new user-facing string (e.g. a seasonal label or toggle)
       exists in both `en.ts` and `vi.ts` and passes the i18n test.
-- [ ] **AC-4 —** Gates pass (`format:check`, `typecheck`, `lint`, `test`,
+- [x] **AC-4 —** Gates pass (`format:check`, `typecheck`, `lint`, `test`,
       `test:roadmap`, `test:workflow`, `todo check`, `bun audit --audit-level=high`),
       affected docs (`GAME_DESIGN.md` / `ARCHITECTURE.md`) mention the seasonal
       layer, and an Android device/emulator smoke confirms smooth snowfall on
@@ -71,3 +71,16 @@ while keeping static snow caps.
   small (around the 26-piece `Confetti` scale, no per-frame JS work), and keep
   board rendering as plain Views + Images.
 - Store listing screenshots/copy refresh is out of scope.
+- Implemented: `isHolidaySeason` + tests, `buildMotionPlan().snowfall` +
+  tests, `Snowfall` (26 flakes), `HolidayMotifs` (original tree/Santa/snowflake
+  PNGs from `scripts/generate-seasonal.py`), `SantaHat` + snow caps on
+  `PrimaryButton`/`RoundButton`, localized Home greeting, opaque/readable
+  locked level cards, docs updated.
+- Device QA (Redmi 12, Android 15, QA release APK debug-signed, 2026-12-24):
+  Home/Levels/Settings show snowfall, snow-capped buttons, Santa hats, tree
+  and Santa; gameplay board has no overlay; Reduce Motion (`animation_scale=0`)
+  hides flakes while static accents stay; `dumpsys gfxinfo` on Home showed 310
+  frames, 0% janky, 0 missed vsync; 0 fatal/JS errors. Clock changes are blocked
+  on the non-rooted device, so the out-of-window rendering path was verified
+  with a temporary `isHolidaySeason` false build (uncommitted, rebuilt final
+  afterwards) and the unit tests.
