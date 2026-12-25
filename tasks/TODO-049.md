@@ -42,3 +42,11 @@ paste-JSON state can overflow the card.
   `src/components/common/ModalCard.tsx` for an opt-in keyboard-safe/scroll mode.
 - Avoid new dependencies; use React Native built-ins (`KeyboardAvoidingView`,
   `ScrollView`, `useSafeAreaInsets`).
+- Device QA (Redmi 12, Android 15, QA release APK debug-signed, 2026-12-25):
+  at 1080×2460 / 440 dpi with the keyboard open, the import card shifts above the IME,
+  keeping the focused input, the invalid-JSON error and both Cancel/Check buttons
+  visible. On a 720×1280 / 320 dpi small-screen override at 2.0 font scale, the card
+  stays above the keyboard and scrolls: title, hint, input, error text and both
+  buttons remain reachable by scrolling, nothing clips. The default (non-keyboardAware)
+  `ModalCard` path was checked via the Reset progress modal, still centered and
+  unchanged. Accessibility labels unchanged; device settings restored after QA.

@@ -806,7 +806,11 @@ export default function SettingsScreen() {
         </View>
       </ModalCard>
 
-      <ModalCard visible={importOpen} onRequestClose={closeImport}>
+      <ModalCard
+        visible={importOpen}
+        onRequestClose={closeImport}
+        keyboardAware
+      >
         {importDone ? (
           <View style={styles.backupModal}>
             <AppText variant="title" style={{ textAlign: 'center' }}>
