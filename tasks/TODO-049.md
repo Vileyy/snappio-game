@@ -1,12 +1,12 @@
 +++
 id = "TODO-049"
 title = "Keep backup import modal usable with keyboard and large fonts"
-status = "wip"
+status = "open"
 prio = "P4"
 bucket = "Correctness"
 area = "src/app/settings.tsx, src/components/common/ModalCard.tsx"
-agent = "Vileyy"
-commit = "WIP"
+agent = ""
+commit = ""
 created = "2026-12-25"
 updated = "2026-12-25"
 +++
