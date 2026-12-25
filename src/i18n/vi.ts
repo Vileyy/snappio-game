@@ -188,7 +188,7 @@ export const vi: TranslationDictionary = {
   'settings.backupImportHint':
     'Dán JSON sao lưu SNAPPIO từ máy khác hoặc ghi chú.',
   'settings.backupPlaceholder': 'Dán JSON sao lưu vào đây',
-  'settings.backupCheck': 'Kiểm tra bản sao lưu',
+  'settings.backupCheck': 'Kiểm tra',
   'settings.backupImportConfirmTitle': 'Thay tiến độ hiện tại?',
   'settings.backupImportSummary':
     '{completed}/{total} màn · {stars}/{maxStars} sao · kèm cài đặt · xuất ngày {date}',

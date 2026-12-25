@@ -26,10 +26,10 @@ in the `audit` job. It needs no Android SDK, device or secrets, and stays fast b
 only runs pure tests. The workflow YAML is validated by a YAML parser; run `actionlint`
 locally if available.
 
-## 2. Unit tests (bun:test, 270 tests across 30 files)
+## 2. Unit tests (bun:test, 271 tests across 30 files)
 
 Counts below match the latest `bun test` run. `item-assets.test.ts` is an empty
-placeholder (0 tests) and is the 30th file bun counts; the other 29 files hold the 270
+placeholder (0 tests) and is the 30th file bun counts; the other 29 files hold the 271
 tests. The `.test.mjs` files (roadmap, secret-guard, plugin) are discovered by `bun test`
 and also run through `bun run test:roadmap` / `bun run test:workflow`.
 
@@ -57,7 +57,7 @@ and also run through `bun run test:roadmap` / `bun run test:workflow`.
 | `src/game/__tests__/unlockables.test.ts` (10) | 4–6 unlockables with unique ids/defaults, derives stars/stamps from progress, documented unlock thresholds, stamps unlock stickers + lavender palette, locked selection rejection, palette resolution fallback, codec round-trip, legacy saves, corrupt/no-longer-unlocked fallback, reset clears cosmetics |
 | `src/game/__tests__/weekly.test.ts` (10) | week keys normalise to Monday, deterministic 3 trays/week, escalation + clearance, deterministic weekly spares, idempotent completion + badge after 3, invalid writes ignored, calendar key match, codec round-trip, legacy saves, corrupt payloads, tray count 3 |
 | `src/game/__tests__/item-assets.test.ts` (0) | empty placeholder file (0 tests) — bun still counts it in the 30 files; kept unchanged in this docs-only sync |
-| `src/i18n/__tests__/i18n.test.ts` (8) | en/vi key parity + non-empty, interpolation, English fallback, device-locale detection/preference, distractor copy, Home mode/goal/nav copy, Vietnamese item-label coverage, Vietnamese theme/level names + taglines |
+| `src/i18n/__tests__/i18n.test.ts` (9) | en/vi key parity + non-empty, interpolation, English fallback, device-locale detection/preference, distractor copy, Home mode/goal/nav copy, backup modal check label length, Vietnamese item-label coverage, Vietnamese theme/level names + taglines |
 | `src/services/__tests__/motion-plan.test.ts` (2) | Reduce Motion off keeps all animations; on disables confetti/snowfall/snap burst/loops/springs/star reveal/splash/toggle motion |
 | `src/services/persistence/__tests__/codec.test.ts` (24) | progress round-trip/fallback/clamping/unlock gaps/endlessBest/level cap; settings round-trip/clamping, `relaxedMode` + nudge v3, v1/v2/v3 migrations, `gentleSnap` legacy/default, language validation, one-time nudge; tutorial flag; Challenge records; music track preference/fallback |
 | `src/services/persistence/__tests__/backup.test.ts` (7) | versioned snapshot export + round-trip, endlessBest round-trip, star/unlock-gap/volume sanitization, v1/v2 settings migration, rejecting corrupt/wrong-format/future/incomplete backups, source immutability |
@@ -69,10 +69,10 @@ and also run through `bun run test:roadmap` / `bun run test:workflow`.
 Current result:
 
 ```
-270 pass
+271 pass
 0 fail
-50707 expect() calls
-Ran 270 tests across 30 files.
+50709 expect() calls
+Ran 271 tests across 30 files.
 ```
 
 Run a single file with `bun test src/game/engine/__tests__/session.test.ts`.
