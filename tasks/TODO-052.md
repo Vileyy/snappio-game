@@ -1,12 +1,12 @@
 +++
 id = "TODO-052"
 title = "Fix Vietnamese long strings and large font overflow on main screens"
-status = "wip"
+status = "done"
 prio = "P3"
 bucket = "Correctness"
 area = "src/app, src/i18n"
 agent = "Vileyy"
-commit = "WIP"
+commit = "520fba4"
 created = "2026-12-25"
 updated = "2026-12-25"
 +++
@@ -22,15 +22,15 @@ parity) at large font scale.
 
 ## Acceptance criteria
 
-- [ ] **AC-1 —** Inspect Home, Levels, Settings and the completion/time-up/pause
+- [x] **AC-1 —** Inspect Home, Levels, Settings and the completion/time-up/pause
       modals in Vietnamese at large font scale; list every truncated/overflowing
       label (screen + key) in the task notes.
-- [ ] **AC-2 —** Fix each: allow the text container to wrap/grow or shorten the
+- [x] **AC-2 —** Fix each: allow the text container to wrap/grow or shorten the
       `vi` copy where the design needs one line; keep `en`/`vi` key parity and
       meaning, and keep touch targets/accessibility labels intact.
-- [ ] **AC-3 —** i18n/content tests and all existing tests pass; note the
+- [x] **AC-3 —** i18n/content tests and all existing tests pass; note the
       before/after check on a booted device/emulator if available.
-- [ ] **AC-4 —** Gates pass (`format:check`, `typecheck`, `lint`, `test`,
+- [x] **AC-4 —** Gates pass (`format:check`, `typecheck`, `lint`, `test`,
       `test:roadmap`, `test:workflow`, `todo check`,
       `bun audit --audit-level=high`).
 
