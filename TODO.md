@@ -2,9 +2,15 @@
 
 # Snappio roadmap
 
-_Generated 2026-12-25 · 52 tasks: 7 open · 45 done_
+_Generated 2026-12-25 · 52 tasks: 1 in progress · 6 open · 45 done_
 
-## Open (7)
+## In progress (1)
+
+| ID       | Prio | Bucket      | Title                                                               | Agent  | Since      |
+| -------- | ---- | ----------- | ------------------------------------------------------------------- | ------ | ---------- |
+| TODO-052 | P3   | Correctness | Fix Vietnamese long strings and large font overflow on main screens | Vileyy | 2026-12-25 |
+
+## Open (6)
 
 | ID       | Prio | Bucket       | Area                                | Title                                                                |
 | -------- | ---- | ------------ | ----------------------------------- | -------------------------------------------------------------------- |
@@ -14,7 +20,6 @@ _Generated 2026-12-25 · 52 tasks: 7 open · 45 done_
 | TODO-045 | P3   | Cleanup      | package.json, scripts/              | Remove Expo template reset-project and dead iOS/web scripts          |
 | TODO-046 | P3   | Cleanup      | src/game/__tests__, TESTING.md      | Retire empty item-assets test placeholder and refresh TESTING counts |
 | TODO-051 | P3   | Hardening    | src/app, src/components             | Raise interactive touch targets to at least 44dp                     |
-| TODO-052 | P3   | Correctness  | src/app, src/i18n                   | Fix Vietnamese long strings and large font overflow on main screens  |
 
 ## Done (45)
 

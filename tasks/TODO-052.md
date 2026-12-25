@@ -1,12 +1,12 @@
 +++
 id = "TODO-052"
 title = "Fix Vietnamese long strings and large font overflow on main screens"
-status = "open"
+status = "wip"
 prio = "P3"
 bucket = "Correctness"
 area = "src/app, src/i18n"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-25"
 updated = "2026-12-25"
 +++
