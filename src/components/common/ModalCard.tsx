@@ -1,5 +1,15 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { Animated, Modal, Pressable, StyleSheet, View } from 'react-native';
+import {
+  Animated,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Palette, Radius, Shadows } from '@/constants/theme';
 import { useT } from '@/i18n/useTranslation';
@@ -11,6 +21,8 @@ export interface ModalCardProps {
   children: ReactNode;
   /** When false, tapping the dim backdrop does nothing. */
   dismissOnBackdrop?: boolean;
+  /** Opt-in: scroll tall content and stay clear of the on-screen keyboard. */
+  keyboardAware?: boolean;
 }
 
 export function ModalCard({
@@ -18,9 +30,11 @@ export function ModalCard({
   onRequestClose,
   children,
   dismissOnBackdrop = true,
+  keyboardAware = false,
 }: ModalCardProps) {
   const { t } = useT();
   const motion = useMotionPlan();
+  const insets = useSafeAreaInsets();
   const progress = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -47,6 +61,37 @@ export function ModalCard({
     outputRange: [0, 1],
   });
 
+  const backdrop = (
+    <Pressable
+      style={styles.backdrop}
+      onPress={dismissOnBackdrop ? onRequestClose : undefined}
+      accessibilityLabel={t('common.closeDialog')}
+      accessibilityRole="button"
+    />
+  );
+
+  const card = (
+    <Animated.View
+      style={[
+        styles.card,
+        keyboardAware && styles.cardKeyboardAware,
+        { opacity, transform: [{ scale }] },
+      ]}
+    >
+      {keyboardAware ? (
+        <ScrollView
+          style={styles.scroll}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          {children}
+        </ScrollView>
+      ) : (
+        children
+      )}
+    </Animated.View>
+  );
+
   return (
     <Modal
       visible={visible}
@@ -55,19 +100,26 @@ export function ModalCard({
       statusBarTranslucent
       onRequestClose={onRequestClose}
     >
-      <View style={styles.root}>
-        <Pressable
-          style={styles.backdrop}
-          onPress={dismissOnBackdrop ? onRequestClose : undefined}
-          accessibilityLabel={t('common.closeDialog')}
-          accessibilityRole="button"
-        />
-        <Animated.View
-          style={[styles.card, { opacity, transform: [{ scale }] }]}
+      {keyboardAware ? (
+        <KeyboardAvoidingView
+          style={[
+            styles.root,
+            {
+              paddingTop: Math.max(22, insets.top),
+              paddingBottom: Math.max(22, insets.bottom),
+            },
+          ]}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         >
-          {children}
-        </Animated.View>
-      </View>
+          {backdrop}
+          {card}
+        </KeyboardAvoidingView>
+      ) : (
+        <View style={styles.root}>
+          {backdrop}
+          {card}
+        </View>
+      )}
     </Modal>
   );
 }
@@ -95,4 +147,6 @@ const styles = StyleSheet.create({
     padding: 24,
     ...Shadows.card,
   },
+  cardKeyboardAware: { maxHeight: '100%' },
+  scroll: { flexGrow: 0 },
 });
