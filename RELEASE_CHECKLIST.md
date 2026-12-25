@@ -11,8 +11,8 @@
 | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | App name                      | SNAPPIO                                                                                                                      | ✅ `app.json`                                                                                               |
 | Android package               | `com.snappio.game`                                                                                                           | ✅ confirmed by the user — changing after release is impossible                                             |
-| Version name                  | `1.0.8`                                                                                                                      | ✅ `app.json`                                                                                               |
-| Version code                  | `10`                                                                                                                         | ✅ `app.json`                                                                                               |
+| Version name                  | `1.0.9`                                                                                                                      | ✅ `app.json`                                                                                               |
+| Version code                  | `11`                                                                                                                         | ✅ `app.json`                                                                                               |
 | Orientation                   | portrait, locked                                                                                                             | ✅                                                                                                          |
 | Min SDK                       | 24 (Android 7.0)                                                                                                             | ✅ generated                                                                                                |
 | Target / compile SDK          | target 36 (Android 16) / compile 37                                                                                          | ✅ verified Play requires target ≥36 for new apps since 31 Aug 2026                                         |
@@ -96,7 +96,7 @@ zipalign -c -P 16 4 android/app/build/outputs/bundle/release/app-release.aab
 ```
 
 The AAB SHA-256 certificate fingerprint must match `keytool -list -v` on the upload
-keystore; version name/code come from `app.json` (`1.0.8` / `10`).
+keystore; version name/code come from `app.json` (`1.0.9` / `11`).
 
 **Local QA release exception:** `SNAPPIO_QA_RELEASE=1 ./gradlew assembleRelease`
 produces a debug-signed APK for device testing. The production guard still refuses
@@ -136,7 +136,7 @@ Requires an `eas.json` with a production profile (add when the account is availa
 | Phone screenshots (min 2, 1080×1920 9:16) | ✅ 5 fresh 1080×1920 captures from the current 69-level/23-room QA release build (Pixel 9 emulator, `scripts/store-capture.ts` + `generate-store-assets.py`): Gameplay (Level 2, 6 items), Complete, Home (Daily Tidy + 69 levels/23 rooms), Levels chapters, Settings |
 | Short description (≤80 chars)             | ✅ in `store/STORE_LISTING.md` (EN + VI)                                                                                                                                                                                                                               |
 | Full description (≤4000 chars)            | ✅ in `store/STORE_LISTING.md` (EN + VI)                                                                                                                                                                                                                               |
-| Release notes (v1.0.8)                    | ✅ in `store/STORE_LISTING.md`                                                                                                                                                                                                                                         |
+| Release notes (v1.0.9)                    | ✅ in `store/STORE_LISTING.md`                                                                                                                                                                                                                                         |
 | Category                                  | Puzzle / Casual                                                                                                                                                                                                                                                        |
 | Tags                                      | puzzle, organizing, relaxing, tidy-up, casual                                                                                                                                                                                                                          |
 | Contact email / website                   | ✅ `doanquochieu2104@gmail.com`                                                                                                                                                                                                                                        |
@@ -146,7 +146,7 @@ Requires an `eas.json` with a production profile (add when the account is availa
 
 The English and Vietnamese short/full descriptions and release notes are kept verbatim
 in `store/STORE_LISTING.md` (69 levels / 23 themed rooms, Relaxed Mode, Tidy Album,
-order-twist levels, v1.0.8 release notes). Copy them from there into Play Console —
+order-twist levels, v1.0.9 release notes). Copy them from there into Play Console —
 do not maintain a second copy in this checklist.
 
 ## 6. Declarations (verify against actual behavior)
@@ -182,13 +182,13 @@ Console.
 
 ## 8. Pre-upload verification
 
-- [x] `bun run typecheck`, `bun run lint`, `bun test` green (270 tests across 30 files: unit + plugin + roadmap + workflow; full gates in `TESTING.md` §1).
+- [x] `bun run typecheck`, `bun run lint`, `bun test` green (271 tests across 30 files: unit + plugin + roadmap + workflow; full gates in `TESTING.md` §1).
 - [x] Verify targetSdk 36 and 16 KB page-size support (ELF alignment + `zipalign -P 16 4`; ran on 16 KB emulator).
 - [x] Check `adb logcat` for zero crashes/JS exceptions during E2E smoke + stress run.
 - [x] Confirm package name `com.snappio.game` with the user.
 - [x] Refresh store icon, feature graphic and screenshots to the current 69-level copy; privacy policy linked in app.
 - [x] Recaptured the 5 phone screenshots from the current 69-level release build (Home/Levels/store assets now show 69 levels / 23 rooms).
-- [x] Version code/name `10` / `1.0.8` matches `app.json` / `build.gradle`.
+- [x] Version code/name `11` / `1.0.9` matches `app.json` / `build.gradle`.
 - [x] Install the **signed Play build** on a physical device (Redmi 12, Android 15, 2026-12-18);
       complete at least Level 1–3. Clean install from closed testing: v1.0.2 / code 3,
       installer `com.android.vending`, Play App Signing V3.0 cert

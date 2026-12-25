@@ -1,6 +1,6 @@
 # SNAPPIO — Google Play listing copy
 
-Package: `com.snappio.game` · Version: 1.0.8 (10) · Category: Puzzle
+Package: `com.snappio.game` · Version: 1.0.9 (11) · Category: Puzzle
 
 ## Title (30 chars max)
 
@@ -36,6 +36,23 @@ satisfying bounce, sparkles and a gentle chime.
 • No ads, no accounts, no tracking, no purchases
 
 Tidy up. Snap. Relax.
+```
+
+## Release notes — v1.0.9
+
+```
+<en-US>
+What's new in 1.0.9 (69 levels · 23 rooms):
+• Import progress dialog stays above the keyboard and scrolls on small screens or large text
+• Long Vietnamese labels wrap fully on Home and Levels instead of cutting off
+• Backup import button is shorter ("Validate") and stays readable at large text sizes
+</en-US>
+<vi-VN>
+Có gì mới trong 1.0.9 (69 màn · 23 phòng):
+• Hộp thoại Nhập tiến độ nằm trên bàn phím và cuộn được trên màn nhỏ hoặc cỡ chữ lớn
+• Nhãn tiếng Việt dài trên Home và Các màn xuống dòng đầy đủ, không bị cắt
+• Nút kiểm tra bản sao lưu gọn hơn ("Kiểm tra") và đọc rõ khi tăng cỡ chữ
+</vi-VN>
 ```
 
 ## Release notes — v1.0.8
