@@ -2,13 +2,7 @@
 
 # Snappio roadmap
 
-_Generated 2026-12-25 · 52 tasks: 1 in progress · 7 open · 44 done_
-
-## In progress (1)
-
-| ID       | Prio | Bucket      | Title                                                         | Agent  | Since      |
-| -------- | ---- | ----------- | ------------------------------------------------------------- | ------ | ---------- |
-| TODO-049 | P4   | Correctness | Keep backup import modal usable with keyboard and large fonts | Vileyy | 2026-12-25 |
+_Generated 2026-12-25 · 52 tasks: 7 open · 45 done_
 
 ## Open (7)
 
@@ -22,7 +16,7 @@ _Generated 2026-12-25 · 52 tasks: 1 in progress · 7 open · 44 done_
 | TODO-051 | P3   | Hardening    | src/app, src/components             | Raise interactive touch targets to at least 44dp                     |
 | TODO-052 | P3   | Correctness  | src/app, src/i18n                   | Fix Vietnamese long strings and large font overflow on main screens  |
 
-## Done (44)
+## Done (45)
 
 | ID       | Prio | Bucket       | Title                                                                               | Commit  |
 | -------- | ---- | ------------ | ----------------------------------------------------------------------------------- | ------- |
@@ -67,6 +61,7 @@ _Generated 2026-12-25 · 52 tasks: 1 in progress · 7 open · 44 done_
 | TODO-039 | P4   | Architecture | Persist Zen Endless personal best and show it on Home                               | adc40b6 |
 | TODO-040 | P4   | Architecture | Add optional Gentle Snap tolerance assist setting                                   | 4e5869c |
 | TODO-043 | P4   | Docs         | Sync TESTING.md test inventory and counts with current suite                        | 67e0a2c |
+| TODO-049 | P4   | Correctness  | Keep backup import modal usable with keyboard and large fonts                       | 8aa373f |
 | TODO-014 | P3   | Architecture | Expand with new themed level packs beyond 60                                        | df36fe6 |
 | TODO-024 | P3   | Architecture | Add achievements and play-stats derived from progress                               | 44e96f0 |
 | TODO-030 | P3   | Architecture | Add time-attack speed medals and escalating Daily/Endless difficulty                | 35d79e3 |
