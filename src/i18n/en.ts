@@ -186,7 +186,7 @@ export const en = {
   'settings.backupImportHint':
     'Paste a SNAPPIO backup JSON from another device or note.',
   'settings.backupPlaceholder': 'Paste backup JSON here',
-  'settings.backupCheck': 'Check backup',
+  'settings.backupCheck': 'Validate',
   'settings.backupImportConfirmTitle': 'Replace current progress?',
   'settings.backupImportSummary':
     '{completed}/{total} levels · {stars}/{maxStars} stars · settings included · exported {date}',

@@ -110,6 +110,13 @@ describe('i18n dictionary', () => {
     }
   });
 
+  test('backup modal check label fits the half-width button', () => {
+    // Cancel/Check share one modal row; at large font scale a longer label
+    // ellipsizes on narrow phones.
+    expect(en['settings.backupCheck'].length).toBeLessThanOrEqual(10);
+    expect(vi['settings.backupCheck'].length).toBeLessThanOrEqual(10);
+  });
+
   test('every level item label has a Vietnamese translation', () => {
     const labels = new Set(
       LEVELS.flatMap((level) => [

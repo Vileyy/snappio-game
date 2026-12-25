@@ -237,7 +237,6 @@ function LevelCard({
       <AppText
         variant="caption"
         color={unlocked ? Palette.ink : Palette.inkSoft}
-        numberOfLines={2}
         style={styles.name}
       >
         {localizedName}

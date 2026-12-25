@@ -311,7 +311,6 @@ export default function HomeScreen() {
                   variant="caption"
                   color={weeklyHasBadge ? Palette.success : Palette.inkSoft}
                   style={styles.modeSubtitle}
-                  numberOfLines={2}
                 >
                   {t('weekly.progress', {
                     done: weeklyDone,

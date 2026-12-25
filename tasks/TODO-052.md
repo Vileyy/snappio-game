@@ -40,3 +40,18 @@ parity) at large font scale.
   `src/features/gameplay/*.tsx`, `src/i18n/{en,vi}.ts`, `src/i18n/content.ts`.
 - Overlaps with the umbrella audit TODO-048; claim separately to keep diffs
   reviewable.
+- Inspection at font scale 2.0 (AppText caps at 1.25×) on Redmi 12, Vietnamese UI:
+  Home full scroll, Levels all 23 chapters, Settings full scroll, gameplay HUD and
+  the pause/time-up/completion modals. Issues found:
+  - Home — weekly progress caption (`weekly.progress` + `weekly.badgeHint`,
+    `src/app/index.tsx`): ellipsized after "…để nhận…" by `numberOfLines={2}`.
+  - Levels — Level 46 card (`LEVEL_NAMES_VI[46]` "Chuẩn bị phòng thí nghiệm",
+    `src/app/levels.tsx`): ellipsized to "Chuẩn bị phòng thí ng…" by `numberOfLines={2}`.
+  - Settings — backup import modal Check button (`settings.backupCheck`
+    "Kiểm tra bản sao lưu" / "Check backup"): ellipsized in the half-width
+    `PrimaryButton` single-line label (EN also overflows at large font scale).
+  Pause, time-up and completion modals and the level 1 HUD fit without truncation.
+- After fix (same device/build/font scale): weekly caption wraps to 3 full lines,
+  Level 46 card wraps to 3 full lines, import modal button reads "Kiểm tra" / "Validate"
+  with no ellipsis; i18n test added to keep that label ≤ 10 chars per locale.
+  Device font scale and animation scales restored after QA.
