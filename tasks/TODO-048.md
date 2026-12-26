@@ -1,14 +1,14 @@
 +++
 id = "TODO-048"
 title = "Audit all screens on device and fix UI issues"
-status = "open"
+status = "wip"
 prio = "P4"
 bucket = "Hardening"
 area = "src/app, src/components, TESTING.md"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-25"
-updated = "2026-12-25"
+updated = "2026-12-26"
 +++
 # TODO-048 · Audit all screens on device and fix UI issues
 

@@ -2,13 +2,18 @@
 
 # Snappio roadmap
 
-_Generated 2026-12-26 · 52 tasks: 5 open · 47 done_
+_Generated 2026-12-26 · 52 tasks: 1 in progress · 4 open · 47 done_
 
-## Open (5)
+## In progress (1)
+
+| ID       | Prio | Bucket    | Title                                         | Agent  | Since      |
+| -------- | ---- | --------- | --------------------------------------------- | ------ | ---------- |
+| TODO-048 | P4   | Hardening | Audit all screens on device and fix UI issues | Vileyy | 2026-12-26 |
+
+## Open (4)
 
 | ID       | Prio | Bucket       | Area                                | Title                                                                |
 | -------- | ---- | ------------ | ----------------------------------- | -------------------------------------------------------------------- |
-| TODO-048 | P4   | Hardening    | src/app, src/components, TESTING.md | Audit all screens on device and fix UI issues                        |
 | TODO-050 | P4   | Architecture | src/features/gameplay/FlatBoard.tsx | Make board gameplay playable with TalkBack                           |
 | TODO-045 | P3   | Cleanup      | package.json, scripts/              | Remove Expo template reset-project and dead iOS/web scripts          |
 | TODO-046 | P3   | Cleanup      | src/game/__tests__, TESTING.md      | Retire empty item-assets test placeholder and refresh TESTING counts |
