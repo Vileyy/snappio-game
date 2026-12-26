@@ -109,7 +109,39 @@ E2E_EXPO=1 bun scripts/e2e-smoke.ts 1
 
 Flow: Home → All Levels → requested level → wrong-target drag → hint → drag every object
 to its target → completion modal → Next Level → pause → restart → background/foreground.
-Screenshots are saved to `/tmp/e2e-*.png`.
+Screenshots are saved to `/tmp/e2e-*.png`. `uiDump()` removes the previous dump
+before each call and returns an empty string when `uiautomator dump` reports it
+could not reach idle, so callers never read stale XML.
+
+Daily Tidy and Zen Endless have their own device smoke:
+
+```bash
+# Daily Tidy then Zen Endless, both entered from Home
+bun scripts/e2e-modes.ts
+```
+
+`e2e-modes.ts` reads the device date, Home daily streak and Settings challenge
+flag, rebuilds the exact mode layouts with the same pure functions as the app,
+completes the Daily Tidy board and one Zen Endless tray with geometry-derived
+drags, advances to tray 2 and returns Home. It matches EN and VI labels and
+temporarily enables Android Reduce Motion (restoring the three animation scales
+afterwards) so animated Home/menus do not block `uiautomator dump`; screenshots
+use `/tmp/e2e-*.png` and never reuse the story smoke's names.
+
+### Daily Tidy + Zen Endless device smoke (Redmi 12, 2026-12-26, QA release APK 1.0.9)
+
+- Build under test: `SNAPPIO_QA_RELEASE=1 ./gradlew assembleRelease
+  -PreactNativeArchitectures=arm64-v8a` (debug-signed QA APK, versionName 1.0.9 /
+  versionCode 11), installed with `adb install -r` over the existing 1.0.8 QA
+  build (data preserved); Redmi 12 `23053RN02A`, Android 15, 1080×2460 @ 440 dpi
+  (density 2.75), app language VI.
+- `bun scripts/e2e-modes.ts` passed twice (fresh daily and replay/streak path):
+  Daily Tidy `2026-12-26` (8 required + 1 spare) completed via geometry-derived
+  drags → completion modal → Home showed the done state; Zen Endless tray 1
+  (5 required, 0 spares) completed → `Next Tray` advanced to tray 2 (`0/6`, no
+  countdown) → pause → Home showed the saved best. Animation scales were restored
+  to their pre-run values after each run. Screenshots:
+  `/tmp/e2e-01-daily-start.png` … `/tmp/e2e-07-endless-home.png`.
 
 ### Flat-2D QA release smoke (Pixel 9 emulator, 2026-12-17)
 

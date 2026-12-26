@@ -209,7 +209,9 @@ export async function screenshot(name: string) {
 }
 
 export function uiDump(): string {
-  adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml');
+  adb('shell', 'rm', '-f', '/sdcard/ui.xml');
+  const result = adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml');
+  if (result.code !== 0 || /ERROR/.test(result.out + result.err)) return '';
   return adb('shell', 'cat', '/sdcard/ui.xml').out;
 }
 
