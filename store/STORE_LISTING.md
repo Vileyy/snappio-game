@@ -1,6 +1,6 @@
 # SNAPPIO — Google Play listing copy
 
-Package: `com.snappio.game` · Version: 1.0.9 (11) · Category: Puzzle
+Package: `com.snappio.game` · Version: 1.0.10 (12) · Category: Puzzle
 
 ## Title (30 chars max)
 
@@ -36,6 +36,21 @@ satisfying bounce, sparkles and a gentle chime.
 • No ads, no accounts, no tracking, no purchases
 
 Tidy up. Snap. Relax.
+```
+
+## Release notes — v1.0.10
+
+```
+<en-US>
+What's new in 1.0.10 (69 levels · 23 rooms):
+• Level 1 tutorial no longer hides items — the cue sits between the tray and items, with Skip next to Hint
+• Achievements & Stats tiles stay readable at large text sizes, including 2-column tiles and no split numbers
+</en-US>
+<vi-VN>
+Có gì mới trong 1.0.10 (69 màn · 23 phòng):
+• Hướng dẫn Màn 1 không còn che các món đồ — gợi ý nằm giữa khay và các món, nút Bỏ qua cạnh Gợi ý
+• Ô Thành tích & Thống kê dễ đọc khi bật cỡ chữ lớn: lưới 2 cột và số liệu không bị tách dòng
+</vi-VN>
 ```
 
 ## Release notes — v1.0.9
