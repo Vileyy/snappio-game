@@ -2,13 +2,7 @@
 
 # Snappio roadmap
 
-_Generated 2026-12-26 · 52 tasks: 1 in progress · 5 open · 46 done_
-
-## In progress (1)
-
-| ID       | Prio | Bucket    | Title                                               | Agent  | Since      |
-| -------- | ---- | --------- | --------------------------------------------------- | ------ | ---------- |
-| TODO-047 | P4   | Hardening | Add device E2E smoke for Daily Tidy and Zen Endless | Vileyy | 2026-12-26 |
+_Generated 2026-12-26 · 52 tasks: 5 open · 47 done_
 
 ## Open (5)
 
@@ -20,7 +14,7 @@ _Generated 2026-12-26 · 52 tasks: 1 in progress · 5 open · 46 done_
 | TODO-046 | P3   | Cleanup      | src/game/__tests__, TESTING.md      | Retire empty item-assets test placeholder and refresh TESTING counts |
 | TODO-051 | P3   | Hardening    | src/app, src/components             | Raise interactive touch targets to at least 44dp                     |
 
-## Done (46)
+## Done (47)
 
 | ID       | Prio | Bucket       | Title                                                                               | Commit  |
 | -------- | ---- | ------------ | ----------------------------------------------------------------------------------- | ------- |
@@ -65,6 +59,7 @@ _Generated 2026-12-26 · 52 tasks: 1 in progress · 5 open · 46 done_
 | TODO-039 | P4   | Architecture | Persist Zen Endless personal best and show it on Home                               | adc40b6 |
 | TODO-040 | P4   | Architecture | Add optional Gentle Snap tolerance assist setting                                   | 4e5869c |
 | TODO-043 | P4   | Docs         | Sync TESTING.md test inventory and counts with current suite                        | 67e0a2c |
+| TODO-047 | P4   | Hardening    | Add device E2E smoke for Daily Tidy and Zen Endless                                 | b3cd026 |
 | TODO-049 | P4   | Correctness  | Keep backup import modal usable with keyboard and large fonts                       | 8aa373f |
 | TODO-014 | P3   | Architecture | Expand with new themed level packs beyond 60                                        | df36fe6 |
 | TODO-024 | P3   | Architecture | Add achievements and play-stats derived from progress                               | 44e96f0 |

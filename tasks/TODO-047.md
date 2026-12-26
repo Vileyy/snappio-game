@@ -1,12 +1,12 @@
 +++
 id = "TODO-047"
 title = "Add device E2E smoke for Daily Tidy and Zen Endless"
-status = "wip"
+status = "done"
 prio = "P4"
 bucket = "Hardening"
 area = "scripts/, TESTING.md"
 agent = "Vileyy"
-commit = "WIP"
+commit = "b3cd026"
 created = "2026-12-25"
 updated = "2026-12-26"
 +++
@@ -24,17 +24,17 @@ geometry/insets so a mode smoke can stay resolution-independent.
 
 ## Acceptance criteria
 
-- [ ] **AC-1 —** Add a device smoke (new `scripts/e2e-modes.ts` or an option in
+- [x] **AC-1 —** Add a device smoke (new `scripts/e2e-modes.ts` or an option in
       `e2e-smoke.ts`) that on a booted Android device/emulator: enters **Daily Tidy**
       from Home, completes its board using geometry-derived drag coordinates,
       handles the completion state and returns Home; then enters **Zen Endless**,
       completes at least one tray, advances to the next tray, and returns Home.
-- [ ] **AC-2 —** Script uses `e2e-lib.ts` helpers (`ANDROID_SERIAL`, `wm size`/density,
+- [x] **AC-2 —** Script uses `e2e-lib.ts` helpers (`ANDROID_SERIAL`, `wm size`/density,
       insets/ui dump) with no hardcoded pixel coordinates and saves screenshots to
       `/tmp/e2e-*.png` like `e2e-smoke.ts`.
-- [ ] **AC-3 —** Document usage and the latest verified device/emulator run result in
+- [x] **AC-3 —** Document usage and the latest verified device/emulator run result in
       `TESTING.md` §3; run it against the current QA/release build and record pass.
-- [ ] **AC-4 —** Gates pass (`format:check`, `typecheck`, `lint`, `test`,
+- [x] **AC-4 —** Gates pass (`format:check`, `typecheck`, `lint`, `test`,
       `test:roadmap`, `test:workflow`, `todo check`,
       `bun audit --audit-level=high`).
 
