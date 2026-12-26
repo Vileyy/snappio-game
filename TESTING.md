@@ -26,10 +26,10 @@ in the `audit` job. It needs no Android SDK, device or secrets, and stays fast b
 only runs pure tests. The workflow YAML is validated by a YAML parser; run `actionlint`
 locally if available.
 
-## 2. Unit tests (bun:test, 271 tests across 30 files)
+## 2. Unit tests (bun:test, 273 tests across 31 files)
 
 Counts below match the latest `bun test` run. `item-assets.test.ts` is an empty
-placeholder (0 tests) and is the 30th file bun counts; the other 29 files hold the 271
+placeholder (0 tests) and is the 31st file bun counts; the other 30 files hold the 273
 tests. The `.test.mjs` files (roadmap, secret-guard, plugin) are discovered by `bun test`
 and also run through `bun run test:roadmap` / `bun run test:workflow`.
 
@@ -51,12 +51,13 @@ and also run through `bun run test:roadmap` / `bun run test:workflow`.
 | `src/game/__tests__/daily-goals.test.ts` (9) | three deterministic distinct goals per date from the pool, empty progress, counter-driven completion, accumulation/stamps/idempotent Daily Tidy, date rollover reset, invalid keys ignored, additive codec round-trip, legacy saves, corrupt payloads |
 | `src/game/__tests__/endless.test.ts` (12) | deterministic trays per seed + tray index, variation across seeds/indexes, 0.42 tolerance floor at tray 10, limited-tray at tray 6 cap 2, 5→8 ramp with unique translated items, spares from tray 3 cap 2, 150-tray clearance, immutable run state, bad-input normalization, personal-best seeding/improvement/ties/sanitization |
 | `src/game/__tests__/feedback.test.ts` (6) | drag proximity own/wrong/none zones, spare items only report wrong zones, invalid input safety, snap juice scaling with accuracy clamp |
+| `src/features/gameplay/__tests__/tutorial-placement.test.ts` (2) | Level 1 tutorial bubble anchors 6 dp above the first scatter row with the FlatBoard projection; empty layout falls back to the bottom HUD inset |
 | `src/game/__tests__/medals.test.ts` (4) | inclusive gold/silver/bronze ratio thresholds, untimed/invalid inputs award none, adapts to Daily/Challenge limits without changing stars, codec round-trip + old saves |
 | `src/game/__tests__/seasonal.test.ts` (5) | Dec 1–31 and Jan 1–6 window, Nov 30 / Jan 7 boundaries, Dec→Jan rollover, out-of-window months, invalid date |
 | `src/game/__tests__/tolerance.test.ts` (8) | Gentle Snap off unchanged / on ×1.25 rounded + capped, invalid base sanitization, applies only to story Normal/Relaxed, per-mode effective tolerance, boundary drop parity, `applyDrop` accuracy, rejection past effective tolerance, FlatBoard proximity parity |
 | `src/game/__tests__/unlockables.test.ts` (10) | 4–6 unlockables with unique ids/defaults, derives stars/stamps from progress, documented unlock thresholds, stamps unlock stickers + lavender palette, locked selection rejection, palette resolution fallback, codec round-trip, legacy saves, corrupt/no-longer-unlocked fallback, reset clears cosmetics |
 | `src/game/__tests__/weekly.test.ts` (10) | week keys normalise to Monday, deterministic 3 trays/week, escalation + clearance, deterministic weekly spares, idempotent completion + badge after 3, invalid writes ignored, calendar key match, codec round-trip, legacy saves, corrupt payloads, tray count 3 |
-| `src/game/__tests__/item-assets.test.ts` (0) | empty placeholder file (0 tests) — bun still counts it in the 30 files; kept unchanged in this docs-only sync |
+| `src/game/__tests__/item-assets.test.ts` (0) | empty placeholder file (0 tests) — bun still counts it in the 31 files; kept unchanged by TODO-048 |
 | `src/i18n/__tests__/i18n.test.ts` (9) | en/vi key parity + non-empty, interpolation, English fallback, device-locale detection/preference, distractor copy, Home mode/goal/nav copy, backup modal check label length, Vietnamese item-label coverage, Vietnamese theme/level names + taglines |
 | `src/services/__tests__/motion-plan.test.ts` (2) | Reduce Motion off keeps all animations; on disables confetti/snowfall/snap burst/loops/springs/star reveal/splash/toggle motion |
 | `src/services/persistence/__tests__/codec.test.ts` (24) | progress round-trip/fallback/clamping/unlock gaps/endlessBest/level cap; settings round-trip/clamping, `relaxedMode` + nudge v3, v1/v2/v3 migrations, `gentleSnap` legacy/default, language validation, one-time nudge; tutorial flag; Challenge records; music track preference/fallback |
@@ -69,10 +70,10 @@ and also run through `bun run test:roadmap` / `bun run test:workflow`.
 Current result:
 
 ```
-271 pass
+273 pass
 0 fail
-50709 expect() calls
-Ran 271 tests across 30 files.
+50712 expect() calls
+Ran 273 tests across 31 files.
 ```
 
 Run a single file with `bun test src/game/engine/__tests__/session.test.ts`.
@@ -127,6 +128,40 @@ drags, advances to tray 2 and returns Home. It matches EN and VI labels and
 temporarily enables Android Reduce Motion (restoring the three animation scales
 afterwards) so animated Home/menus do not block `uiautomator dump`; screenshots
 use `/tmp/e2e-*.png` and never reuse the story smoke's names.
+
+### Full-screen UI audit — Redmi 12 (2026-12-26, TODO-048, QA release APK 1.0.9)
+
+- Build under test: `SNAPPIO_QA_RELEASE=1 ./gradlew assembleRelease
+  -PreactNativeArchitectures=arm64-v8a` (debug-signed QA APK, versionName 1.0.9 /
+  versionCode 11) installed with `adb install -r`; Redmi 12 `23053RN02A`, Android 15,
+  1080×2460 @ 440 dpi (density 2.75), status-bar inset 104 px / bottom inset 0 px.
+  App language VI (system) and EN, `font_scale` 1.0 and 1.5 (AppText caps at 1.25×);
+  system animation scales were temporarily set to 0 for uiautomator dumps and deleted
+  afterwards (restored to unset/default). Screenshots: `/tmp/qa-*.png`.
+- Inspected every screen: Home (top/bottom), Levels (top/mid/bottom), Album, Achievements,
+  Settings (Play, Appearance, Sound, Language, Progress, Backup, About, reset + import
+  modals including keyboard at 1.5), Privacy, and gameplay HUD / Level 1 tutorial / hint /
+  pause / completion / time-up with Relaxed Mode nudge. No clipping or contrast problems
+  on Home, Levels, Album, Settings, Privacy, pause, completion or time-up; long VI titles
+  wrap cleanly and the import modal stays usable with the keyboard open.
+- Fixed two real issues found on device (see `tasks/TODO-048.md` notes for details):
+  1. **Tutorial cue covered items** (VI 1.0/1.5, EN 1.5): the Level 1 coach bubble + Skip
+     sat over the bottom scatter row (at 1.5 the blue folder was hidden and the red mug
+     almost fully occluded). Now the bubble is parked in the gap between the tray and the
+     first item row (`tutorial-placement.ts`), Skip moved into the bottom HUD row beside
+     Hint, and the duplicate tip card only appears when a hint label is active. Verified
+     all five items visible at VI 1.0/1.5 and EN 1.5, hint callout still shows, and Skip
+     dismisses the cue; before/after: `/tmp/qa-tutorial-{vi-1.0,vi-1.5}.png` vs
+     `/tmp/qa-tutorial-fixed-{vi-1.0,vi-1.5,en-1.5}.png`.
+  2. **Achievements stat tiles overflowed at large font** (VI 1.5, EN 1.5): values wrapped
+     as `0/20` + `7` and `3/20` + `7`, and EN labels broke mid-word (`MISTAKE` + `S`).
+     The grid now switches to two columns when `fontScale > 1.1`, values stay on one line
+     with `adjustsFontSizeToFit` (min 0.65), and 1.0 keeps the 4-column grid. Before/after:
+     `/tmp/qa-achievements-top-{vi,en}-1.5.png` vs
+     `/tmp/qa-achievements-fixed-{vi,en}-1.5.png`.
+- Device QA profile was reset through app data clear for the fresh tutorial state; after
+  testing it was left on the default Home state (0/69, system VI, font scale 1.0,
+  animation scales unset). No copy or visual-redesign changes.
 
 ### Daily Tidy + Zen Endless device smoke (Redmi 12, 2026-12-26, QA release APK 1.0.9)
 
