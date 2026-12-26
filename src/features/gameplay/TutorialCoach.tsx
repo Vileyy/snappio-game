@@ -1,27 +1,42 @@
 import { useEffect, useRef } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
+import {
+  Animated,
+  Easing,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/common/AppText';
 import { Palette, Radius, Shadows, Spacing } from '@/constants/theme';
 import { useT } from '@/i18n/useTranslation';
 import { useMotionPlan } from '@/services/motion';
+import type { LevelLayout } from '@/types/game';
+import { tutorialBubbleBottom } from './tutorial-placement';
 
 export interface TutorialCoachProps {
   accent: string;
-  onSkip: () => void;
+  layout: LevelLayout;
 }
 
 /**
  * Non-blocking first-run coach cue for Level 1: decorative layer ignores all
- * touches so drags pass straight through; only the Skip pill is pressable.
+ * touches so drags pass straight through. Parked between the tray and the
+ * scattered items so it never hides a draggable item.
  */
-export function TutorialCoach({ accent, onSkip }: TutorialCoachProps) {
+export function TutorialCoach({ accent, layout }: TutorialCoachProps) {
   const { t } = useT();
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   const motion = useMotionPlan();
   const reduceMotion = motion.reduceMotion;
   const glide = useRef(new Animated.Value(0)).current;
+  const bubbleBottom = tutorialBubbleBottom(layout, {
+    height,
+    insetTop: insets.top,
+    insetBottom: insets.bottom,
+  });
 
   useEffect(() => {
     if (!motion.pulseLoops) {
@@ -59,57 +74,41 @@ export function TutorialCoach({ accent, onSkip }: TutorialCoachProps) {
 
   return (
     <View
-      pointerEvents="box-none"
-      style={[styles.root, { bottom: insets.bottom + 78 }]}
+      pointerEvents="none"
       accessibilityLiveRegion="polite"
+      style={[
+        styles.bubble,
+        Shadows.soft,
+        { borderColor: accent, bottom: bubbleBottom },
+      ]}
     >
-      <View
-        pointerEvents="none"
-        style={[styles.bubble, Shadows.soft, { borderColor: accent }]}
-      >
-        <View style={styles.dragRow}>
-          <View
-            style={[styles.dragLane, { backgroundColor: accentSoft(accent) }]}
-          >
-            <Animated.Text
-              style={[
-                styles.hand,
-                {
-                  opacity: reduceMotion ? 1 : handOpacity,
-                  transform: [{ translateX: reduceMotion ? 44 : translateX }],
-                },
-              ]}
-            >
-              ☝
-            </Animated.Text>
-          </View>
-          <AppText variant="label" color={Palette.ink} style={styles.dragText}>
-            {t('tutorial.drag')}
-          </AppText>
-        </View>
-        <AppText
-          variant="caption"
-          color={Palette.inkSoft}
-          style={styles.hintText}
+      <View style={styles.dragRow}>
+        <View
+          style={[styles.dragLane, { backgroundColor: accentSoft(accent) }]}
         >
-          ✦ {t('tutorial.hint')}
+          <Animated.Text
+            style={[
+              styles.hand,
+              {
+                opacity: reduceMotion ? 1 : handOpacity,
+                transform: [{ translateX: reduceMotion ? 44 : translateX }],
+              },
+            ]}
+          >
+            ☝
+          </Animated.Text>
+        </View>
+        <AppText variant="label" color={Palette.ink} style={styles.dragText}>
+          {t('tutorial.drag')}
         </AppText>
       </View>
-      <Pressable
-        onPress={onSkip}
-        accessibilityRole="button"
-        accessibilityLabel={t('tutorial.skipA11y')}
-        hitSlop={8}
-        style={({ pressed }) => [
-          styles.skip,
-          { backgroundColor: 'rgba(255,255,255,0.96)', borderColor: accent },
-          pressed && { opacity: 0.75 },
-        ]}
+      <AppText
+        variant="caption"
+        color={Palette.inkSoft}
+        style={styles.hintText}
       >
-        <AppText variant="caption" color={Palette.ink}>
-          {t('tutorial.skip')}
-        </AppText>
-      </Pressable>
+        ✦ {t('tutorial.hint')}
+      </AppText>
     </View>
   );
 }
@@ -120,23 +119,18 @@ function accentSoft(accent: string): string {
 }
 
 const styles = StyleSheet.create({
-  root: {
+  bubble: {
     position: 'absolute',
     left: Spacing.md,
     right: Spacing.md,
-    alignItems: 'center',
-    gap: 6,
     zIndex: 40,
     elevation: 8,
-  },
-  bubble: {
     backgroundColor: 'rgba(255,255,255,0.96)',
     borderRadius: Radius.lg,
     borderWidth: 2,
     paddingHorizontal: Spacing.md,
-    paddingVertical: 10,
-    gap: 4,
-    alignSelf: 'stretch',
+    paddingVertical: 6,
+    gap: 3,
   },
   dragRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   dragLane: {
@@ -149,10 +143,4 @@ const styles = StyleSheet.create({
   hand: { position: 'absolute', fontSize: 22, lineHeight: 26, left: -8 },
   dragText: { flex: 1 },
   hintText: { lineHeight: 17 },
-  skip: {
-    borderWidth: 1.5,
-    borderRadius: Radius.pill,
-    paddingHorizontal: 16,
-    paddingVertical: 5,
-  },
 });

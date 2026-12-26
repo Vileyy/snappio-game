@@ -798,32 +798,45 @@ function GameLevel({
 
         {!paused && !completionVisible && (
           <View style={styles.bottomRow} pointerEvents="box-none">
-            <View
-              style={[
-                styles.tipCard,
-                Shadows.soft,
-                hintLabel ? { borderColor: theme.accent } : null,
-              ]}
-              pointerEvents="none"
-              accessibilityLiveRegion="polite"
-            >
-              <AppText
-                variant="label"
-                color={hintLabel ? theme.accent : Palette.ink}
-                style={styles.tipText}
+            {showTutorial && !hintLabel ? (
+              <View style={styles.rowSpacer} />
+            ) : (
+              <View
+                style={[
+                  styles.tipCard,
+                  Shadows.soft,
+                  hintLabel ? { borderColor: theme.accent } : null,
+                ]}
+                pointerEvents="none"
+                accessibilityLiveRegion="polite"
               >
-                {hintLabel ?? defaultTip}
-              </AppText>
-              {showSpareCue && (
                 <AppText
-                  variant="tiny"
-                  color={Palette.inkSoft}
-                  style={styles.tipSubText}
+                  variant="label"
+                  color={hintLabel ? theme.accent : Palette.ink}
+                  style={styles.tipText}
                 >
-                  {t('game.spareCueShort')}
+                  {hintLabel ?? defaultTip}
                 </AppText>
-              )}
-            </View>
+                {showSpareCue && (
+                  <AppText
+                    variant="tiny"
+                    color={Palette.inkSoft}
+                    style={styles.tipSubText}
+                  >
+                    {t('game.spareCueShort')}
+                  </AppText>
+                )}
+              </View>
+            )}
+            {showTutorial && (
+              <PrimaryButton
+                title={t('tutorial.skip')}
+                onPress={markTutorialSeen}
+                variant="ghost"
+                size="sm"
+                accessibilityLabel={t('tutorial.skipA11y')}
+              />
+            )}
             <PrimaryButton
               title={t('game.hintButton')}
               onPress={onHint}
@@ -840,9 +853,7 @@ function GameLevel({
         )}
       </View>
 
-      {showTutorial && (
-        <TutorialCoach accent={theme.accent} onSkip={markTutorialSeen} />
-      )}
+      {showTutorial && <TutorialCoach accent={theme.accent} layout={layout} />}
 
       <PauseModal
         visible={paused && !completionVisible}
@@ -1022,6 +1033,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
   },
   spacer: { flex: 1 },
+  rowSpacer: { flex: 1 },
   bottomRow: {
     flexDirection: 'row',
     alignItems: 'center',

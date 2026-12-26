@@ -1,6 +1,11 @@
 import { useRouter } from 'expo-router';
 import { useMemo } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import {
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/common/AppText';
@@ -35,6 +40,8 @@ export default function AchievementsScreen() {
   const router = useRouter();
   const { t } = useT();
   const progress = useProgressStore((s) => s.progress);
+  const { fontScale } = useWindowDimensions();
+  const wideTiles = fontScale > 1.1;
   const stats = useMemo(() => computePlayStats(progress), [progress]);
   const achievements = useMemo(
     () => evaluateAchievements(progress),
@@ -100,8 +107,17 @@ export default function AchievementsScreen() {
             </AppText>
             <View style={styles.grid}>
               {summary.map((item) => (
-                <View key={item.labelKey} style={styles.statTile}>
-                  <AppText variant="heading" color={Palette.ink}>
+                <View
+                  key={item.labelKey}
+                  style={[styles.statTile, wideTiles && styles.statTileWide]}
+                >
+                  <AppText
+                    variant="heading"
+                    color={Palette.ink}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.65}
+                  >
                     {item.value}
                   </AppText>
                   <AppText
@@ -255,6 +271,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 2,
   },
+  statTileWide: { flexBasis: '45%' },
   sectionLabel: {
     marginTop: Spacing.sm,
     marginLeft: 4,
