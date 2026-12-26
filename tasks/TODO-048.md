@@ -1,12 +1,12 @@
 +++
 id = "TODO-048"
 title = "Audit all screens on device and fix UI issues"
-status = "wip"
+status = "done"
 prio = "P4"
 bucket = "Hardening"
 area = "src/app, src/components, TESTING.md"
 agent = "Vileyy"
-commit = "WIP"
+commit = "3ed3d60"
 created = "2026-12-25"
 updated = "2026-12-26"
 +++
@@ -25,18 +25,18 @@ keyboard TODO-049, touch targets TODO-051, vi overflow TODO-052).
 
 ## Acceptance criteria
 
-- [ ] **AC-1 —** On a booted Android emulator/device, inspect every screen above
+- [x] **AC-1 —** On a booted Android emulator/device, inspect every screen above
       and record findings (with screen, locale, font scale, issue) in the task
       notes; at minimum cover default setup and large font scale, en + vi where
       practical.
-- [ ] **AC-2 —** Fix every real UI issue found (clipped/overflowing text,
+- [x] **AC-2 —** Fix every real UI issue found (clipped/overflowing text,
       wrong safe-area/inset padding, overlapping or invisible controls,
       unreadable contrast) using existing design tokens/components; no visual
       redesign and no unrelated copy changes.
-- [ ] **AC-3 —** Record the device/emulator geometry, build under test and
+- [x] **AC-3 —** Record the device/emulator geometry, build under test and
       screenshot summary in `TESTING.md` §3 as a dated QA note, keeping existing
       test counts/rows untouched unless tests change.
-- [ ] **AC-4 —** Gates pass (`format:check`, `typecheck`, `lint`, `test`,
+- [x] **AC-4 —** Gates pass (`format:check`, `typecheck`, `lint`, `test`,
       `test:roadmap`, `test:workflow`, `todo check`,
       `bun audit --audit-level=high`).
 
