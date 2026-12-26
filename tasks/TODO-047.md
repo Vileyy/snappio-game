@@ -1,14 +1,14 @@
 +++
 id = "TODO-047"
 title = "Add device E2E smoke for Daily Tidy and Zen Endless"
-status = "open"
+status = "wip"
 prio = "P4"
 bucket = "Hardening"
 area = "scripts/, TESTING.md"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-25"
-updated = "2026-12-25"
+updated = "2026-12-26"
 +++
 # TODO-047 · Add device E2E smoke for Daily Tidy and Zen Endless
 

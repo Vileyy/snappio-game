@@ -2,13 +2,18 @@
 
 # Snappio roadmap
 
-_Generated 2026-12-25 · 52 tasks: 6 open · 46 done_
+_Generated 2026-12-26 · 52 tasks: 1 in progress · 5 open · 46 done_
 
-## Open (6)
+## In progress (1)
+
+| ID       | Prio | Bucket    | Title                                               | Agent  | Since      |
+| -------- | ---- | --------- | --------------------------------------------------- | ------ | ---------- |
+| TODO-047 | P4   | Hardening | Add device E2E smoke for Daily Tidy and Zen Endless | Vileyy | 2026-12-26 |
+
+## Open (5)
 
 | ID       | Prio | Bucket       | Area                                | Title                                                                |
 | -------- | ---- | ------------ | ----------------------------------- | -------------------------------------------------------------------- |
-| TODO-047 | P4   | Hardening    | scripts/, TESTING.md                | Add device E2E smoke for Daily Tidy and Zen Endless                  |
 | TODO-048 | P4   | Hardening    | src/app, src/components, TESTING.md | Audit all screens on device and fix UI issues                        |
 | TODO-050 | P4   | Architecture | src/features/gameplay/FlatBoard.tsx | Make board gameplay playable with TalkBack                           |
 | TODO-045 | P3   | Cleanup      | package.json, scripts/              | Remove Expo template reset-project and dead iOS/web scripts          |
