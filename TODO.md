@@ -2,13 +2,7 @@
 
 # Snappio roadmap
 
-_Generated 2026-12-27 · 52 tasks: 1 in progress · 3 open · 48 done_
-
-## In progress (1)
-
-| ID       | Prio | Bucket       | Title                                      | Agent  | Since      |
-| -------- | ---- | ------------ | ------------------------------------------ | ------ | ---------- |
-| TODO-050 | P4   | Architecture | Make board gameplay playable with TalkBack | Vileyy | 2026-12-27 |
+_Generated 2026-12-27 · 52 tasks: 3 open · 49 done_
 
 ## Open (3)
 
@@ -18,7 +12,7 @@ _Generated 2026-12-27 · 52 tasks: 1 in progress · 3 open · 48 done_
 | TODO-046 | P3   | Cleanup   | src/game/__tests__, TESTING.md | Retire empty item-assets test placeholder and refresh TESTING counts |
 | TODO-051 | P3   | Hardening | src/app, src/components        | Raise interactive touch targets to at least 44dp                     |
 
-## Done (48)
+## Done (49)
 
 | ID       | Prio | Bucket       | Title                                                                               | Commit  |
 | -------- | ---- | ------------ | ----------------------------------------------------------------------------------- | ------- |
@@ -66,6 +60,7 @@ _Generated 2026-12-27 · 52 tasks: 1 in progress · 3 open · 48 done_
 | TODO-047 | P4   | Hardening    | Add device E2E smoke for Daily Tidy and Zen Endless                                 | b3cd026 |
 | TODO-048 | P4   | Hardening    | Audit all screens on device and fix UI issues                                       | 3ed3d60 |
 | TODO-049 | P4   | Correctness  | Keep backup import modal usable with keyboard and large fonts                       | 8aa373f |
+| TODO-050 | P4   | Architecture | Make board gameplay playable with TalkBack                                          | a39a575 |
 | TODO-014 | P3   | Architecture | Expand with new themed level packs beyond 60                                        | df36fe6 |
 | TODO-024 | P3   | Architecture | Add achievements and play-stats derived from progress                               | 44e96f0 |
 | TODO-030 | P3   | Architecture | Add time-attack speed medals and escalating Daily/Endless difficulty                | 35d79e3 |
