@@ -1,14 +1,14 @@
 +++
 id = "TODO-050"
 title = "Make board gameplay playable with TalkBack"
-status = "open"
+status = "wip"
 prio = "P4"
 bucket = "Architecture"
 area = "src/features/gameplay/FlatBoard.tsx"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-25"
-updated = "2026-12-25"
+updated = "2026-12-27"
 +++
 # TODO-050 · Make board gameplay playable with TalkBack
 
