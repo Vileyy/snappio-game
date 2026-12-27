@@ -1,6 +1,6 @@
 # SNAPPIO — Google Play listing copy
 
-Package: `com.snappio.game` · Version: 1.0.10 (12) · Category: Puzzle
+Package: `com.snappio.game` · Version: 1.0.11 (13) · Category: Puzzle
 
 ## Title (30 chars max)
 
@@ -36,6 +36,19 @@ satisfying bounce, sparkles and a gentle chime.
 • No ads, no accounts, no tracking, no purchases
 
 Tidy up. Snap. Relax.
+```
+
+## Release notes — v1.0.11
+
+```
+<en-US>
+What's new in 1.0.11 (69 levels · 23 rooms):
+• TalkBack users can play every level without dragging — activate an item to place it in its matching cutout, or use its actions menu to try another cutout
+</en-US>
+<vi-VN>
+Có gì mới trong 1.0.11 (69 màn · 23 phòng):
+• Người dùng TalkBack giờ chơi được mọi màn không cần kéo — kích hoạt món để đặt vào ô bóng khớp, hoặc mở menu thao tác để thử ô khác
+</vi-VN>
 ```
 
 ## Release notes — v1.0.10
