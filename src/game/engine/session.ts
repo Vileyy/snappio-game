@@ -301,6 +301,54 @@ export function applyDrop(
   return { state: next, outcome: evaluation };
 }
 
+/** Cutout index for non-drag placement: own slot, or first open slot for a spare. */
+export function accessibleTargetIndex(
+  level: Pick<LevelDef, 'items' | 'distractors' | 'twist'>,
+  targets: readonly { x: number; z: number }[],
+  placed: Record<string, true>,
+  objectId: string,
+): number | null {
+  const index = objectIndexFromId(objectId);
+  const required = level.items.length;
+  if (
+    index < 0 ||
+    index >= required + levelDistractors(level).length ||
+    placed[objectId]
+  )
+    return null;
+  if (index < required) return targets[index] ? index : null;
+  for (let i = 0; i < targets.length; i++)
+    if (!placed[objectIdForIndex(i)]) return i;
+  return null;
+}
+
+/** Drop input for non-drag placement; explicit targetIndex enables wrong-slot tries. */
+export function accessibleDropInput(
+  level: Pick<LevelDef, 'items' | 'distractors' | 'twist'>,
+  targets: readonly { x: number; z: number }[],
+  placed: Record<string, true>,
+  objectId: string,
+  targetIndex?: number,
+): DropInput | null {
+  const index = objectIndexFromId(objectId);
+  const required = level.items.length;
+  if (
+    index < 0 ||
+    index >= required + levelDistractors(level).length ||
+    placed[objectId]
+  )
+    return null;
+  const slot =
+    targetIndex === undefined
+      ? accessibleTargetIndex(level, targets, placed, objectId)
+      : Number.isInteger(targetIndex) && targets[targetIndex]
+        ? targetIndex
+        : null;
+  if (slot === null) return null;
+  const target = targets[slot];
+  return { objectId, x: target.x, z: target.z };
+}
+
 export interface HintRequest {
   state: GameSessionState;
   hint: { objectId: string; targetId: string } | null;

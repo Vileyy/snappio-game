@@ -6,6 +6,8 @@ import {
   PanResponder,
   StyleSheet,
   View,
+  type AccessibilityActionEvent,
+  type AccessibilityActionInfo,
   type LayoutChangeEvent,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -16,6 +18,8 @@ import type { ThemeDef } from '@/game/levels/themes';
 import { getTrayAssets } from '@/game/levels/tray-assets';
 import { levelDistractors } from '@/game/levels/layout';
 import {
+  accessibleDropInput,
+  accessibleTargetIndex,
   activeLimitedSlots,
   isHiddenTwist,
   isLimitedTwist,
@@ -334,7 +338,9 @@ export function FlatBoard({
           tolerance={level.tolerance ?? 0.62}
           accent={theme.accent}
           isDistractor={false}
-          a11yLabel={t('game.itemDragA11y', {
+          level={level}
+          placed={placed}
+          a11yLabel={t('game.itemPlaceA11y', {
             item: itemLabel(item.label),
           })}
           onDrop={handleItemDrop}
@@ -356,6 +362,8 @@ export function FlatBoard({
             tolerance={level.tolerance ?? 0.62}
             accent={theme.accent}
             isDistractor
+            level={level}
+            placed={placed}
             a11yLabel={t('game.spareItemA11y', {
               item: itemLabel(item.label),
             })}
@@ -471,6 +479,8 @@ interface BoardItemProps {
   tolerance: number;
   accent: string;
   isDistractor: boolean;
+  level: LevelDef;
+  placed: Record<string, true>;
   a11yLabel: string;
   project: { x: (v: number) => number; y: (v: number) => number };
   onDrop: (objectId: string, x: number, z: number) => DropOutcome | null | void;
@@ -487,12 +497,15 @@ const BoardItem = memo(function BoardItem({
   tolerance,
   accent,
   isDistractor,
+  level,
+  placed,
   a11yLabel,
   project,
   onDrop,
   onSelect,
 }: BoardItemProps) {
   const motion = useMotionPlan();
+  const { t } = useT();
   const rest = useRef(
     new Animated.ValueXY({ x: project.x(home.x), y: project.y(home.z) }),
   ).current;
@@ -565,6 +578,33 @@ const BoardItem = memo(function BoardItem({
   const scaleX = project.x(1) - project.x(0);
   const scaleY = project.y(1) - project.y(0);
 
+  const playShake = useCallback(() => {
+    if (!motion.itemSprings) return;
+    shake.setValue(0);
+    Animated.sequence([
+      Animated.timing(shake, {
+        toValue: 1,
+        duration: 55,
+        useNativeDriver: true,
+      }),
+      Animated.timing(shake, {
+        toValue: -0.8,
+        duration: 70,
+        useNativeDriver: true,
+      }),
+      Animated.timing(shake, {
+        toValue: 0.45,
+        duration: 60,
+        useNativeDriver: true,
+      }),
+      Animated.timing(shake, {
+        toValue: 0,
+        duration: 70,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [motion.itemSprings, shake]);
+
   const responder = useMemo(
     () =>
       PanResponder.create({
@@ -614,33 +654,7 @@ const BoardItem = memo(function BoardItem({
           );
           if (outcome?.result === 'snap')
             snapAccuracyRef.current = outcome.accuracy;
-          if (outcome?.result === 'reject') {
-            if (motion.itemSprings) {
-              shake.setValue(0);
-              Animated.sequence([
-                Animated.timing(shake, {
-                  toValue: 1,
-                  duration: 55,
-                  useNativeDriver: true,
-                }),
-                Animated.timing(shake, {
-                  toValue: -0.8,
-                  duration: 70,
-                  useNativeDriver: true,
-                }),
-                Animated.timing(shake, {
-                  toValue: 0.45,
-                  duration: 60,
-                  useNativeDriver: true,
-                }),
-                Animated.timing(shake, {
-                  toValue: 0,
-                  duration: 70,
-                  useNativeDriver: true,
-                }),
-              ]).start();
-            }
-          }
+          if (outcome?.result === 'reject') playShake();
         },
         onPanResponderTerminate: () => {
           setLifted(false);
@@ -673,10 +687,59 @@ const BoardItem = memo(function BoardItem({
       tolerance,
       nearOwn,
       nearWrong,
-      shake,
+      playShake,
       motion.itemSprings,
     ],
   );
+
+  const defaultTarget = useMemo(
+    () => accessibleTargetIndex(level, targets, placed, objectId),
+    [level, targets, placed, objectId],
+  );
+
+  const accessibilityActions = useMemo<AccessibilityActionInfo[]>(() => {
+    if (target !== null || defaultTarget === null) return [];
+    const actions: AccessibilityActionInfo[] = [
+      {
+        name: 'activate',
+        label: isDistractor
+          ? t('game.placeCutoutA11y', { n: defaultTarget + 1 })
+          : t('game.placeMatchingA11y'),
+      },
+    ];
+    for (let i = 0; i < targets.length; i++) {
+      if (i === defaultTarget || placed[objectIdForIndex(i)]) continue;
+      actions.push({
+        name: `cutout-${i}`,
+        label: t('game.placeCutoutA11y', { n: i + 1 }),
+      });
+    }
+    return actions;
+  }, [defaultTarget, isDistractor, placed, t, target, targets]);
+
+  const handleAccessibilityAction = (event: AccessibilityActionEvent) => {
+    if (target !== null) return;
+    const action = event.nativeEvent.actionName;
+    let targetIndex: number | undefined;
+    if (action === 'activate') targetIndex = defaultTarget ?? undefined;
+    else {
+      const match = /^cutout-(\d+)$/.exec(action);
+      if (!match) return;
+      targetIndex = Number(match[1]);
+    }
+    const input = accessibleDropInput(
+      level,
+      targets,
+      placed,
+      objectId,
+      targetIndex,
+    );
+    if (!input) return;
+    onSelect(objectId);
+    const outcome = onDrop(objectId, input.x, input.z);
+    if (outcome?.result === 'snap') snapAccuracyRef.current = outcome.accuracy;
+    if (outcome?.result === 'reject') playShake();
+  };
 
   return (
     <Animated.View
@@ -685,6 +748,10 @@ const BoardItem = memo(function BoardItem({
       accessibilityRole="button"
       accessibilityLabel={a11yLabel}
       accessibilityState={{ disabled: target !== null }}
+      accessibilityActions={
+        accessibilityActions.length > 0 ? accessibilityActions : undefined
+      }
+      onAccessibilityAction={handleAccessibilityAction}
       renderToHardwareTextureAndroid
       style={[
         styles.item,
