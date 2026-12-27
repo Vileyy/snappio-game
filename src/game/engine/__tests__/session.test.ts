@@ -5,6 +5,8 @@ import { generateLevelLayout } from '@/game/levels/layout';
 import type { LevelDef } from '@/types/game';
 
 import {
+  accessibleDropInput,
+  accessibleTargetIndex,
   applyDrop,
   computeResult,
   createSession,
@@ -171,6 +173,231 @@ describe('drop application', () => {
       z: layout.targets[0].z,
     }).state;
     expect(state.activeHintObjectId).toBeNull();
+  });
+});
+
+describe('accessible non-drag placement', () => {
+  test('activate input centers on the matching cutout and snaps through applyDrop', () => {
+    const objectId = objectIdForIndex(0);
+    expect(accessibleTargetIndex(level, layout.targets, {}, objectId)).toBe(0);
+    const input = accessibleDropInput(level, layout.targets, {}, objectId);
+    expect(input).toEqual({
+      objectId,
+      x: layout.targets[0].x,
+      z: layout.targets[0].z,
+    });
+    const res = applyDrop(level, layout, fresh(), input!, T0 + 1000);
+    expect(res.outcome.result).toBe('snap');
+    expect(res.state.snappedCount).toBe(1);
+    expect(res.state.mistakes).toBe(0);
+  });
+
+  test('an explicit target index reproduces wrong-target rejection and mistake', () => {
+    const input = accessibleDropInput(
+      level,
+      layout.targets,
+      {},
+      objectIdForIndex(0),
+      2,
+    );
+    expect(input).not.toBeNull();
+    const res = applyDrop(level, layout, fresh(), input!, T0 + 1000);
+    expect(res.outcome.result).toBe('reject');
+    if (res.outcome.result === 'reject') {
+      expect(res.outcome.wrongTargetId).toBe(targetIdForIndex(2));
+      expect(res.outcome.mistake).toBe(true);
+    }
+    expect(res.state.mistakes).toBe(1);
+    expect(res.state.moves).toBe(1);
+    expect(res.state.snappedCount).toBe(0);
+  });
+
+  test('spare items default to the first open cutout and reject as mistakes', () => {
+    const spareLevel = getLevelById(52) as LevelDef;
+    const spareLayout = generateLevelLayout(spareLevel);
+    const spareId = objectIdForIndex(spareLevel.items.length);
+    expect(
+      accessibleTargetIndex(spareLevel, spareLayout.targets, {}, spareId),
+    ).toBe(0);
+    const first = accessibleDropInput(
+      spareLevel,
+      spareLayout.targets,
+      {},
+      spareId,
+    );
+    expect(first).toEqual({
+      objectId: spareId,
+      x: spareLayout.targets[0].x,
+      z: spareLayout.targets[0].z,
+    });
+    const rejected = applyDrop(
+      spareLevel,
+      spareLayout,
+      createSession(spareLevel, T0),
+      first!,
+      T0 + 1000,
+    );
+    expect(rejected.outcome.result).toBe('reject');
+    if (rejected.outcome.result === 'reject')
+      expect(rejected.outcome.mistake).toBe(true);
+    expect(rejected.state.mistakes).toBe(1);
+    expect(rejected.state.snappedCount).toBe(0);
+
+    const placed = {
+      [objectIdForIndex(0)]: true as const,
+      [objectIdForIndex(1)]: true as const,
+    };
+    expect(
+      accessibleDropInput(spareLevel, spareLayout.targets, placed, spareId),
+    ).toEqual({
+      objectId: spareId,
+      x: spareLayout.targets[2].x,
+      z: spareLayout.targets[2].z,
+    });
+    const allPlaced = Object.fromEntries(
+      spareLevel.items.map((_, i) => [objectIdForIndex(i), true as const]),
+    );
+    expect(
+      accessibleTargetIndex(
+        spareLevel,
+        spareLayout.targets,
+        allPlaced,
+        spareId,
+      ),
+    ).toBeNull();
+    expect(
+      accessibleDropInput(spareLevel, spareLayout.targets, allPlaced, spareId),
+    ).toBeNull();
+  });
+
+  test('returns null for already-placed items and invalid ids or targets', () => {
+    const placed = { [objectIdForIndex(0)]: true as const };
+    expect(
+      accessibleTargetIndex(level, layout.targets, placed, objectIdForIndex(0)),
+    ).toBeNull();
+    expect(
+      accessibleDropInput(level, layout.targets, placed, objectIdForIndex(0)),
+    ).toBeNull();
+    expect(accessibleDropInput(level, layout.targets, {}, 'nope')).toBeNull();
+    expect(
+      accessibleDropInput(
+        level,
+        layout.targets,
+        {},
+        objectIdForIndex(level.items.length),
+      ),
+    ).toBeNull();
+    const objectId = objectIdForIndex(0);
+    expect(
+      accessibleDropInput(level, layout.targets, {}, objectId, -1),
+    ).toBeNull();
+    expect(
+      accessibleDropInput(
+        level,
+        layout.targets,
+        {},
+        objectId,
+        layout.targets.length,
+      ),
+    ).toBeNull();
+    expect(
+      accessibleDropInput(level, layout.targets, {}, objectId, 1.5),
+    ).toBeNull();
+    const stale = {
+      objectId,
+      x: layout.targets[0].x,
+      z: layout.targets[0].z,
+    };
+    const res = applyDrop(
+      level,
+      layout,
+      { ...fresh(), placed },
+      stale,
+      T0 + 1000,
+    );
+    expect(res.outcome.result).toBe('ignored');
+  });
+
+  test('completes a level through default non-drag placements', () => {
+    let state = fresh();
+    for (let i = 0; i < level.items.length; i++) {
+      const input = accessibleDropInput(
+        level,
+        layout.targets,
+        state.placed,
+        objectIdForIndex(i),
+      );
+      expect(input).not.toBeNull();
+      const res = applyDrop(level, layout, state, input!, T0 + 1000 * (i + 1));
+      expect(res.outcome.result).toBe('snap');
+      state = res.state;
+    }
+    expect(state.status).toBe('completed');
+    expect(state.snappedCount).toBe(level.items.length);
+    expect(
+      accessibleDropInput(
+        level,
+        layout.targets,
+        state.placed,
+        objectIdForIndex(0),
+      ),
+    ).toBeNull();
+  });
+
+  test('order and limited twists still reject through the same engine rules', () => {
+    const orderLevel = LEVELS.find(
+      (candidate) => candidate.twist?.kind === 'order',
+    ) as LevelDef;
+    const orderLayout = generateLevelLayout(orderLevel);
+    const initial = createSession(orderLevel, T0);
+    const skip = accessibleDropInput(
+      orderLevel,
+      orderLayout.targets,
+      initial.placed,
+      objectIdForIndex(1),
+    );
+    expect(skip).not.toBeNull();
+    const rejected = applyDrop(
+      orderLevel,
+      orderLayout,
+      initial,
+      skip!,
+      T0 + 1000,
+    );
+    expect(rejected.outcome.result).toBe('reject');
+    expect(rejected.state.mistakes).toBe(1);
+    const first = accessibleDropInput(
+      orderLevel,
+      orderLayout.targets,
+      rejected.state.placed,
+      objectIdForIndex(0),
+    );
+    expect(
+      applyDrop(orderLevel, orderLayout, rejected.state, first!, T0 + 2000)
+        .outcome.result,
+    ).toBe('snap');
+
+    const limitedLevel: LevelDef = {
+      ...orderLevel,
+      id: 900,
+      twist: { kind: 'limited', capacity: 2 },
+    };
+    const limitedLayout = generateLevelLayout(limitedLevel);
+    const locked = accessibleDropInput(
+      limitedLevel,
+      limitedLayout.targets,
+      {},
+      objectIdForIndex(2),
+    );
+    const limitedRejected = applyDrop(
+      limitedLevel,
+      limitedLayout,
+      createSession(limitedLevel, T0),
+      locked!,
+      T0 + 1000,
+    );
+    expect(limitedRejected.outcome.result).toBe('reject');
+    expect(limitedRejected.state.mistakes).toBe(1);
   });
 });
 

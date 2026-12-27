@@ -60,8 +60,10 @@ describe('i18n dictionary', () => {
       'game.spareCount',
       'game.hudSpareA11y',
       'game.hudProgressA11y',
-      'game.itemDragA11y',
+      'game.itemPlaceA11y',
       'game.spareItemA11y',
+      'game.placeMatchingA11y',
+      'game.placeCutoutA11y',
       'game.distractorHint',
       'game.distractorReject',
     ] as const;
@@ -77,6 +79,16 @@ describe('i18n dictionary', () => {
     expect(translate('en', 'game.spareItemA11y', { item: 'Mug' })).toContain(
       'Mug',
     );
+    expect(translate('en', 'game.itemPlaceA11y', { item: 'Mug' })).toContain(
+      'Mug',
+    );
+    expect(translate('en', 'game.placeCutoutA11y', { n: 2 })).toBe(
+      'Place in cutout 2',
+    );
+    expect(translate('vi', 'game.placeCutoutA11y', { n: 2 })).toBe(
+      'Đặt vào ô số 2',
+    );
+    expect(translate('vi', 'game.placeMatchingA11y').length).toBeGreaterThan(0);
     expect(
       translate('vi', 'game.hudSpareA11y', { placed: 3, total: 6, count: 2 }),
     ).toContain('3/6');
