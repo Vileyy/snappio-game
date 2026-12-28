@@ -1,12 +1,12 @@
 +++
 id = "TODO-046"
 title = "Retire empty item-assets test placeholder and refresh TESTING counts"
-status = "wip"
+status = "done"
 prio = "P3"
 bucket = "Cleanup"
 area = "src/game/__tests__, TESTING.md"
 agent = "Vileyy"
-commit = "WIP"
+commit = "9283e9d"
 created = "2026-12-25"
 updated = "2026-12-28"
 +++
@@ -25,12 +25,12 @@ require targets existing on disk).
 
 ## Acceptance criteria
 
-- [ ] **AC-1 —** Remove the empty placeholder (or implement a real parity test);
+- [x] **AC-1 —** Remove the empty placeholder (or implement a real parity test);
       `bun test` no longer reports a 0-test file.
-- [ ] **AC-2 —** Update `TESTING.md` §2 header, the file's table row/removal, total
+- [x] **AC-2 —** Update `TESTING.md` §2 header, the file's table row/removal, total
       file count, and the quoted "current result" block so every number matches a
       fresh `bun test` run exactly.
-- [ ] **AC-3 —** Gates pass (`format:check`, `typecheck`, `lint`, `test`,
+- [x] **AC-3 —** Gates pass (`format:check`, `typecheck`, `lint`, `test`,
       `test:roadmap`, `test:workflow`, `todo check`,
       `bun audit --audit-level=high`).
 
