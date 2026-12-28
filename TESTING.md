@@ -26,7 +26,7 @@ in the `audit` job. It needs no Android SDK, device or secrets, and stays fast b
 only runs pure tests. The workflow YAML is validated by a YAML parser; run `actionlint`
 locally if available.
 
-## 2. Unit tests (bun:test, 279 tests across 30 files)
+## 2. Unit tests (bun:test, 282 tests across 31 files)
 
 Counts below match the latest `bun test` run. The `.test.mjs` files (roadmap,
 secret-guard, plugin) are discovered by `bun test` and also run through
@@ -56,6 +56,7 @@ secret-guard, plugin) are discovered by `bun test` and also run through
 | `src/game/__tests__/tolerance.test.ts` (8) | Gentle Snap off unchanged / on ×1.25 rounded + capped, invalid base sanitization, applies only to story Normal/Relaxed, per-mode effective tolerance, boundary drop parity, `applyDrop` accuracy, rejection past effective tolerance, FlatBoard proximity parity |
 | `src/game/__tests__/unlockables.test.ts` (10) | 4–6 unlockables with unique ids/defaults, derives stars/stamps from progress, documented unlock thresholds, stamps unlock stickers + lavender palette, locked selection rejection, palette resolution fallback, codec round-trip, legacy saves, corrupt/no-longer-unlocked fallback, reset clears cosmetics |
 | `src/game/__tests__/weekly.test.ts` (10) | week keys normalise to Monday, deterministic 3 trays/week, escalation + clearance, deterministic weekly spares, idempotent completion + badge after 3, invalid writes ignored, calendar key match, codec round-trip, legacy saves, corrupt payloads, tray count 3 |
+| `src/components/common/__tests__/touch-targets.test.ts` (3) | settings/shared/home/game-HUD touch targets ≥ 44dp, effective hitSlop sizes for toggles and round buttons |
 | `src/i18n/__tests__/i18n.test.ts` (9) | en/vi key parity + non-empty, interpolation, English fallback, device-locale detection/preference, distractor copy, Home mode/goal/nav copy, backup modal check label length, Vietnamese item-label coverage, Vietnamese theme/level names + taglines |
 | `src/services/__tests__/motion-plan.test.ts` (2) | Reduce Motion off keeps all animations; on disables confetti/snowfall/snap burst/loops/springs/star reveal/splash/toggle motion |
 | `src/services/persistence/__tests__/codec.test.ts` (24) | progress round-trip/fallback/clamping/unlock gaps/endlessBest/level cap; settings round-trip/clamping, `relaxedMode` + nudge v3, v1/v2/v3 migrations, `gentleSnap` legacy/default, language validation, one-time nudge; tutorial flag; Challenge records; music track preference/fallback |
@@ -68,10 +69,10 @@ secret-guard, plugin) are discovered by `bun test` and also run through
 Current result:
 
 ```
-279 pass
+282 pass
 0 fail
-50772 expect() calls
-Ran 279 tests across 30 files.
+50828 expect() calls
+Ran 282 tests across 31 files.
 ```
 
 Run a single file with `bun test src/game/engine/__tests__/session.test.ts`.
