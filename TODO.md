@@ -2,15 +2,9 @@
 
 # Snappio roadmap
 
-_Generated 2026-12-28 · 53 tasks: 1 in progress · 0 open · 52 done_
+_Generated 2026-12-28 · 53 tasks: 0 open · 53 done_
 
-## In progress (1)
-
-| ID       | Prio | Bucket    | Title                                    | Agent  | Since      |
-| -------- | ---- | --------- | ---------------------------------------- | ------ | ---------- |
-| TODO-053 | P4   | Hardening | Fix VolumeSlider touch target on Android | Vileyy | 2026-12-28 |
-
-## Done (52)
+## Done (53)
 
 | ID       | Prio | Bucket       | Title                                                                               | Commit  |
 | -------- | ---- | ------------ | ----------------------------------------------------------------------------------- | ------- |
@@ -59,6 +53,7 @@ _Generated 2026-12-28 · 53 tasks: 1 in progress · 0 open · 52 done_
 | TODO-048 | P4   | Hardening    | Audit all screens on device and fix UI issues                                       | 3ed3d60 |
 | TODO-049 | P4   | Correctness  | Keep backup import modal usable with keyboard and large fonts                       | 8aa373f |
 | TODO-050 | P4   | Architecture | Make board gameplay playable with TalkBack                                          | a39a575 |
+| TODO-053 | P4   | Hardening    | Fix VolumeSlider touch target on Android                                            | e0bf3e8 |
 | TODO-014 | P3   | Architecture | Expand with new themed level packs beyond 60                                        | df36fe6 |
 | TODO-024 | P3   | Architecture | Add achievements and play-stats derived from progress                               | 44e96f0 |
 | TODO-030 | P3   | Architecture | Add time-attack speed medals and escalating Daily/Endless difficulty                | 35d79e3 |
