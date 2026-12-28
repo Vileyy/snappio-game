@@ -2,6 +2,11 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import {
+  SLIDER_THUMB_SIZE,
+  sliderValueFromX,
+} from '@/components/common/slider-math';
+
 const ROOT = join(import.meta.dir, '..', '..', '..', '..');
 const read = (file: string) => readFileSync(join(ROOT, file), 'utf8');
 const MIN_TARGET = 44;
@@ -53,9 +58,7 @@ describe('interactive touch targets', () => {
     expect(px(styleRule(slider, 'root'), 'height')).toBeGreaterThanOrEqual(
       MIN_TARGET,
     );
-    expect(px(styleRule(slider, 'slider'), 'height')).toBeGreaterThanOrEqual(
-      MIN_TARGET,
-    );
+    expect(slider).toContain('PanResponder.create');
 
     const primary = read('src/components/common/PrimaryButton.tsx');
     expect(
@@ -97,5 +100,33 @@ describe('interactive touch targets', () => {
     expect(px(styleRule(home, 'navChip'), 'minHeight')).toBeGreaterThanOrEqual(
       MIN_TARGET,
     );
+  });
+});
+
+describe('slider value mapping', () => {
+  const width = 288;
+
+  test('maps the track edges and thumb center to 0 and 1', () => {
+    expect(sliderValueFromX(0, width)).toBe(0);
+    expect(sliderValueFromX(SLIDER_THUMB_SIZE / 2, width)).toBe(0);
+    expect(sliderValueFromX(width / 2, width)).toBe(0.5);
+    expect(sliderValueFromX(width, width)).toBe(1);
+  });
+
+  test('clamps out-of-range touches and snaps to 5% steps', () => {
+    expect(sliderValueFromX(-50, width)).toBe(0);
+    expect(sliderValueFromX(width + 50, width)).toBe(1);
+    const usable = width - SLIDER_THUMB_SIZE;
+    expect(sliderValueFromX(SLIDER_THUMB_SIZE / 2 + usable * 0.33, width)).toBe(
+      0.35,
+    );
+    expect(sliderValueFromX(SLIDER_THUMB_SIZE / 2 + usable * 0.62, width)).toBe(
+      0.6,
+    );
+  });
+
+  test('returns 0 before layout or with a too-small width', () => {
+    expect(sliderValueFromX(10, 0)).toBe(0);
+    expect(sliderValueFromX(10, SLIDER_THUMB_SIZE)).toBe(0);
   });
 });
