@@ -2,7 +2,13 @@
 
 # Snappio roadmap
 
-_Generated 2026-12-28 · 52 tasks: 0 open · 52 done_
+_Generated 2026-12-28 · 53 tasks: 1 in progress · 0 open · 52 done_
+
+## In progress (1)
+
+| ID       | Prio | Bucket    | Title                                    | Agent  | Since      |
+| -------- | ---- | --------- | ---------------------------------------- | ------ | ---------- |
+| TODO-053 | P4   | Hardening | Fix VolumeSlider touch target on Android | Vileyy | 2026-12-28 |
 
 ## Done (52)
 
