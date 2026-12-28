@@ -26,16 +26,15 @@ in the `audit` job. It needs no Android SDK, device or secrets, and stays fast b
 only runs pure tests. The workflow YAML is validated by a YAML parser; run `actionlint`
 locally if available.
 
-## 2. Unit tests (bun:test, 273 tests across 31 files)
+## 2. Unit tests (bun:test, 279 tests across 30 files)
 
-Counts below match the latest `bun test` run. `item-assets.test.ts` is an empty
-placeholder (0 tests) and is the 31st file bun counts; the other 30 files hold the 273
-tests. The `.test.mjs` files (roadmap, secret-guard, plugin) are discovered by `bun test`
-and also run through `bun run test:roadmap` / `bun run test:workflow`.
+Counts below match the latest `bun test` run. The `.test.mjs` files (roadmap,
+secret-guard, plugin) are discovered by `bun test` and also run through
+`bun run test:roadmap` / `bun run test:workflow`.
 
 | File | Coverage |
 | --- | --- |
-| `src/game/engine/__tests__/session.test.ts` (36) | own-target snapping, inclusive tolerance boundary, wrong-target + empty-table mistakes, unknown/already-placed ids ignored, moves/accuracy + exactly-once completion, hints preference/counting, duplicate/lookalike distinct targets, 1–3 star table + star tip + score floor, countdown curve (35 s floor from level 56), tolerance curve (0.32 floor from level 56), level 60 snap/scoring, `expireSession`, Relaxed parity, order/reverse/hidden twists + deterministic twist layouts |
+| `src/game/engine/__tests__/session.test.ts` (42) | own-target snapping, inclusive tolerance boundary, wrong-target + empty-table mistakes, unknown/already-placed ids ignored, moves/accuracy + exactly-once completion, hints preference/counting, duplicate/lookalike distinct targets, 1–3 star table + star tip + score floor, countdown curve (35 s floor from level 56), tolerance curve (0.32 floor from level 56), level 60 snap/scoring, `expireSession`, Relaxed parity, order/reverse/hidden twists + deterministic twist layouts |
 | `src/game/engine/__tests__/progression.test.ts` (5) | sequential unlocking, continue/next logic, totals, best-record merging, 69-level completion |
 | `src/game/engine/__tests__/distractors.test.ts` (11) | spare tray items are required-only for completion, distractor drops reject as mistakes (table drops ignored), hints skip spares, duplicate labels stay distinct, order/limited/hidden twist interplay, unchanged progress shape, mode trays score and complete on required items only |
 | `src/game/engine/__tests__/limited.test.ts` (8) | limited-tray capacity sanitization, open-batch window accepts any order, locked slot rejects as a mistake, capacity 1, hints only in open batch, scoring/stars parity, non-limited levels unchanged, Challenge/Daily/Endless limited-tray layout clearance |
@@ -57,7 +56,6 @@ and also run through `bun run test:roadmap` / `bun run test:workflow`.
 | `src/game/__tests__/tolerance.test.ts` (8) | Gentle Snap off unchanged / on ×1.25 rounded + capped, invalid base sanitization, applies only to story Normal/Relaxed, per-mode effective tolerance, boundary drop parity, `applyDrop` accuracy, rejection past effective tolerance, FlatBoard proximity parity |
 | `src/game/__tests__/unlockables.test.ts` (10) | 4–6 unlockables with unique ids/defaults, derives stars/stamps from progress, documented unlock thresholds, stamps unlock stickers + lavender palette, locked selection rejection, palette resolution fallback, codec round-trip, legacy saves, corrupt/no-longer-unlocked fallback, reset clears cosmetics |
 | `src/game/__tests__/weekly.test.ts` (10) | week keys normalise to Monday, deterministic 3 trays/week, escalation + clearance, deterministic weekly spares, idempotent completion + badge after 3, invalid writes ignored, calendar key match, codec round-trip, legacy saves, corrupt payloads, tray count 3 |
-| `src/game/__tests__/item-assets.test.ts` (0) | empty placeholder file (0 tests) — bun still counts it in the 31 files; kept unchanged by TODO-048 |
 | `src/i18n/__tests__/i18n.test.ts` (9) | en/vi key parity + non-empty, interpolation, English fallback, device-locale detection/preference, distractor copy, Home mode/goal/nav copy, backup modal check label length, Vietnamese item-label coverage, Vietnamese theme/level names + taglines |
 | `src/services/__tests__/motion-plan.test.ts` (2) | Reduce Motion off keeps all animations; on disables confetti/snowfall/snap burst/loops/springs/star reveal/splash/toggle motion |
 | `src/services/persistence/__tests__/codec.test.ts` (24) | progress round-trip/fallback/clamping/unlock gaps/endlessBest/level cap; settings round-trip/clamping, `relaxedMode` + nudge v3, v1/v2/v3 migrations, `gentleSnap` legacy/default, language validation, one-time nudge; tutorial flag; Challenge records; music track preference/fallback |
@@ -70,10 +68,10 @@ and also run through `bun run test:roadmap` / `bun run test:workflow`.
 Current result:
 
 ```
-273 pass
+279 pass
 0 fail
-50712 expect() calls
-Ran 273 tests across 31 files.
+50772 expect() calls
+Ran 279 tests across 30 files.
 ```
 
 Run a single file with `bun test src/game/engine/__tests__/session.test.ts`.
