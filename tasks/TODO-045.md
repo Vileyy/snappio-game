@@ -1,12 +1,12 @@
 +++
 id = "TODO-045"
 title = "Remove Expo template reset-project and dead iOS/web scripts"
-status = "wip"
+status = "done"
 prio = "P3"
 bucket = "Cleanup"
 area = "package.json, scripts/"
 agent = "Vileyy"
-commit = "WIP"
+commit = "50d12c4"
 created = "2026-12-25"
 updated = "2026-12-28"
 +++
@@ -24,12 +24,12 @@ so those scripts can only fail or trigger an unintended prebuild.
 
 ## Acceptance criteria
 
-- [ ] **AC-1 —** Delete `scripts/reset-project.js` and remove the `reset-project`,
+- [x] **AC-1 —** Delete `scripts/reset-project.js` and remove the `reset-project`,
       `ios` and `web` entries from `package.json`; keep the working scripts
       (`start`, `android`, `android:release`, quality/roadmap scripts).
-- [ ] **AC-2 —** Sweep docs/README/AGENTS command lists for references to the removed
+- [x] **AC-2 —** Sweep docs/README/AGENTS command lists for references to the removed
       scripts and update them if any exist.
-- [ ] **AC-3 —** Gates pass (`format:check`, `typecheck`, `lint`, `test`,
+- [x] **AC-3 —** Gates pass (`format:check`, `typecheck`, `lint`, `test`,
       `test:roadmap`, `test:workflow`, `todo check`,
       `bun audit --audit-level=high`); no app/runtime code or test count changes.
 

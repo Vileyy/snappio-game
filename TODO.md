@@ -2,13 +2,7 @@
 
 # Snappio roadmap
 
-_Generated 2026-12-28 · 52 tasks: 1 in progress · 2 open · 49 done_
-
-## In progress (1)
-
-| ID       | Prio | Bucket  | Title                                                       | Agent  | Since      |
-| -------- | ---- | ------- | ----------------------------------------------------------- | ------ | ---------- |
-| TODO-045 | P3   | Cleanup | Remove Expo template reset-project and dead iOS/web scripts | Vileyy | 2026-12-28 |
+_Generated 2026-12-28 · 52 tasks: 2 open · 50 done_
 
 ## Open (2)
 
@@ -17,7 +11,7 @@ _Generated 2026-12-28 · 52 tasks: 1 in progress · 2 open · 49 done_
 | TODO-046 | P3   | Cleanup   | src/game/__tests__, TESTING.md | Retire empty item-assets test placeholder and refresh TESTING counts |
 | TODO-051 | P3   | Hardening | src/app, src/components        | Raise interactive touch targets to at least 44dp                     |
 
-## Done (49)
+## Done (50)
 
 | ID       | Prio | Bucket       | Title                                                                               | Commit  |
 | -------- | ---- | ------------ | ----------------------------------------------------------------------------------- | ------- |
@@ -69,4 +63,5 @@ _Generated 2026-12-28 · 52 tasks: 1 in progress · 2 open · 49 done_
 | TODO-014 | P3   | Architecture | Expand with new themed level packs beyond 60                                        | df36fe6 |
 | TODO-024 | P3   | Architecture | Add achievements and play-stats derived from progress                               | 44e96f0 |
 | TODO-030 | P3   | Architecture | Add time-attack speed medals and escalating Daily/Endless difficulty                | 35d79e3 |
+| TODO-045 | P3   | Cleanup      | Remove Expo template reset-project and dead iOS/web scripts                         | 50d12c4 |
 | TODO-052 | P3   | Correctness  | Fix Vietnamese long strings and large font overflow on main screens                 | 520fba4 |
