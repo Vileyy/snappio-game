@@ -2,13 +2,13 @@
 
 # Snappio roadmap
 
-_Generated 2026-12-28 · 52 tasks: 1 open · 51 done_
+_Generated 2026-12-28 · 52 tasks: 1 in progress · 0 open · 51 done_
 
-## Open (1)
+## In progress (1)
 
-| ID       | Prio | Bucket    | Area                    | Title                                            |
-| -------- | ---- | --------- | ----------------------- | ------------------------------------------------ |
-| TODO-051 | P3   | Hardening | src/app, src/components | Raise interactive touch targets to at least 44dp |
+| ID       | Prio | Bucket    | Title                                            | Agent  | Since      |
+| -------- | ---- | --------- | ------------------------------------------------ | ------ | ---------- |
+| TODO-051 | P3   | Hardening | Raise interactive touch targets to at least 44dp | Vileyy | 2026-12-28 |
 
 ## Done (51)
 

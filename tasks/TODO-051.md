@@ -1,14 +1,14 @@
 +++
 id = "TODO-051"
 title = "Raise interactive touch targets to at least 44dp"
-status = "open"
+status = "wip"
 prio = "P3"
 bucket = "Hardening"
 area = "src/app, src/components"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-25"
-updated = "2026-12-25"
+updated = "2026-12-28"
 +++
 # TODO-051 · Raise interactive touch targets to at least 44dp
 
