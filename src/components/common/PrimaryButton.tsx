@@ -177,6 +177,7 @@ const styles = StyleSheet.create({
     borderRadius: Radius.pill,
   },
   gradient: {
+    minWidth: 44,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

@@ -1075,7 +1075,7 @@ const styles = StyleSheet.create({
   trackOption: {
     flexGrow: 1,
     flexBasis: '47%',
-    minHeight: 42,
+    minHeight: 44,
     borderRadius: Radius.pill,
     borderWidth: 1.5,
     borderColor: Palette.creamDeep,

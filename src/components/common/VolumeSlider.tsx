@@ -46,7 +46,7 @@ export function VolumeSlider({
 }
 
 const styles = StyleSheet.create({
-  root: { height: 40, justifyContent: 'center' },
+  root: { height: 44, justifyContent: 'center' },
   disabled: { opacity: 0.4 },
-  slider: { width: '100%', height: 40 },
+  slider: { width: '100%', height: 44 },
 });
