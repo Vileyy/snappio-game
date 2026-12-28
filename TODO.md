@@ -2,14 +2,19 @@
 
 # Snappio roadmap
 
-_Generated 2026-12-28 · 52 tasks: 2 open · 50 done_
+_Generated 2026-12-28 · 52 tasks: 1 in progress · 1 open · 50 done_
 
-## Open (2)
+## In progress (1)
 
-| ID       | Prio | Bucket    | Area                           | Title                                                                |
-| -------- | ---- | --------- | ------------------------------ | -------------------------------------------------------------------- |
-| TODO-046 | P3   | Cleanup   | src/game/__tests__, TESTING.md | Retire empty item-assets test placeholder and refresh TESTING counts |
-| TODO-051 | P3   | Hardening | src/app, src/components        | Raise interactive touch targets to at least 44dp                     |
+| ID       | Prio | Bucket  | Title                                                                | Agent  | Since      |
+| -------- | ---- | ------- | -------------------------------------------------------------------- | ------ | ---------- |
+| TODO-046 | P3   | Cleanup | Retire empty item-assets test placeholder and refresh TESTING counts | Vileyy | 2026-12-28 |
+
+## Open (1)
+
+| ID       | Prio | Bucket    | Area                    | Title                                            |
+| -------- | ---- | --------- | ----------------------- | ------------------------------------------------ |
+| TODO-051 | P3   | Hardening | src/app, src/components | Raise interactive touch targets to at least 44dp |
 
 ## Done (50)
 

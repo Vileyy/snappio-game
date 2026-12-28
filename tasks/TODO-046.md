@@ -1,14 +1,14 @@
 +++
 id = "TODO-046"
 title = "Retire empty item-assets test placeholder and refresh TESTING counts"
-status = "open"
+status = "wip"
 prio = "P3"
 bucket = "Cleanup"
 area = "src/game/__tests__, TESTING.md"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-25"
-updated = "2026-12-25"
+updated = "2026-12-28"
 +++
 # TODO-046 · Retire empty item-assets test placeholder and refresh TESTING counts
 
