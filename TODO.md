@@ -2,13 +2,18 @@
 
 # Snappio roadmap
 
-_Generated 2026-12-27 · 52 tasks: 3 open · 49 done_
+_Generated 2026-12-28 · 52 tasks: 1 in progress · 2 open · 49 done_
 
-## Open (3)
+## In progress (1)
+
+| ID       | Prio | Bucket  | Title                                                       | Agent  | Since      |
+| -------- | ---- | ------- | ----------------------------------------------------------- | ------ | ---------- |
+| TODO-045 | P3   | Cleanup | Remove Expo template reset-project and dead iOS/web scripts | Vileyy | 2026-12-28 |
+
+## Open (2)
 
 | ID       | Prio | Bucket    | Area                           | Title                                                                |
 | -------- | ---- | --------- | ------------------------------ | -------------------------------------------------------------------- |
-| TODO-045 | P3   | Cleanup   | package.json, scripts/         | Remove Expo template reset-project and dead iOS/web scripts          |
 | TODO-046 | P3   | Cleanup   | src/game/__tests__, TESTING.md | Retire empty item-assets test placeholder and refresh TESTING counts |
 | TODO-051 | P3   | Hardening | src/app, src/components        | Raise interactive touch targets to at least 44dp                     |
 

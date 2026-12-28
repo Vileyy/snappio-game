@@ -1,14 +1,14 @@
 +++
 id = "TODO-045"
 title = "Remove Expo template reset-project and dead iOS/web scripts"
-status = "open"
+status = "wip"
 prio = "P3"
 bucket = "Cleanup"
 area = "package.json, scripts/"
-agent = ""
-commit = ""
+agent = "Vileyy"
+commit = "WIP"
 created = "2026-12-25"
-updated = "2026-12-25"
+updated = "2026-12-28"
 +++
 # TODO-045 · Remove Expo template reset-project and dead iOS/web scripts
 
