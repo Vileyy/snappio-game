@@ -1,12 +1,12 @@
 +++
 id = "TODO-051"
 title = "Raise interactive touch targets to at least 44dp"
-status = "wip"
+status = "done"
 prio = "P3"
 bucket = "Hardening"
 area = "src/app, src/components"
 agent = "Vileyy"
-commit = "WIP"
+commit = "777d688"
 created = "2026-12-25"
 updated = "2026-12-28"
 +++
@@ -22,14 +22,14 @@ consistently.
 
 ## Acceptance criteria
 
-- [ ] **AC-1 —** Audit every interactive control across `src/app` and
+- [x] **AC-1 —** Audit every interactive control across `src/app` and
       `src/components` (buttons, pills, toggles, level cards, nav items, modal
       actions) and record the list in the task notes; bring anything under
       44×44dp effective target up to at least 44dp using `minHeight`/`minWidth`
       or `hitSlop`.
-- [ ] **AC-2 —** `trackOption` in Settings is fixed; visual layout/spacing keeps
+- [x] **AC-2 —** `trackOption` in Settings is fixed; visual layout/spacing keeps
       the existing design tokens and no control overlaps a neighbour's target.
-- [ ] **AC-3 —** Gates pass (`format:check`, `typecheck`, `lint`, `test`,
+- [x] **AC-3 —** Gates pass (`format:check`, `typecheck`, `lint`, `test`,
       `test:roadmap`, `test:workflow`, `todo check`,
       `bun audit --audit-level=high`).
 

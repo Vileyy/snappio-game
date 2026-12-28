@@ -2,15 +2,9 @@
 
 # Snappio roadmap
 
-_Generated 2026-12-28 · 52 tasks: 1 in progress · 0 open · 51 done_
+_Generated 2026-12-28 · 52 tasks: 0 open · 52 done_
 
-## In progress (1)
-
-| ID       | Prio | Bucket    | Title                                            | Agent  | Since      |
-| -------- | ---- | --------- | ------------------------------------------------ | ------ | ---------- |
-| TODO-051 | P3   | Hardening | Raise interactive touch targets to at least 44dp | Vileyy | 2026-12-28 |
-
-## Done (51)
+## Done (52)
 
 | ID       | Prio | Bucket       | Title                                                                               | Commit  |
 | -------- | ---- | ------------ | ----------------------------------------------------------------------------------- | ------- |
@@ -64,4 +58,5 @@ _Generated 2026-12-28 · 52 tasks: 1 in progress · 0 open · 51 done_
 | TODO-030 | P3   | Architecture | Add time-attack speed medals and escalating Daily/Endless difficulty                | 35d79e3 |
 | TODO-045 | P3   | Cleanup      | Remove Expo template reset-project and dead iOS/web scripts                         | 50d12c4 |
 | TODO-046 | P3   | Cleanup      | Retire empty item-assets test placeholder and refresh TESTING counts                | 9283e9d |
+| TODO-051 | P3   | Hardening    | Raise interactive touch targets to at least 44dp                                    | 777d688 |
 | TODO-052 | P3   | Correctness  | Fix Vietnamese long strings and large font overflow on main screens                 | 520fba4 |
