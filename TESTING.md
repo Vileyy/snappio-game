@@ -26,7 +26,7 @@ in the `audit` job. It needs no Android SDK, device or secrets, and stays fast b
 only runs pure tests. The workflow YAML is validated by a YAML parser; run `actionlint`
 locally if available.
 
-## 2. Unit tests (bun:test, 282 tests across 31 files)
+## 2. Unit tests (bun:test, 285 tests across 31 files)
 
 Counts below match the latest `bun test` run. The `.test.mjs` files (roadmap,
 secret-guard, plugin) are discovered by `bun test` and also run through
@@ -56,7 +56,7 @@ secret-guard, plugin) are discovered by `bun test` and also run through
 | `src/game/__tests__/tolerance.test.ts` (8) | Gentle Snap off unchanged / on ×1.25 rounded + capped, invalid base sanitization, applies only to story Normal/Relaxed, per-mode effective tolerance, boundary drop parity, `applyDrop` accuracy, rejection past effective tolerance, FlatBoard proximity parity |
 | `src/game/__tests__/unlockables.test.ts` (10) | 4–6 unlockables with unique ids/defaults, derives stars/stamps from progress, documented unlock thresholds, stamps unlock stickers + lavender palette, locked selection rejection, palette resolution fallback, codec round-trip, legacy saves, corrupt/no-longer-unlocked fallback, reset clears cosmetics |
 | `src/game/__tests__/weekly.test.ts` (10) | week keys normalise to Monday, deterministic 3 trays/week, escalation + clearance, deterministic weekly spares, idempotent completion + badge after 3, invalid writes ignored, calendar key match, codec round-trip, legacy saves, corrupt payloads, tray count 3 |
-| `src/components/common/__tests__/touch-targets.test.ts` (3) | settings/shared/home/game-HUD touch targets ≥ 44dp, effective hitSlop sizes for toggles and round buttons |
+| `src/components/common/__tests__/touch-targets.test.ts` (6) | settings/shared/home/game-HUD touch targets ≥ 44dp, effective hitSlop sizes for toggles and round buttons, custom slider value mapping/clamping/5% snapping |
 | `src/i18n/__tests__/i18n.test.ts` (9) | en/vi key parity + non-empty, interpolation, English fallback, device-locale detection/preference, distractor copy, Home mode/goal/nav copy, backup modal check label length, Vietnamese item-label coverage, Vietnamese theme/level names + taglines |
 | `src/services/__tests__/motion-plan.test.ts` (2) | Reduce Motion off keeps all animations; on disables confetti/snowfall/snap burst/loops/springs/star reveal/splash/toggle motion |
 | `src/services/persistence/__tests__/codec.test.ts` (24) | progress round-trip/fallback/clamping/unlock gaps/endlessBest/level cap; settings round-trip/clamping, `relaxedMode` + nudge v3, v1/v2/v3 migrations, `gentleSnap` legacy/default, language validation, one-time nudge; tutorial flag; Challenge records; music track preference/fallback |
@@ -69,10 +69,10 @@ secret-guard, plugin) are discovered by `bun test` and also run through
 Current result:
 
 ```
-282 pass
+285 pass
 0 fail
-50828 expect() calls
-Ran 282 tests across 31 files.
+50837 expect() calls
+Ran 285 tests across 31 files.
 ```
 
 Run a single file with `bun test src/game/engine/__tests__/session.test.ts`.
@@ -176,6 +176,29 @@ use `/tmp/e2e-*.png` and never reuse the story smoke's names.
   countdown) → pause → Home showed the saved best. Animation scales were restored
   to their pre-run values after each run. Screenshots:
   `/tmp/e2e-01-daily-start.png` … `/tmp/e2e-07-endless-home.png`.
+
+### Touch-target QA — Redmi 12 (2026-12-28, TODO-051 / TODO-053, QA release APK 1.0.11)
+
+- Build under test: `SNAPPIO_QA_RELEASE=1 ./gradlew assembleRelease
+  -PreactNativeArchitectures=arm64-v8a` (debug-signed QA APK, versionName 1.0.11 /
+  versionCode 13), installed with `adb install -r`; Redmi 12 `23053RN02A`, Android 15,
+  1080×2460 @ 440 dpi (density 2.75), app language VI and EN.
+- Measured via `uiautomator dump` (dp = px / 2.75): Settings back 46.2dp, cosmetic
+  options 81.1dp, sticker rows 61.8dp, track options 44.0dp, language options 44.0dp,
+  reset 46.2dp, export/import 52.0dp, privacy 44.0dp; Home settings 44.0dp, play
+  62.2dp, mode buttons 44.0dp, nav chips 53.8dp; level cards 113.5×146.2dp; game pause
+  46dp + hitSlop 8, hint 52dp. Toggle tracks are 52×30dp with `hitSlop 10` (72×50dp
+  effective); tapping 8dp above the Music switch toggled it.
+- Found and fixed a real gap: `@react-native-community/slider` applies `style` to its
+  outer View, so the native `SeekBar` stayed 50px (18.2dp) tall and a drag starting
+  25px above the node inside the 44dp wrapper did nothing. `VolumeSlider` is now a
+  44dp-tall PanResponder slider with the same 4dp track / 16dp thumb visuals; the
+  device node measures 121px (44.0dp) and a drag starting 6px below its top edge
+  changed the volume (55% → 70%). Screenshot: `/tmp/qa-slider-custom.png`.
+- `bun scripts/e2e-smoke.ts 1` and `bun scripts/e2e-modes.ts` passed on this build
+  (Daily Tidy + Zen Endless; `e2e-modes` needed a rerun after the first run failed to
+  find the Challenge switch in Settings — timing flake, not reproduced). Device left
+  on VI, animation scales unset.
 
 ### Flat-2D QA release smoke (Pixel 9 emulator, 2026-12-17)
 
