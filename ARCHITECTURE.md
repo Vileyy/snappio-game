@@ -23,16 +23,18 @@ src/app/game/[id].tsx   GameLevel: HUD, session state, audio, modals
   `WORLD` box (x ∈ [−1.9, 1.9], z ∈ [−3.75, 3.3]) is inset by the HUD (safe-area
   top + 96 dp, bottom + 88 dp); `scripts/e2e-lib.ts` and `scripts/e2e-coords.ts`
   reproduce the same math for adb-driven tests.
-- The tray is a wooden frame + pastel insert drawn with plain Views. Each slot shows
-  its item silhouette by tinting the same PNG (`tintColor`, low opacity); the Hint
-  button raises the slot border/opacity.
+- The tray is a wooden frame + pastel insert drawn with plain Views. Slot silhouettes
+  stay hidden at rest on every level and mode; `shouldRevealSlotGhost` (pure in
+  `game/feedback.ts`) reveals only the selected item's own unplaced slot and the hinted
+  slot by tinting the same PNG (`tintColor`, low opacity). The Hint button raises the
+  slot border/opacity.
 - Each item is an `Animated.View` with a `PanResponder`. Drags update a JS-driven
   `Animated.ValueXY`; releases hand the drop point to `applyDrop` (pure engine), and
   the parent marks the item placed. The item's rest position springs to its slot
   (or back to its scatter spot) when React state changes.
 - The item node stays on one animation driver (JS); mixing native and JS drivers on
   the same node crashes React Native ("moved to native earlier"). Decorative layers
-  are separate: the static tray/ghosts render once into an Android hardware texture
+  are separate: the static tray/slots render once into an Android hardware texture
   (`renderToHardwareTextureAndroid`), and the snap sparkle `SnapBurst` uses a
   native-driven timing/ring animation so drag frames only move the dragged item.
 

@@ -11,6 +11,15 @@ export interface DragProximity {
   accuracy: number;
 }
 
+/** Slot silhouettes stay hidden at rest; reveal only the picked-up or hinted slot. */
+export function shouldRevealSlotGhost(
+  filled: boolean,
+  selected: boolean,
+  hinted: boolean,
+): boolean {
+  return !filled && (selected || hinted);
+}
+
 function clamp01(value: number): number {
   return Math.max(0, Math.min(1, Number.isFinite(value) ? value : 0));
 }

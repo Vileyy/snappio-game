@@ -268,7 +268,6 @@ export const vi: TranslationDictionary = {
   'game.levelTitle': 'Màn {id}',
   'game.remaining': 'Còn {count} món',
   'game.orderTip': 'Xếp đúng thứ tự 1 → {count}',
-  'game.dragTip': 'Kéo từng món vào ô bóng tương ứng',
   'game.distractorTip': 'Có món thừa — chỉ xếp món khớp với ô bóng',
   'game.spareCueShort': 'Món thừa không khớp ô nào',
   'game.spareCount': 'Món thừa: {count}',
@@ -320,7 +319,7 @@ export const vi: TranslationDictionary = {
     'Chế độ thư giãn sẽ tắt đếm ngược. Sao, gợi ý và lỗi vẫn tính như cũ.',
   'game.relaxedNudgeAction': 'Thử chế độ thư giãn',
 
-  'tutorial.drag': 'Kéo từng món vào ô bóng tương ứng',
+  'tutorial.drag': 'Nhấc món lên rồi kéo vào ô bóng tương ứng',
   'tutorial.hint': 'Bí quá? Nhấn Gợi ý để xem manh mối',
   'tutorial.skip': 'Bỏ qua',
   'tutorial.skipA11y': 'Bỏ qua hướng dẫn',

@@ -267,7 +267,6 @@ export const en = {
   'game.levelTitle': 'Level {id}',
   'game.remaining': '{count} to go',
   'game.orderTip': 'Snap items in order 1 → {count}',
-  'game.dragTip': 'Drag each item to its matching cutout',
   'game.distractorTip':
     'Some items are spares — only snap the ones that match a cutout',
   'game.spareCueShort': 'Extras fit no cutout',
@@ -320,7 +319,7 @@ export const en = {
     'Relaxed Mode removes the countdown. Stars, hints and mistakes work exactly the same.',
   'game.relaxedNudgeAction': 'Try Relaxed Mode',
 
-  'tutorial.drag': 'Drag each item into its matching cutout',
+  'tutorial.drag': 'Pick up an item, then drag it to its matching slot',
   'tutorial.hint': 'Stuck? Tap Hint for a glowing nudge',
   'tutorial.skip': 'Skip',
   'tutorial.skipA11y': 'Skip tutorial',

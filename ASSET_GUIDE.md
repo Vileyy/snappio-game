@@ -17,8 +17,9 @@ The board uses flat 2D item illustrations from **Kenney "Generic Items"**
   id without art fails `bun run typecheck`.
 - Levels pick ids in `src/game/levels/levels.ts` (`model` field keeps the historical
   name; it is an item-art key).
-- The board renders each item at 64 dp and the cutout silhouette by tinting the same
-  PNG (`tintColor` + low opacity), so one asset per item is enough.
+- The board renders each item at 64 dp and, for the picked-up or hinted slot only,
+  the cutout silhouette by tinting the same PNG (`tintColor` + low opacity), so one
+  asset per item is enough.
 
 Adding an item:
 
@@ -32,8 +33,8 @@ Adding an item:
 Each of the 23 themes has a generated 160×160 frame + insert texture
 (`<theme>-frame.png`, `<theme>-insert.png`) produced by `scripts/generate-trays.py`
 from the palette in `themes.ts` (project-owned, CC0). FlatBoard tiles them behind
-the tray frame/insert and draws each target as a tinted item silhouette instead of a
-white card. Adding or recolouring a theme: edit `themes.ts`, run the script, and add
+the tray frame/insert and draws a revealed target as a tinted item silhouette instead
+of a white card. Adding or recolouring a theme: edit `themes.ts`, run the script, and add
 the requires in `src/game/levels/tray-assets.ts` (`Record<ThemeId, ...>` is typed).
 
 ## 2. Board geometry

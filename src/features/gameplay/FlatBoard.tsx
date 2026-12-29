@@ -21,13 +21,17 @@ import {
   accessibleDropInput,
   accessibleTargetIndex,
   activeLimitedSlots,
-  isHiddenTwist,
   isLimitedTwist,
   isOrderTwist,
   objectIdForIndex,
 } from '@/game/engine/session';
 import { getItemAsset } from '@/game/objects/item-assets';
-import { dragProximity, snapBurstScale, snapPopScale } from '@/game/feedback';
+import {
+  dragProximity,
+  shouldRevealSlotGhost,
+  snapBurstScale,
+  snapPopScale,
+} from '@/game/feedback';
 import type { DropOutcome } from '@/game/engine/session';
 import { useT } from '@/i18n/useTranslation';
 import { haptics } from '@/services/haptics';
@@ -109,7 +113,6 @@ export function FlatBoard({
   const slotH = SLOT_H * project.sy;
   const trayAssets = getTrayAssets(theme.id);
   const ordered = isOrderTwist(level);
-  const hidden = isHiddenTwist(level);
   const spares = levelDistractors(level);
   const limitedOpen = isLimitedTwist(level)
     ? activeLimitedSlots(level, placed)
@@ -228,8 +231,8 @@ export function FlatBoard({
           const selected = selectedObjectId === objectId;
           const locked =
             limitedOpen !== null && !filled && !limitedOpen.includes(index);
-          // Hidden twist reveals only the selected/hinted item's silhouette.
-          const showGhost = !filled && (!hidden || hinted || selected);
+          // Silhouettes stay hidden at rest; reveal only the selected/hinted slot.
+          const showGhost = shouldRevealSlotGhost(filled, selected, hinted);
           return (
             <View
               key={`slot-${index}`}
@@ -279,15 +282,7 @@ export function FlatBoard({
                       {
                         width: slotW * 0.82,
                         height: slotH * 0.82,
-                        opacity: hinted
-                          ? 0.9
-                          : locked
-                            ? 0.12
-                            : selected
-                              ? 0.55
-                              : hidden
-                                ? 0
-                                : 0.38,
+                        opacity: hinted ? 0.9 : locked ? 0.12 : 0.55,
                       },
                     ]}
                   />

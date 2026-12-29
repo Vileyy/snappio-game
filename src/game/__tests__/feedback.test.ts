@@ -1,6 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 
-import { dragProximity, snapBurstScale, snapPopScale } from '@/game/feedback';
+import {
+  dragProximity,
+  shouldRevealSlotGhost,
+  snapBurstScale,
+  snapPopScale,
+} from '@/game/feedback';
 
 const targets = [
   { x: 0, z: 0 },
@@ -51,6 +56,22 @@ describe('drag proximity feedback', () => {
     expect(dragProximity(targets[0], targets, 0, Number.NaN, 0, 0.5).zone).toBe(
       'none',
     );
+  });
+});
+
+describe('slot silhouette reveal', () => {
+  test('stays hidden at rest and reveals only the picked-up or hinted slot', () => {
+    expect(shouldRevealSlotGhost(false, false, false)).toBe(false);
+    expect(shouldRevealSlotGhost(false, true, false)).toBe(true);
+    expect(shouldRevealSlotGhost(false, false, true)).toBe(true);
+    expect(shouldRevealSlotGhost(false, true, true)).toBe(true);
+  });
+
+  test('filled slots never show a ghost even when selected or hinted', () => {
+    expect(shouldRevealSlotGhost(true, false, false)).toBe(false);
+    expect(shouldRevealSlotGhost(true, true, false)).toBe(false);
+    expect(shouldRevealSlotGhost(true, false, true)).toBe(false);
+    expect(shouldRevealSlotGhost(true, true, true)).toBe(false);
   });
 });
 

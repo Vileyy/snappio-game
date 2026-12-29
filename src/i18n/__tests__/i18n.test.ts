@@ -94,6 +94,13 @@ describe('i18n dictionary', () => {
     ).toContain('3/6');
   });
 
+  test('default slot tip explains silhouettes appear on pickup (EN + VI)', () => {
+    expect(translate('en', 'game.hiddenTip').toLowerCase()).toContain(
+      'pick up',
+    );
+    expect(translate('vi', 'game.hiddenTip').toLowerCase()).toContain('nhấc');
+  });
+
   test('Home keeps its mode, goal and nav copy in EN and VI', () => {
     const keys = [
       'home.progressTitle',
