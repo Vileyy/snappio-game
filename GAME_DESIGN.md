@@ -7,10 +7,12 @@
    is minimal). Secondary modes (Daily Tidy, Weekly Challenge, Zen Endless) live as
    compact rows in one card; progress/stars sit in the hero, Today's goals in a quiet
    card, and Levels/Album/Achievements in a small bottom nav row.
-2. A messy tabletop appears. Target pads with ghost silhouettes sit in a tidy grid on
-   the far side; the real objects are scattered in front.
-3. Touch an object — it lifts slightly, grows and casts a smaller shadow (selection
-   feedback + bubble sound + light haptic).
+2. A messy tabletop appears. Empty target pads sit in a tidy grid on the far side; the
+   real objects are scattered in front. Slot silhouettes stay hidden at rest on every
+   level and mode so players find the matching slot themselves.
+3. Touch an object — it lifts slightly, grows, casts a smaller shadow and reveals the
+   silhouette of its own unplaced slot (selection feedback + bubble sound + light
+   haptic).
 4. Drag it with your finger. When it is close to **its own** target, that pad lights up.
 5. Release:
    - **Correct target within tolerance** → the object hops and snaps into the exact
@@ -76,7 +78,7 @@ untouched (no persisted toggle).
 objects at default tolerance 0.62 with no spares; levels 31–69 use 6, 7 or 8
 required objects, a tighter drop tolerance curve (0.56 at Level 31, −0.05 every 5
 levels, floored at 0.32 from Level 56) and spare tray items: +1 on 31–48, +2 on
-49–60 and +3 on 61–69 (hidden-silhouette levels stay 1:1 in v1). Total tray items
+49–60 and +3 on 61–69 (the five hidden-twist levels stay 1:1 in v1). Total tray items
 never exceed 11. The countdown is 90 s − 1 s per level, floored at 35 s from
 Level 56, so late rooms combine tighter snaps with less time.
 
@@ -294,14 +296,20 @@ levels, but items must snap from the highest-numbered slot down (N → 1). Out-o
 drops are rejected as mistakes, hints always point at the next required slot in that
 sequence, and scoring/stars/tolerance/completion are unchanged.
 
-### Hidden-silhouette levels
+### Slot silhouettes & hidden-twist levels
 
-Five levels carry `twist: { kind: 'hidden' }`: Level 14 (Vanity Glow), 34 (Fresh Canvas),
-50 (Trail Mix), 59 (High Score) and 68 (Spice & Sip). Slot ghost silhouettes stay hidden
-at rest; picking up an item reveals the silhouette of that item's own slot, and a hint
-reveals/glows the hinted slot for its usual duration. Drop validation, tolerance, hints,
-scoring, stars and completion are identical to normal levels, and invalid drops are
-rejected gently as mistakes like everywhere else.
+Slot ghost silhouettes stay hidden at rest on every level and mode (story, Daily
+Tidy, Weekly Challenge, Zen Endless, Challenge): picking up/selecting an item reveals
+only that item's own unplaced slot silhouette (`shouldRevealSlotGhost` in
+`src/game/feedback.ts`), and a hint reveals/glows the hinted slot for its usual
+duration. Filled slots never show a ghost.
+
+Five levels still carry `twist: { kind: 'hidden' }`: Level 14 (Vanity Glow), 34 (Fresh
+Canvas), 50 (Trail Mix), 59 (High Score) and 68 (Spice & Sip). Their twist data is kept
+for save/layout compatibility and their spare-free rollout/challenge exemption (see
+below); their silhouette behaviour now matches every other level. Drop validation,
+tolerance, hints, scoring, stars and completion are identical to normal levels, and
+invalid drops are rejected gently as mistakes like everywhere else.
 
 ### Spare tray items (distractors)
 
@@ -316,7 +324,7 @@ Engine rules (`session.ts`): dropping a spare onto any slot is rejected gently a
 spare — it fits no cutout"; dropping it elsewhere on the table is ignored without a move
 or mistake. Hints only ever point at required unplaced items, even when a spare is
 selected. Completion, stars, score, tolerance and `perfect` use required items only, so
-leftover spares never block completion or alter saved records. Hidden-silhouette levels do
+leftover spares never block completion or alter saved records. Hidden-twist levels do
 not combine with distractors in v1 (`levelDistractors` returns none); order, reverse and
 limited twists do combine, and spares never advance order or open limited batches.
 
@@ -332,7 +340,7 @@ budget are unchanged; no new art, dependency or save schema.
 
 Story rollout (`levels.ts` data): Levels 1–30 are 1:1. Levels 31–48 carry 1 spare,
 49–60 carry 2 and 61–69 carry 3, with the total tray capped at 11 items (the 4×3 scatter
-grid supports 12). Hidden-silhouette levels (14, 34, 50, 59, 68) do not combine with
+grid supports 12). Hidden-twist levels (14, 34, 50, 59, 68) do not combine with
 distractors in v1 and stay 1:1. Order, reverse, duplicate/lookalike and limited-twist
 levels keep their spares; spares never advance order or open batches. Every spare uses
 existing art with a model and label distinct from that level's required items.

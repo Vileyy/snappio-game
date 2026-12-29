@@ -38,7 +38,8 @@ export interface LevelItemDef {
 
 /**
  * Optional per-level rule modifier (see GAME_DESIGN.md):
- * order = snap 1→N, reverse = snap N→1, hidden = slot silhouettes hidden until selected/hinted.
+ * order = snap 1→N, reverse = snap N→1, hidden = legacy twist (all levels now hide
+ * silhouettes at rest; the five hidden-twist levels keep their spare-free rules).
  */
 export type LevelTwist =
   | { kind: 'order' }

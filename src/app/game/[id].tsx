@@ -41,7 +41,6 @@ import {
   computeResult,
   createSession,
   expireSession,
-  isHiddenTwist,
   isLimitedTwist,
   isOrderTwist,
   isReverseTwist,
@@ -664,11 +663,9 @@ function GameLevel({
       ? t(reverse ? 'game.reverseTip' : 'game.orderTip', {
           count: level.items.length,
         })
-      : isHiddenTwist(level)
-        ? t('game.hiddenTip')
-        : spareCount > 0
-          ? t('game.distractorTip')
-          : t('game.dragTip');
+      : spareCount > 0
+        ? t('game.distractorTip')
+        : t('game.hiddenTip');
   const showSpareCue =
     hintLabel === null && spareCount > 0 && (limited || ordered);
   const showTutorial =

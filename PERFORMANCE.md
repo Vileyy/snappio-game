@@ -156,7 +156,7 @@ changes; both wrappers only change rasterization.
   slots and other items are untouched. Item animations run on the native driver
   (JS `setValue` per touch move), and `BoardItem`/`PanResponder` stay stable across
   parent re-renders; React re-renders only on lift/drop/hint/pause.
-- The static tray/ghost layer is rasterized once into an Android hardware texture
+- The static tray/slot layer is rasterized once into an Android hardware texture
   (`renderToHardwareTextureAndroid`); `SnapBurst` ring/sparkles animate on the native
   driver. Snaps animate the one item node with a spring; completion shows a modal and
   no longer runs a render loop.

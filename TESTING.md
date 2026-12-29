@@ -26,7 +26,7 @@ in the `audit` job. It needs no Android SDK, device or secrets, and stays fast b
 only runs pure tests. The workflow YAML is validated by a YAML parser; run `actionlint`
 locally if available.
 
-## 2. Unit tests (bun:test, 285 tests across 31 files)
+## 2. Unit tests (bun:test, 288 tests across 31 files)
 
 Counts below match the latest `bun test` run. The `.test.mjs` files (roadmap,
 secret-guard, plugin) are discovered by `bun test` and also run through
@@ -49,7 +49,7 @@ secret-guard, plugin) are discovered by `bun test` and also run through
 | `src/game/__tests__/daily.test.ts` (11) | local date keys, month/year/leap-day shifts + invalid keys, deterministic per-date daily levels with unique reserved ids, difficulty/item/tolerance contract, spare curve, weekday/streak/hard escalation, scatter clearance under harder rules, idempotent same-day completion, streaks/best streak, corrupt/version-mismatch codec fallback |
 | `src/game/__tests__/daily-goals.test.ts` (9) | three deterministic distinct goals per date from the pool, empty progress, counter-driven completion, accumulation/stamps/idempotent Daily Tidy, date rollover reset, invalid keys ignored, additive codec round-trip, legacy saves, corrupt payloads |
 | `src/game/__tests__/endless.test.ts` (12) | deterministic trays per seed + tray index, variation across seeds/indexes, 0.42 tolerance floor at tray 10, limited-tray at tray 6 cap 2, 5→8 ramp with unique translated items, spares from tray 3 cap 2, 150-tray clearance, immutable run state, bad-input normalization, personal-best seeding/improvement/ties/sanitization |
-| `src/game/__tests__/feedback.test.ts` (6) | drag proximity own/wrong/none zones, spare items only report wrong zones, invalid input safety, snap juice scaling with accuracy clamp |
+| `src/game/__tests__/feedback.test.ts` (8) | drag proximity own/wrong/none zones, spare items only report wrong zones, invalid input safety, slot silhouette reveal (hidden at rest, selected/hinted/filled), snap juice scaling with accuracy clamp |
 | `src/features/gameplay/__tests__/tutorial-placement.test.ts` (2) | Level 1 tutorial bubble anchors 6 dp above the first scatter row with the FlatBoard projection; empty layout falls back to the bottom HUD inset |
 | `src/game/__tests__/medals.test.ts` (4) | inclusive gold/silver/bronze ratio thresholds, untimed/invalid inputs award none, adapts to Daily/Challenge limits without changing stars, codec round-trip + old saves |
 | `src/game/__tests__/seasonal.test.ts` (5) | Dec 1–31 and Jan 1–6 window, Nov 30 / Jan 7 boundaries, Dec→Jan rollover, out-of-window months, invalid date |
@@ -57,7 +57,7 @@ secret-guard, plugin) are discovered by `bun test` and also run through
 | `src/game/__tests__/unlockables.test.ts` (10) | 4–6 unlockables with unique ids/defaults, derives stars/stamps from progress, documented unlock thresholds, stamps unlock stickers + lavender palette, locked selection rejection, palette resolution fallback, codec round-trip, legacy saves, corrupt/no-longer-unlocked fallback, reset clears cosmetics |
 | `src/game/__tests__/weekly.test.ts` (10) | week keys normalise to Monday, deterministic 3 trays/week, escalation + clearance, deterministic weekly spares, idempotent completion + badge after 3, invalid writes ignored, calendar key match, codec round-trip, legacy saves, corrupt payloads, tray count 3 |
 | `src/components/common/__tests__/touch-targets.test.ts` (6) | settings/shared/home/game-HUD touch targets ≥ 44dp, effective hitSlop sizes for toggles and round buttons, custom slider value mapping/clamping/5% snapping |
-| `src/i18n/__tests__/i18n.test.ts` (9) | en/vi key parity + non-empty, interpolation, English fallback, device-locale detection/preference, distractor copy, Home mode/goal/nav copy, backup modal check label length, Vietnamese item-label coverage, Vietnamese theme/level names + taglines |
+| `src/i18n/__tests__/i18n.test.ts` (10) | en/vi key parity + non-empty, interpolation, English fallback, device-locale detection/preference, distractor copy, default slot-tip copy, Home mode/goal/nav copy, backup modal check label length, Vietnamese item-label coverage, Vietnamese theme/level names + taglines |
 | `src/services/__tests__/motion-plan.test.ts` (2) | Reduce Motion off keeps all animations; on disables confetti/snowfall/snap burst/loops/springs/star reveal/splash/toggle motion |
 | `src/services/persistence/__tests__/codec.test.ts` (24) | progress round-trip/fallback/clamping/unlock gaps/endlessBest/level cap; settings round-trip/clamping, `relaxedMode` + nudge v3, v1/v2/v3 migrations, `gentleSnap` legacy/default, language validation, one-time nudge; tutorial flag; Challenge records; music track preference/fallback |
 | `src/services/persistence/__tests__/backup.test.ts` (7) | versioned snapshot export + round-trip, endlessBest round-trip, star/unlock-gap/volume sanitization, v1/v2 settings migration, rejecting corrupt/wrong-format/future/incomplete backups, source immutability |
@@ -69,10 +69,10 @@ secret-guard, plugin) are discovered by `bun test` and also run through
 Current result:
 
 ```
-285 pass
+288 pass
 0 fail
-50837 expect() calls
-Ran 285 tests across 31 files.
+50845 expect() calls
+Ran 288 tests across 31 files.
 ```
 
 Run a single file with `bun test src/game/engine/__tests__/session.test.ts`.
@@ -199,6 +199,22 @@ use `/tmp/e2e-*.png` and never reuse the story smoke's names.
   (Daily Tidy + Zen Endless; `e2e-modes` needed a rerun after the first run failed to
   find the Challenge switch in Settings — timing flake, not reproduced). Device left
   on VI, animation scales unset.
+
+### Hidden slot silhouettes QA — Redmi 12 (2026-12-29, TODO-054, QA release APK 1.0.12)
+
+- Build under test: `SNAPPIO_QA_RELEASE=1 ./gradlew assembleRelease
+  -PreactNativeArchitectures=arm64-v8a` (debug-signed QA APK, versionName 1.0.12 /
+  versionCode 14), installed with `adb install -r`; Redmi 12 `23053RN02A`, Android 15,
+  1080×2460 @ 440 dpi, app language VI.
+- Level 2 start: tray empty with no silhouettes in any of the 6 slots; default tip read
+  "Ô bóng hiện ra khi bạn nhấc một món lên" (`/tmp/qa-level2-start.png`).
+- Holding item 0 (pencil) with `input motionevent DOWN` revealed only its own top-left
+  slot silhouette while the other 5 slots stayed blank (`/tmp/qa-level2-selected.png`).
+- Releasing on target snapped the pencil; tapping Hint highlighted only the hinted pen
+  slot in accent with tip "Tìm ô bóng đang sáng cho bút mực" (`/tmp/qa-level2-hint.png`).
+- Dragging the remaining items to their targets completed the level: completion modal
+  showed 6/6, 633 pts, 2★ (`/tmp/qa-level2-complete.png`); no `FATAL EXCEPTION` or
+  ReactNativeJS errors in logcat. Device left on VI, animation scales unset.
 
 ### Flat-2D QA release smoke (Pixel 9 emulator, 2026-12-17)
 

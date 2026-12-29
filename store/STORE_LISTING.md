@@ -19,8 +19,8 @@ Tidy cozy trays: drag, snap and relax. 69 satisfying organizing puzzles.
 ```
 SNAPPIO is a calm, colorful tidy-up puzzle. Every level is a themed organizer tray —
 a study desk, a kitchen counter, a travel bag — filled with cute objects scattered around.
-Pick one up, drag it to its matching slot and watch it snap into place with a
-satisfying bounce, sparkles and a gentle chime.
+Pick one up to reveal its matching slot outline, drag it there and watch it snap
+into place with a satisfying bounce, sparkles and a gentle chime.
 
 • 69 hand-crafted levels across 23 themed rooms, grouped into room chapters
 • Relaxed Mode: turn off the countdown and tidy at your own pace
@@ -222,8 +222,8 @@ Dọn gọn góc nhỏ: kéo, xếp khớp và thư giãn. 69 câu đố sắp x
 ```
 SNAPPIO là trò chơi xếp gọn thư giãn, màu sắc ấm áp. Mỗi màn là một khay đồ
 theo chủ đề — bàn học, mặt bếp, túi du lịch — với những món đồ xinh xắn nằm rải rác.
-Chạm để nhấc một món, kéo vào ô bóng tương ứng và xem nó khớp vào chỗ với hiệu ứng
-nảy nhẹ, tia lấp lánh và tiếng chuông dịu tai.
+Chạm để nhấc một món — ô bóng tương ứng hiện ra — rồi kéo vào đó và xem nó khớp vào
+chỗ với hiệu ứng nảy nhẹ, tia lấp lánh và tiếng chuông dịu tai.
 
 • 69 màn thủ công trong 23 căn phòng theo chủ đề, chia thành từng chương phòng
 • Chế độ Thư giãn: tắt đồng hồ đếm ngược và thư giãn theo nhịp của bạn
