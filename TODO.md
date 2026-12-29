@@ -2,7 +2,13 @@
 
 # Snappio roadmap
 
-_Generated 2026-12-28 · 53 tasks: 0 open · 53 done_
+_Generated 2026-12-29 · 54 tasks: 1 in progress · 0 open · 53 done_
+
+## In progress (1)
+
+| ID       | Prio | Bucket       | Title                                                              | Agent  | Since      |
+| -------- | ---- | ------------ | ------------------------------------------------------------------ | ------ | ---------- |
+| TODO-054 | P4   | Architecture | Hide slot silhouettes at rest until an item is picked up or hinted | Vileyy | 2026-12-29 |
 
 ## Done (53)
 
