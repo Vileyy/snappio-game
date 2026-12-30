@@ -22,7 +22,6 @@ import {
   WEEKLY_TRAY_COUNT,
   hasWeeklyBadge,
   localWeekKey,
-  weeklyBadgeCount,
   weeklyNextTray,
   weeklyProgressFor,
 } from '@/game/weekly';
@@ -35,6 +34,7 @@ import {
 } from '@/game/engine/progression';
 import { getLevelById } from '@/game/levels/levels';
 import { THEMES, getTheme } from '@/game/levels/themes';
+import { getItemAsset } from '@/game/objects/item-assets';
 import { isHolidaySeason } from '@/game/seasonal';
 import {
   Gradients,
@@ -51,6 +51,8 @@ import { useDailyStore } from '@/stores/daily.store';
 import { useProgressStore } from '@/stores/progress.store';
 
 const LOGO = require('../../assets/images/icon.png') as number;
+const PREVIEW_ROTATIONS = [-9, 7, -5, 10, -7, 6, -8, 9];
+const PREVIEW_OFFSETS = [0, 4, -3, 3, -4, 2, -2, 4];
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -68,6 +70,7 @@ export default function HomeScreen() {
   }, [syncDailyGoals, todayKey, dailyDone]);
   const dailyLevel = generateDailyLevel(todayKey, { streak: dailyStreak });
   const [dailyHard, setDailyHard] = useState(false);
+  const [goalsOpen, setGoalsOpen] = useState(false);
   const dailyTheme = getTheme(dailyLevel.theme);
   const dailyThemeName = themeName(dailyLevel.theme, dailyTheme.name);
   const totalStars = getTotalStars(progress);
@@ -77,15 +80,35 @@ export default function HomeScreen() {
   const continueId = getContinueLevelId(progress, TOTAL_LEVELS);
   const continueLevel = getLevelById(continueId);
   const theme = getTheme(continueLevel?.theme ?? 'study');
+  const previewModels = (continueLevel?.items ?? []).map((item) => item.model);
+  const previewRows =
+    previewModels.length <= 4
+      ? [previewModels]
+      : [
+          previewModels.slice(0, Math.ceil(previewModels.length / 2)),
+          previewModels.slice(Math.ceil(previewModels.length / 2)),
+        ];
   const album = summarizeAlbum(buildAlbum(progress));
   const weekKey = localWeekKey();
   const weekly = weeklyProgressFor(progress, weekKey);
   const weeklyDone = weekly.completed.length;
   const weeklyNext = weeklyNextTray(progress, weekKey);
-  const weeklyComplete = weeklyDone >= WEEKLY_TRAY_COUNT;
   const weeklyHasBadge = hasWeeklyBadge(progress, weekKey);
-  const weeklyBadges = weeklyBadgeCount(progress);
+  const weeklyCaption = t('weekly.progress', {
+    done: weeklyDone,
+    total: WEEKLY_TRAY_COUNT,
+  });
   const endlessBest = progress.endlessBest;
+  const endlessCaption = endlessBest
+    ? t('endless.bestShort', { score: endlessBest.totalScore })
+    : t('endless.noBest');
+  const endlessA11y = endlessBest
+    ? t('endless.bestA11y', {
+        trays: endlessBest.traysCleared,
+        score: endlessBest.totalScore,
+        stars: endlessBest.totalStars,
+      })
+    : t('endless.noBest');
   const holiday = isHolidaySeason(new Date());
 
   useEffect(() => {
@@ -176,7 +199,7 @@ export default function HomeScreen() {
             />
           </View>
 
-          <View style={[styles.card, Shadows.soft]}>
+          <View style={[styles.card, styles.heroCard, Shadows.soft]}>
             <View style={styles.progressHeader}>
               <AppText variant="label" color={Palette.ink}>
                 {t('home.progressTitle')}
@@ -223,6 +246,39 @@ export default function HomeScreen() {
                   stars: challengeStars,
                 })}
               </AppText>
+            )}
+            {previewModels.length > 0 && (
+              <View
+                style={[styles.preview, { backgroundColor: theme.accentSoft }]}
+                importantForAccessibility="no-hide-descendants"
+                accessibilityElementsHidden
+              >
+                {previewRows.map((row, rowIndex) => (
+                  <View key={rowIndex} style={styles.previewRow}>
+                    {row.map((model, index) => {
+                      const slot = (rowIndex * 4 + index) % 8;
+                      return (
+                        <Image
+                          key={`${model}-${index}`}
+                          source={getItemAsset(model)}
+                          style={[
+                            styles.previewItem,
+                            {
+                              transform: [
+                                {
+                                  rotate: `${PREVIEW_ROTATIONS[slot]}deg`,
+                                },
+                                { translateY: PREVIEW_OFFSETS[slot] },
+                              ],
+                            },
+                          ]}
+                          resizeMode="contain"
+                        />
+                      );
+                    })}
+                  </View>
+                ))}
+              </View>
             )}
             <PrimaryButton
               title={
@@ -272,17 +328,6 @@ export default function HomeScreen() {
                     ? t('daily.doneSubtitle', { theme: dailyThemeName })
                     : t('daily.subtitle', { theme: dailyThemeName })}
                 </AppText>
-                <View style={styles.hardRow}>
-                  <AppText variant="caption" color={Palette.inkSoft}>
-                    {t('daily.hardToggle')}
-                  </AppText>
-                  <ToggleSwitch
-                    value={dailyHard}
-                    onValueChange={setDailyHard}
-                    accent={dailyTheme.accent}
-                    accessibilityLabel={t('daily.hardA11y')}
-                  />
-                </View>
               </View>
               <PrimaryButton
                 title={dailyDone ? t('daily.replay') : t('daily.play')}
@@ -291,101 +336,106 @@ export default function HomeScreen() {
                 size="sm"
               />
             </View>
-
-            <View style={styles.divider} />
-
-            <View style={styles.modeRow}>
-              <View style={styles.modeInfo}>
-                <AppText variant="label" color={Palette.ink} numberOfLines={1}>
-                  {t('weekly.title')}
-                </AppText>
-                <AppText
-                  variant="caption"
-                  color={Palette.inkSoft}
-                  style={styles.modeSubtitle}
-                  numberOfLines={2}
-                >
-                  {t('weekly.subtitle')}
-                </AppText>
-                <AppText
-                  variant="caption"
-                  color={weeklyHasBadge ? Palette.success : Palette.inkSoft}
-                  style={styles.modeSubtitle}
-                >
-                  {t('weekly.progress', {
-                    done: weeklyDone,
-                    total: WEEKLY_TRAY_COUNT,
-                  })}
-                  {' · '}
-                  {weeklyHasBadge
-                    ? t('weekly.badges', { count: weeklyBadges })
-                    : t('weekly.badgeHint')}
-                </AppText>
-              </View>
-              <PrimaryButton
-                title={
-                  weeklyComplete
-                    ? t('weekly.replay')
-                    : t('weekly.play', { tray: weeklyNext + 1 })
-                }
-                onPress={goWeekly}
-                variant="ghost"
-                size="sm"
+            <View style={styles.hardRow}>
+              <AppText variant="caption" color={Palette.inkSoft}>
+                {t('daily.hardToggle')}
+              </AppText>
+              <ToggleSwitch
+                value={dailyHard}
+                onValueChange={setDailyHard}
+                accent={dailyTheme.accent}
+                accessibilityLabel={t('daily.hardA11y')}
               />
             </View>
 
-            <View style={styles.divider} />
-
-            <View style={styles.modeRow}>
-              <View style={styles.modeInfo}>
-                <AppText variant="label" color={Palette.ink} numberOfLines={1}>
+            <View style={styles.tileRow}>
+              <Pressable
+                onPress={goWeekly}
+                accessibilityRole="button"
+                accessibilityLabel={`${t('weekly.title')} · ${weeklyCaption}`}
+                style={({ pressed }) => [
+                  styles.modeTile,
+                  pressed && styles.pressed,
+                ]}
+              >
+                <AppText
+                  variant="caption"
+                  color={Palette.ink}
+                  style={styles.tileTitle}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.85}
+                >
+                  {t('weekly.title')}
+                </AppText>
+                <View style={styles.tileStatusRow}>
+                  <AppText
+                    variant="caption"
+                    color={weeklyHasBadge ? Palette.success : Palette.inkSoft}
+                    style={styles.tileStatus}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.85}
+                  >
+                    {weeklyCaption}
+                  </AppText>
+                  <AppText variant="caption" color={Palette.inkSoft}>
+                    ›
+                  </AppText>
+                </View>
+              </Pressable>
+              <Pressable
+                onPress={goEndless}
+                accessibilityRole="button"
+                accessibilityLabel={`${t('endless.title')} · ${endlessA11y}`}
+                style={({ pressed }) => [
+                  styles.modeTile,
+                  pressed && styles.pressed,
+                ]}
+              >
+                <AppText
+                  variant="caption"
+                  color={Palette.ink}
+                  style={styles.tileTitle}
+                  numberOfLines={1}
+                >
                   {t('endless.title')}
                 </AppText>
-                <AppText
-                  variant="caption"
-                  color={Palette.inkSoft}
-                  style={styles.modeSubtitle}
-                  numberOfLines={2}
-                >
-                  {t('endless.subtitle')}
-                </AppText>
-                <AppText
-                  variant="caption"
-                  color={endlessBest ? Palette.success : Palette.inkFaint}
-                  style={styles.modeSubtitle}
-                  numberOfLines={2}
-                  accessibilityLabel={
-                    endlessBest
-                      ? t('endless.bestA11y', {
-                          trays: endlessBest.traysCleared,
-                          score: endlessBest.totalScore,
-                          stars: endlessBest.totalStars,
-                        })
-                      : t('endless.noBest')
-                  }
-                >
-                  {endlessBest
-                    ? t('endless.best', {
-                        trays: endlessBest.traysCleared,
-                        score: endlessBest.totalScore,
-                        stars: endlessBest.totalStars,
-                      })
-                    : t('endless.noBest')}
-                </AppText>
-              </View>
-              <PrimaryButton
-                title={t('home.playShort')}
-                accessibilityLabel={t('endless.play')}
-                onPress={goEndless}
-                variant="ghost"
-                size="sm"
-              />
+                <View style={styles.tileStatusRow}>
+                  <AppText
+                    variant="caption"
+                    color={endlessBest ? Palette.success : Palette.inkFaint}
+                    style={styles.tileStatus}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.85}
+                  >
+                    {endlessCaption}
+                  </AppText>
+                  <AppText variant="caption" color={Palette.inkSoft}>
+                    ›
+                  </AppText>
+                </View>
+              </Pressable>
             </View>
           </View>
 
           <View style={styles.quietCard}>
-            <View style={styles.rowBetween}>
-              <AppText variant="label" color={Palette.ink}>
+            <Pressable
+              onPress={() => setGoalsOpen((open) => !open)}
+              accessibilityRole="button"
+              accessibilityLabel={`${t('goals.title')}, ${goalsDoneCount}/${dailyGoals.length}`}
+              accessibilityState={{ expanded: goalsOpen }}
+              style={({ pressed }) => [
+                styles.goalsHeader,
+                pressed && styles.pressed,
+              ]}
+            >
+              <AppText
+                variant="label"
+                color={Palette.ink}
+                style={styles.goalsTitle}
+              >
                 {t('goals.title')}
               </AppText>
               <View
@@ -410,52 +460,59 @@ export default function HomeScreen() {
                   {goalsDoneCount}/{dailyGoals.length}
                 </AppText>
               </View>
-            </View>
-            {goalsDoneCount === dailyGoals.length && (
-              <AppText
-                variant="caption"
-                color={Palette.success}
-                style={{ marginTop: 2 }}
-              >
-                {t('goals.allDone')}
+              <AppText variant="caption" color={Palette.inkSoft}>
+                {goalsOpen ? '▴' : '▾'}
               </AppText>
+            </Pressable>
+            {goalsOpen && (
+              <View style={styles.goalsList}>
+                {goalsDoneCount === dailyGoals.length && (
+                  <AppText
+                    variant="caption"
+                    color={Palette.success}
+                    style={{ marginTop: 2 }}
+                  >
+                    {t('goals.allDone')}
+                  </AppText>
+                )}
+                {dailyGoals.map((goal) => {
+                  const title = t(`goal.${goal.id}.title`);
+                  const status = goal.done ? t('goals.done') : t('goals.todo');
+                  return (
+                    <View
+                      key={goal.id}
+                      accessible
+                      accessibilityLabel={t('goals.a11y', {
+                        title,
+                        progress: `${goal.current}/${goal.target}`,
+                        status,
+                      })}
+                      style={styles.goalRow}
+                    >
+                      <AppText
+                        style={styles.goalGlyph}
+                        color={goal.done ? Palette.success : Palette.inkFaint}
+                      >
+                        {goal.done ? '✓' : '○'}
+                      </AppText>
+                      <AppText
+                        variant="caption"
+                        color={goal.done ? Palette.inkSoft : Palette.ink}
+                        style={styles.goalTitle}
+                      >
+                        {title}
+                      </AppText>
+                      <AppText
+                        variant="caption"
+                        color={goal.done ? Palette.success : Palette.inkSoft}
+                      >
+                        {goal.current}/{goal.target}
+                      </AppText>
+                    </View>
+                  );
+                })}
+              </View>
             )}
-            {dailyGoals.map((goal) => {
-              const title = t(`goal.${goal.id}.title`);
-              const status = goal.done ? t('goals.done') : t('goals.todo');
-              return (
-                <View
-                  key={goal.id}
-                  accessible
-                  accessibilityLabel={t('goals.a11y', {
-                    title,
-                    progress: `${goal.current}/${goal.target}`,
-                    status,
-                  })}
-                  style={styles.goalRow}
-                >
-                  <AppText
-                    style={styles.goalGlyph}
-                    color={goal.done ? Palette.success : Palette.inkFaint}
-                  >
-                    {goal.done ? '✓' : '○'}
-                  </AppText>
-                  <AppText
-                    variant="caption"
-                    color={goal.done ? Palette.inkSoft : Palette.ink}
-                    style={styles.goalTitle}
-                  >
-                    {title}
-                  </AppText>
-                  <AppText
-                    variant="caption"
-                    color={goal.done ? Palette.success : Palette.inkSoft}
-                  >
-                    {goal.current}/{goal.target}
-                  </AppText>
-                </View>
-              );
-            })}
           </View>
 
           <View style={styles.navRow}>
@@ -538,16 +595,15 @@ export default function HomeScreen() {
             </Pressable>
           </View>
 
-          <AppText
-            variant="caption"
-            color={Palette.inkFaint}
-            style={styles.footer}
-          >
-            {t('home.footer', {
-              levels: TOTAL_LEVELS,
-              themes: Object.keys(THEMES).length,
-            })}
-          </AppText>
+          <View style={[styles.footer, holiday && styles.footerHoliday]}>
+            <AppText
+              variant="caption"
+              color={Palette.inkSoft}
+              style={styles.footerText}
+            >
+              {t('splash.tagline')}
+            </AppText>
+          </View>
         </ScrollView>
       </SafeAreaView>
     </ScreenBackground>
@@ -606,17 +662,39 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   themeDot: { width: 9, height: 9, borderRadius: 5 },
+  heroCard: { flexGrow: 1 },
+  preview: {
+    flexGrow: 1,
+    minHeight: 136,
+    marginTop: Spacing.md,
+    borderRadius: Radius.md,
+    padding: Spacing.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  previewRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+  },
+  previewItem: { width: 52, height: 52 },
   playButton: { marginTop: Spacing.md },
   quietCard: {
     backgroundColor: 'rgba(255,255,255,0.72)',
     borderRadius: Radius.lg,
-    padding: Spacing.md,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.xs,
   },
-  rowBetween: {
+  goalsHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    gap: Spacing.sm,
+    minHeight: 44,
   },
+  goalsTitle: { flex: 1 },
+  goalsList: { paddingBottom: Spacing.sm },
   pill: {
     borderRadius: Radius.pill,
     paddingHorizontal: 8,
@@ -656,11 +734,30 @@ const styles = StyleSheet.create({
     marginTop: 4,
     minHeight: 32,
   },
-  divider: {
-    height: 1,
-    backgroundColor: Palette.creamDeep,
-    marginVertical: Spacing.sm,
+  tileRow: {
+    flexDirection: 'row',
+    gap: Spacing.sm,
+    marginTop: Spacing.sm,
   },
+  modeTile: {
+    flex: 1,
+    minHeight: 52,
+    borderRadius: Radius.md,
+    backgroundColor: 'rgba(255,255,255,0.72)',
+    borderWidth: 1,
+    borderColor: Palette.creamDeep,
+    paddingHorizontal: 10,
+    paddingVertical: Spacing.sm,
+    justifyContent: 'center',
+    gap: 2,
+  },
+  tileTitle: { fontWeight: '800', lineHeight: 16 },
+  tileStatusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  tileStatus: { flex: 1, lineHeight: 16 },
   navRow: { flexDirection: 'row', gap: Spacing.sm },
   navChip: {
     flex: 1,
@@ -681,6 +778,14 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
   pressed: { opacity: 0.78 },
+  footer: {
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  // Seasonal backdrop tree/Santa sit at the bottom corners; keep them clear of the nav row.
+  footerHoliday: { height: 104 },
+  footerText: { textAlign: 'center' },
   playTriangle: {
     width: 0,
     height: 0,
@@ -692,5 +797,4 @@ const styles = StyleSheet.create({
     borderLeftColor: '#FFFFFF',
     marginRight: 2,
   },
-  footer: { textAlign: 'center', marginTop: 'auto' },
 });
