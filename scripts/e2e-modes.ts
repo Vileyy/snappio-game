@@ -51,12 +51,12 @@ const DAILY_DONE_HOME = ['Done today', 'Hôm nay đã xong'];
 const PAUSED = ['Paused', 'Đã tạm dừng'];
 const RESUME = ['Resume', 'Tiếp tục'];
 const HOME_BUTTON = ['Home', 'Trang chủ'];
-const ENDLESS_PLAY = ['Start a calm run', 'Bắt đầu lượt thư giãn'];
+const ENDLESS_PLAY = ['Zen Endless'];
 const ENDLESS_TRAY1 = ['Zen Endless · Tray 1', 'Zen Endless · Mâm 1'];
 const ENDLESS_TRAY2 = ['Zen Endless · Tray 2', 'Zen Endless · Mâm 2'];
 const ENDLESS_COMPLETE = ['Tray 1 Complete', 'Hoàn thành mâm 1'];
 const ENDLESS_NEXT = ['Next Tray', 'Mâm tiếp theo'];
-const ENDLESS_BEST_HOME = ['Best ·', 'Tốt nhất ·'];
+const ENDLESS_BEST_HOME = ['Best ', 'Kỷ lục '];
 
 interface UiNode {
   text: string;

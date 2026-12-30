@@ -3,10 +3,10 @@
 ## Core loop
 
 1. Home is play-first: one large primary **Play** button continues at your first
-   unfinished level (70% of the screen remains visible around the tray's edges; the HUD
+   unfinished level, with a small preview of that next tray's items in the hero card (70% of the screen remains visible around the tray's edges; the HUD
    is minimal). Secondary modes (Daily Tidy, Weekly Challenge, Zen Endless) live as
-   compact rows in one card; progress/stars sit in the hero, Today's goals in a quiet
-   card, and Levels/Album/Achievements in a small bottom nav row.
+   compact tile row in one card; progress/stars sit in the hero, Today's goals in a quiet
+   collapsible card (collapsed by default), and Levels/Album/Achievements in a small bottom nav row.
 2. A messy tabletop appears. Empty target pads sit in a tidy grid on the far side; the
    real objects are scattered in front. Slot silhouettes stay hidden at rest on every
    level and mode so players find the matching slot themselves.
@@ -196,8 +196,8 @@ modal shows a Challenge badge/note.
 
 ### Zen Endless
 
-- Home's secondary modes card has a compact **Zen Endless** row (Play, "Start a calm
-  run") that opens `/game/endless` and shows your personal best or "No runs yet".
+- Home's modes card has a compact **Zen Endless** tile showing your best score or "No runs
+  yet"; tapping it opens `/game/endless`.
   Each run gets a random seed held in memory; pure `generateEndlessTray(seed, tray)`
   in `src/game/endless.ts` builds deterministic trays from the existing 23 themes,
   item pool and layout generator. Tray size ramps 5 → 6 → 7 → 8 items and stays at 8;
@@ -223,7 +223,8 @@ modal shows a Challenge badge/note.
 
 ### Today's goals
 
-Home shows a quiet **Today's goals** card with 3 small daily goals selected deterministically
+Home shows a quiet **Today's goals** card (collapsed to a one-line header with the done count
+until tapped) with 3 small daily goals selected deterministically
 from a 5-goal pool by the local date (`dailyGoalsForDate` in `src/game/daily-goals.ts`):
 complete today's Daily Tidy, earn 3 stars today, finish 2 levels today, snap 20 items
 today or earn a new room stamp today (rotation slides by date; same date ⇒ same goals,
@@ -239,7 +240,7 @@ notifications or analytics; scoring/stars/Daily streak rules are unchanged.
 
 ### Weekly Challenge
 
-Home shows a **Weekly Challenge** card keyed by the local week (Monday date key,
+Home shows a compact **Weekly Challenge** tile keyed by the local week (Monday date key,
 `weekKeyForDateKey` in `src/game/weekly.ts`). It offers 3 deterministic trays generated
 from the existing 23 themes and item pool with escalating rules: 6 → 7 → 8
 required items plus 1 → 2 → 3 spares (`WEEKLY_DISTRACTOR_COUNTS`, total tray
@@ -249,8 +250,9 @@ required items plus 1 → 2 → 3 spares (`WEEKLY_DISTRACTOR_COUNTS`, total tray
 tray is idempotent and stored in the optional additive `progress.weekly` field
 (`weekKey`, `completed`, `badges`, decoded defensively by the codec; old saves load
 unchanged). Completing all 3 trays awards that week's badge, kept in a bounded badge
-history; Home shows progress 0/3–3/3, the badge state/count and the next tray button, and
-the completion modal links to the next tray or shows the badge note. Reset Progress clears
+history; Home's tile shows progress 0/3–3/3 (green once the badge is earned) and tapping it
+opens the next tray, and the completion modal links to the next tray or shows the badge note.
+Reset Progress clears
 the weekly state. No backend, notifications, energy or Normal progression changes.
 
 ### Room chapters & Tidy Album

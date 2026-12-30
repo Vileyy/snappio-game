@@ -100,6 +100,11 @@ describe('interactive touch targets', () => {
     expect(px(styleRule(home, 'navChip'), 'minHeight')).toBeGreaterThanOrEqual(
       MIN_TARGET,
     );
+    for (const name of ['modeTile', 'goalsHeader']) {
+      expect(px(styleRule(home, name), 'minHeight')).toBeGreaterThanOrEqual(
+        MIN_TARGET,
+      );
+    }
   });
 });
 

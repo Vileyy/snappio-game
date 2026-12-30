@@ -216,6 +216,29 @@ use `/tmp/e2e-*.png` and never reuse the story smoke's names.
   showed 6/6, 633 pts, 2★ (`/tmp/qa-level2-complete.png`); no `FATAL EXCEPTION` or
   ReactNativeJS errors in logcat. Device left on VI, animation scales unset.
 
+### Compact Home + full functional pass — Redmi 12 (2026-12-30, QA release APK 1.0.13)
+
+- Build under test: `SNAPPIO_QA_RELEASE=1 ./gradlew assembleRelease` (debug-signed QA APK,
+  versionName 1.0.13 / versionCode 15) installed with `adb install -r`; Redmi 12
+  `23053RN02A`, Android 15, 1080×2460 @ 440 dpi (density 2.75), app language VI + EN.
+- UI changes verified on device: Home fits one screen with no dead gap (hero stretches
+  and previews the next level's items), mode tiles for Weekly Challenge / Zen Endless,
+  compact "Today's goals" collapses/expands with tap, holiday footer leaves the tree and
+  Santa fully visible below the nav chips.
+- Functional pass: `bun scripts/e2e-smoke.ts 1` (EN: wrong-target, hint, 3★ completion,
+  Next Level, pause/restart, background/foreground pause); `bun scripts/e2e-modes.ts`
+  (VI: Daily Tidy 7 items completed, done state on Home; Zen Endless tray 1 → tray 2,
+  best shown on Home); Weekly Challenge trays 1–3 completed with geometry drags → Home
+  shows 3/3; Daily Hard variant layout total (7) matches the pure generator; today's
+  goals expand/collapse; Levels, Album, Achievements, Privacy screens open; Settings
+  Relaxed/Challenge/Gentle Snap/Haptics switches toggle correctly, Challenge forces
+  Relaxed off, Relaxed persists across force-stop/relaunch, Reset Progress modal cancels,
+  language switches EN → system VI and Home returns in Vietnamese.
+- `scripts/e2e-modes.ts` now finds the Zen Endless tile and its short best-score caption
+  from the compact Home. Device left on VI, Home, animation scales unset (temporarily set
+  to 0 for `uiautomator` dumps and restored). Progress left after testing: 2/69 levels,
+  Daily Tidy done, Weekly 3/3, Zen best 559. Screenshots: `/tmp/qa-*.png`.
+
 ### Flat-2D QA release smoke (Pixel 9 emulator, 2026-12-17)
 
 After removing the leftover expo-gl config/plugin (`TODO-015`), a clean

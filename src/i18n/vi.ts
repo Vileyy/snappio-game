@@ -250,6 +250,7 @@ export const vi: TranslationDictionary = {
   'endless.subtitle': 'Không đồng hồ · mỗi lượt một khay mới, 5–8 món',
   'endless.play': 'Bắt đầu lượt thư giãn',
   'endless.best': 'Tốt nhất · {trays} khay · {score} điểm · ★ {stars}',
+  'endless.bestShort': 'Kỷ lục {score} điểm',
   'endless.bestA11y': 'Kỷ lục cá nhân: {trays} khay, {score} điểm, {stars} sao',
   'endless.noBest': 'Chưa có lượt chơi nào',
   'endless.newBest': 'Kỷ lục cá nhân mới!',

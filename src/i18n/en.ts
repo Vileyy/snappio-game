@@ -249,6 +249,7 @@ export const en = {
   'endless.subtitle': 'No timer · a fresh tray every time, 5 to 8 items',
   'endless.play': 'Start a calm run',
   'endless.best': 'Best · {trays} trays · {score} pts · ★ {stars}',
+  'endless.bestShort': 'Best {score} pts',
   'endless.bestA11y':
     'Personal best: {trays} trays, {score} points, {stars} stars',
   'endless.noBest': 'No runs yet',
