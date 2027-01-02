@@ -26,7 +26,7 @@ in the `audit` job. It needs no Android SDK, device or secrets, and stays fast b
 only runs pure tests. The workflow YAML is validated by a YAML parser; run `actionlint`
 locally if available.
 
-## 2. Unit tests (bun:test, 288 tests across 31 files)
+## 2. Unit tests (bun:test, 291 tests across 31 files)
 
 Counts below match the latest `bun test` run. The `.test.mjs` files (roadmap,
 secret-guard, plugin) are discovered by `bun test` and also run through
@@ -50,7 +50,7 @@ secret-guard, plugin) are discovered by `bun test` and also run through
 | `src/game/__tests__/daily-goals.test.ts` (9) | three deterministic distinct goals per date from the pool, empty progress, counter-driven completion, accumulation/stamps/idempotent Daily Tidy, date rollover reset, invalid keys ignored, additive codec round-trip, legacy saves, corrupt payloads |
 | `src/game/__tests__/endless.test.ts` (12) | deterministic trays per seed + tray index, variation across seeds/indexes, 0.42 tolerance floor at tray 10, limited-tray at tray 6 cap 2, 5→8 ramp with unique translated items, spares from tray 3 cap 2, 150-tray clearance, immutable run state, bad-input normalization, personal-best seeding/improvement/ties/sanitization |
 | `src/game/__tests__/feedback.test.ts` (8) | drag proximity own/wrong/none zones, spare items only report wrong zones, invalid input safety, slot silhouette reveal (hidden at rest, selected/hinted/filled), snap juice scaling with accuracy clamp |
-| `src/features/gameplay/__tests__/tutorial-placement.test.ts` (2) | Level 1 tutorial bubble anchors 6 dp above the first scatter row with the FlatBoard projection; empty layout falls back to the bottom HUD inset |
+| `src/features/gameplay/__tests__/tutorial-placement.test.ts` (5) | Level 1 tutorial bubble anchors 6 dp above the first scatter row with the FlatBoard projection; empty layout falls back to the bottom HUD inset; step points match FlatBoard projection for item + cutout; missing steps return null; step index advances to first unplaced item and ends after the last one |
 | `src/game/__tests__/medals.test.ts` (4) | inclusive gold/silver/bronze ratio thresholds, untimed/invalid inputs award none, adapts to Daily/Challenge limits without changing stars, codec round-trip + old saves |
 | `src/game/__tests__/seasonal.test.ts` (5) | Dec 1–31 and Jan 1–6 window, Nov 30 / Jan 7 boundaries, Dec→Jan rollover, out-of-window months, invalid date |
 | `src/game/__tests__/tolerance.test.ts` (8) | Gentle Snap off unchanged / on ×1.25 rounded + capped, invalid base sanitization, applies only to story Normal/Relaxed, per-mode effective tolerance, boundary drop parity, `applyDrop` accuracy, rejection past effective tolerance, FlatBoard proximity parity |
@@ -69,10 +69,10 @@ secret-guard, plugin) are discovered by `bun test` and also run through
 Current result:
 
 ```
-288 pass
+291 pass
 0 fail
-50845 expect() calls
-Ran 288 tests across 31 files.
+50869 expect() calls
+Ran 291 tests across 31 files.
 ```
 
 Run a single file with `bun test src/game/engine/__tests__/session.test.ts`.
@@ -238,6 +238,27 @@ use `/tmp/e2e-*.png` and never reuse the story smoke's names.
   from the compact Home. Device left on VI, Home, animation scales unset (temporarily set
   to 0 for `uiautomator` dumps and restored). Progress left after testing: 2/69 levels,
   Daily Tidy done, Weekly 3/3, Zen best 559. Screenshots: `/tmp/qa-*.png`.
+
+### Step-by-step Level 1 tutorial QA — Redmi 12 (2027-01-02, TODO-055, QA release APK 1.0.15)
+
+- Build under test: `SNAPPIO_QA_RELEASE=1 ./gradlew assembleRelease
+  -PreactNativeArchitectures=arm64-v8a` (debug-signed QA APK, versionName 1.0.15 /
+  versionCode 17) installed with `adb install -r`; Redmi 12 `23053RN02A`, Android 15,
+  1080×2460 @ 440 dpi (density 2.75), app language VI; fresh profile via `pm clear`.
+- Level 1 from fresh Home showed the stepped guide: `1/5` badge + "Kéo bút chì vào ô
+  bóng tương ứng", pulsing ring around the pencil, pencil slot silhouette/glow in the
+  top-left cutout, and the ☝ hand gliding from item to cutout. Geometry-derived drags
+  advanced the bubble, ring and target glow through `2/5` notepad, `3/5` book, `4/5`
+  laptop and `5/5` mug, then the completion modal appeared at 5/5 (`/tmp/tut-step1.png`
+  … `/tmp/tut-complete.png`). Out-of-order book snap placed the book normally while
+  the guide stayed on `1/5` pencil (`/tmp/tut-out-of-order.png`).
+- Tapping Hint showed the hint card "Tìm ô bóng đang sáng cho sổ ghi chú" and the
+  guide resumed after it faded; Replay after completion hid the guide
+  (`/tmp/tut-replay.png`); Skip hid bubble/ring/slot glow immediately and stayed hidden
+  after force-stop/relaunch (`/tmp/tut-skip-after.png`, `/tmp/tut-skip-relaunch.png`).
+- Reduce Motion (all three animation scales set to 0, then deleted): ring and hand
+  rendered static at full opacity with identical frames 0.6 s apart
+  (`/tmp/tut-rm2-1.png`). Device left on fresh VI Home (0/69), animation scales unset.
 
 ### Flat-2D QA release smoke (Pixel 9 emulator, 2026-12-17)
 

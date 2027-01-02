@@ -320,7 +320,7 @@ export const en = {
     'Relaxed Mode removes the countdown. Stars, hints and mistakes work exactly the same.',
   'game.relaxedNudgeAction': 'Try Relaxed Mode',
 
-  'tutorial.drag': 'Pick up an item, then drag it to its matching slot',
+  'tutorial.dragItem': 'Drag the {item} into its matching cutout',
   'tutorial.hint': 'Stuck? Tap Hint for a glowing nudge',
   'tutorial.skip': 'Skip',
   'tutorial.skipA11y': 'Skip tutorial',

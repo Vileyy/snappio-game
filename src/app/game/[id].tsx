@@ -45,6 +45,7 @@ import {
   isOrderTwist,
   isReverseTwist,
   limitedCapacity,
+  objectIdForIndex,
   objectIndexFromId,
   requestHint,
   timeLimitMs,
@@ -68,6 +69,7 @@ import { CountdownPill } from '@/features/gameplay/CountdownPill';
 import { PauseModal } from '@/features/gameplay/PauseModal';
 import { TimeUpModal } from '@/features/gameplay/TimeUpModal';
 import { TutorialCoach } from '@/features/gameplay/TutorialCoach';
+import { tutorialStepIndex } from '@/features/gameplay/tutorial-placement';
 import { Palette, Radius, Shadows } from '@/constants/theme';
 import { useT } from '@/i18n/useTranslation';
 import { audioManager } from '@/services/audio/audio-manager';
@@ -487,7 +489,7 @@ function GameLevel({
 
       if (outcome.result === 'snap') {
         setPlaced((prev) => ({ ...prev, [objectId]: true }));
-        if (level.id === 1) markTutorialSeen();
+        if (level.id === 1 && state.status === 'completed') markTutorialSeen();
         audioManager.playThemeSfx(level.theme, 'snap');
         audioManager.playThemeSfx(level.theme, 'correct');
         haptics[themeAudio.haptic]();
@@ -668,8 +670,14 @@ function GameLevel({
         : t('game.hiddenTip');
   const showSpareCue =
     hintLabel === null && spareCount > 0 && (limited || ordered);
-  const showTutorial =
-    level.id === 1 && !tutorialSeen && !paused && !completionVisible && !failed;
+  const tutorialStep =
+    level.id === 1 && !tutorialSeen && !paused && !completionVisible && !failed
+      ? tutorialStepIndex(placed, level.items.length)
+      : -1;
+  const showTutorial = tutorialStep >= 0;
+  const tutorialItem = showTutorial
+    ? itemLabel(level.items[tutorialStep].label).toLowerCase()
+    : '';
 
   return (
     <View style={styles.root}>
@@ -692,7 +700,9 @@ function GameLevel({
         theme={theme}
         placed={placed}
         selectedObjectId={selectedObjectId}
-        hintObjectId={hintObjectId}
+        hintObjectId={
+          hintObjectId ?? (showTutorial ? objectIdForIndex(tutorialStep) : null)
+        }
         themeAccent={theme.accent}
         palette={trayPalette}
         onDrop={onDrop}
@@ -850,7 +860,15 @@ function GameLevel({
         )}
       </View>
 
-      {showTutorial && <TutorialCoach accent={theme.accent} layout={layout} />}
+      {showTutorial && (
+        <TutorialCoach
+          accent={theme.accent}
+          layout={layout}
+          stepIndex={tutorialStep}
+          totalSteps={level.items.length}
+          itemLabel={tutorialItem}
+        />
+      )}
 
       <PauseModal
         visible={paused && !completionVisible}
