@@ -320,7 +320,7 @@ export const vi: TranslationDictionary = {
     'Chế độ thư giãn sẽ tắt đếm ngược. Sao, gợi ý và lỗi vẫn tính như cũ.',
   'game.relaxedNudgeAction': 'Thử chế độ thư giãn',
 
-  'tutorial.drag': 'Nhấc món lên rồi kéo vào ô bóng tương ứng',
+  'tutorial.dragItem': 'Kéo {item} vào ô bóng tương ứng',
   'tutorial.hint': 'Bí quá? Nhấn Gợi ý để xem manh mối',
   'tutorial.skip': 'Bỏ qua',
   'tutorial.skipA11y': 'Bỏ qua hướng dẫn',

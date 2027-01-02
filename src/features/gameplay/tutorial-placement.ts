@@ -1,3 +1,4 @@
+import { objectIdForIndex } from '@/game/engine/session';
 import type { LevelLayout } from '@/types/game';
 
 /** Must match WORLD in FlatBoard.tsx. */
@@ -13,6 +14,59 @@ export interface TutorialBounds {
   height: number;
   insetTop: number;
   insetBottom: number;
+}
+
+export interface TutorialViewport extends TutorialBounds {
+  width: number;
+}
+
+/** Same world→dp projection as FlatBoard, used to align the coach overlay. */
+export function boardProjection(viewport: TutorialViewport) {
+  const padTop = viewport.insetTop + BOARD_PADDING.top;
+  const padBottom = viewport.insetBottom + BOARD_PADDING.bottom;
+  const sx = viewport.width / (BOARD_WORLD.maxX - BOARD_WORLD.minX);
+  const usableH = Math.max(1, viewport.height - padTop - padBottom);
+  const sy = usableH / (BOARD_WORLD.maxZ - BOARD_WORLD.minZ);
+  return {
+    x: (wx: number) => (wx - BOARD_WORLD.minX) * sx,
+    y: (wz: number) => padTop + (wz - BOARD_WORLD.minZ) * sy,
+    sx,
+    sy,
+  };
+}
+
+export interface TutorialStepPoints {
+  /** Centre (dp) of the scattered item for the current step. */
+  item: { x: number; y: number };
+  /** Centre (dp) of that item's matching cutout. */
+  slot: { x: number; y: number };
+}
+
+/** Screen points for one tutorial step, or null when the index is missing. */
+export function tutorialStepPoints(
+  layout: LevelLayout,
+  stepIndex: number,
+  viewport: TutorialViewport,
+): TutorialStepPoints | null {
+  const scatter = layout.scatter[stepIndex];
+  const target = layout.targets[stepIndex];
+  if (!scatter || !target) return null;
+  const project = boardProjection(viewport);
+  return {
+    item: { x: project.x(scatter.x), y: project.y(scatter.z) },
+    slot: { x: project.x(target.x), y: project.y(target.z) },
+  };
+}
+
+/** First unplaced item index, or -1 once every required item is placed. */
+export function tutorialStepIndex(
+  placed: Record<string, true>,
+  totalSteps: number,
+): number {
+  for (let i = 0; i < totalSteps; i++) {
+    if (!placed[objectIdForIndex(i)]) return i;
+  }
+  return -1;
 }
 
 /**
