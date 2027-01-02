@@ -1,6 +1,6 @@
 # SNAPPIO — Google Play listing copy
 
-Package: `com.snappio.game` · Version: 1.0.16 (18) · Category: Puzzle
+Package: `com.snappio.game` · Version: 1.0.17 (19) · Category: Puzzle
 
 ## Title (30 chars max)
 
@@ -36,6 +36,19 @@ into place with a satisfying bounce, sparkles and a gentle chime.
 • No ads, no accounts, no tracking, no purchases
 
 Tidy up. Snap. Relax.
+```
+
+## Release notes — v1.0.17
+
+```
+<en-US>
+What's new in 1.0.17 (69 levels · 23 rooms):
+• Level 1 now has a step-by-step drag guide (1/5 → 5/5): it rings the exact item and its matching cutout, and a hand shows the drag from item to slot
+</en-US>
+<vi-VN>
+Có gì mới trong 1.0.17 (69 màn · 23 phòng):
+• Màn 1 giờ có hướng dẫn kéo thả từng bước (1/5 → 5/5): khoanh đúng món và ô bóng khớp, kèm bàn tay chỉ đường kéo từ món vào ô
+</vi-VN>
 ```
 
 ## Release notes — v1.0.16

@@ -133,7 +133,7 @@ reply with the release notes ready to copy into Play Console:
 6. Reply with the exact EN + VI release-notes block for the user to paste into Play
    Console, commit and push `main` (push workflow above).
 
-Current release built this way: **versionCode 18 / versionName 1.0.16**.
+Current release built this way: **versionCode 19 / versionName 1.0.17**.
 
 ## Roadmap / TODO workflow (`tasks/`)
 
