@@ -2,15 +2,9 @@
 
 # Snappio roadmap
 
-_Generated 2027-01-02 · 55 tasks: 1 in progress · 0 open · 54 done_
+_Generated 2027-01-02 · 55 tasks: 0 open · 55 done_
 
-## In progress (1)
-
-| ID       | Prio | Bucket       | Title                                                      | Agent  | Since      |
-| -------- | ---- | ------------ | ---------------------------------------------------------- | ------ | ---------- |
-| TODO-055 | P5   | Architecture | Add step-by-step Level 1 drag tutorial with progress steps | Vileyy | 2027-01-02 |
-
-## Done (54)
+## Done (55)
 
 | ID       | Prio | Bucket       | Title                                                                               | Commit  |
 | -------- | ---- | ------------ | ----------------------------------------------------------------------------------- | ------- |
@@ -42,6 +36,7 @@ _Generated 2027-01-02 · 55 tasks: 1 in progress · 0 open · 54 done_
 | TODO-041 | P5   | Architecture | Simplify Home screen around a play-first hierarchy                                  | 2b6e437 |
 | TODO-042 | P5   | Performance  | Profile and reduce UI lag on Android devices                                        | 82055be |
 | TODO-044 | P5   | Architecture | Add seasonal Christmas visuals with snowfall and snow-dusted buttons                | 428c5f8 |
+| TODO-055 | P5   | Architecture | Add step-by-step Level 1 drag tutorial with progress steps                          | a1a7793 |
 | TODO-011 | P4   | Architecture | Add Daily Tidy seeded challenge with streak                                         | 52fd2a2 |
 | TODO-012 | P4   | Architecture | Add localization support and Vietnamese strings                                     | 7cc3e95 |
 | TODO-013 | P4   | Architecture | Add progress backup export and import                                               | 420c99e |
