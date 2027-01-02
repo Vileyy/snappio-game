@@ -2,7 +2,13 @@
 
 # Snappio roadmap
 
-_Generated 2026-12-29 · 54 tasks: 0 open · 54 done_
+_Generated 2027-01-02 · 55 tasks: 1 in progress · 0 open · 54 done_
+
+## In progress (1)
+
+| ID       | Prio | Bucket       | Title                                                      | Agent  | Since      |
+| -------- | ---- | ------------ | ---------------------------------------------------------- | ------ | ---------- |
+| TODO-055 | P5   | Architecture | Add step-by-step Level 1 drag tutorial with progress steps | Vileyy | 2027-01-02 |
 
 ## Done (54)
 
